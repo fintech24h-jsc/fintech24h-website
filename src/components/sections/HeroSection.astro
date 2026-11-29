@@ -1,359 +1,440 @@
 ---
 // src/components/sections/HeroSection.astro
-// Fully redesigned to be a centered, high-impact astronomical landing hero.
-// Features centered copy, larger brand text, and highly creative glowing stats.
+// Homepage hero — "white liquid glass over a slow galaxy" (owner-approved
+// canvas, 2026-11-29). Content is unchanged; the look is monochrome white:
+//   - "Marketing Authority" is the key line: largest type, silver gradient
+//     that flows, plus a soft light sweep.
+//   - The word after "in" rotates (Blockchain → Fintech → Web3 → Crypto),
+//     CSS only. Crawlers and screen readers get "in Blockchain".
+//   - lg+: the six services orbit the headline on an ellipse that fades out
+//     in the centre band so it never covers copy. < lg: a glass chip marquee.
+//   - Background: black galaxy that rotates very slowly, faint nebula,
+//     twinkles, an occasional shooting star. No grid.
+// All motion stops under prefers-reduced-motion. No client JS.
 
-// Generate static star coordinates at build time for the parallax starfield.
-// Coordinates use vw/vh (viewport-relative) instead of fixed px so the field
-// covers the full width on any screen size — a fixed 0-2000px box left large
-// monitors (>2000px wide) with a bare right half.
-const generateStars = (count: number) => {
-  let shadows = [];
-  for (let i = 0; i < count; i++) {
-    const x = (Math.random() * 100).toFixed(2);
-    const y = (Math.random() * 100).toFixed(2);
-    const alpha = (Math.random() * 0.6 + 0.2).toFixed(2);
-    shadows.push(`${x}vw ${y}vh rgba(255, 255, 255, ${alpha})`);
-  }
-  return shadows.join(', ');
-};
+// Stars for the rotating galaxy: px coordinates inside a 3000px square that
+// is centred on the hero and rotated, so it covers any viewport (≤ 2560 wide)
+// at every angle.
+const FIELD = 3000;
+const genStars = (count: number, minA: number, maxA: number, rgb = '255,255,255') =>
+  Array.from({ length: count }, () => {
+    const x = Math.round(Math.random() * FIELD);
+    const y = Math.round(Math.random() * FIELD);
+    const a = (Math.random() * (maxA - minA) + minA).toFixed(2);
+    return `${x}px ${y}px rgba(${rgb},${a})`;
+  }).join(',');
+const starsFine = genStars(520, 0.15, 0.7);
+const starsBright = genStars(120, 0.35, 0.95, '214,226,255');
 
-const starsSmall = generateStars(350);
-const starsMedium = generateStars(100);
-const starsLarge = generateStars(30);
+const twinkles = Array.from({ length: 12 }, () => ({
+  left: (Math.random() * 96 + 2).toFixed(1),
+  top: (Math.random() * 80 + 4).toFixed(1),
+  dur: (Math.random() * 4 + 3).toFixed(1),
+  delay: (Math.random() * 4).toFixed(1),
+}));
+
+const services = [
+  { label: 'KOL & Influencer', icon: '<circle cx="9" cy="7" r="4"/><path d="M2 21c1-4 4-6 7-6s6 2 7 6M17 3.5a4 4 0 0 1 0 7"/>' },
+  { label: 'PR & Media', icon: '<path d="M4 5h16v14H4zM8 9h8M8 13h5"/>' },
+  { label: 'Community Growth', icon: '<path d="M21 12a8 8 0 0 1-12 7l-6 2 2-6a8 8 0 1 1 16-3z"/>' },
+  { label: 'Event Marketing', icon: '<path d="M4 7h16v13H4zM8 3v4M16 3v4M4 11h16"/>' },
+  { label: 'AI Marketing', icon: '<path d="M12 3l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/>' },
+  { label: 'Business Dev', icon: '<path d="M3 17l6-6 4 4 8-8M15 7h6v6"/>' },
+];
+const ORBIT_S = 56; // seconds per lap
+
+const words = ['Blockchain', 'Fintech', 'Web3', 'Crypto', 'Blockchain'];
+const markets = ['Vietnam', 'Singapore', 'UAE · Dubai', 'United States', 'Europe', 'Vietnam'];
 ---
 
-<section class="relative flex flex-col items-center overflow-hidden pt-28 pb-16 lg:pt-40 lg:pb-24" aria-label="Hero">
+<section class="hero relative overflow-hidden pt-28 pb-16 lg:pt-36 lg:pb-20" aria-label="Hero">
 
-  <!-- Background Layer 1: Mesh gradient -->
-  <div class="absolute inset-0" style="background: var(--gradient-hero-bg);" aria-hidden="true"></div>
-
-  <!-- Background Layer 1.5: Parallax Starfield -->
-  <div class="absolute inset-0 overflow-hidden pointer-events-none" aria-hidden="true">
-    <div id="stars-small" class="stars-layer w-[1.5px] h-[1.5px] bg-transparent rounded-full opacity-60" style={`--star-shadow: ${starsSmall}; box-shadow: var(--star-shadow);`}></div>
-    <div id="stars-medium" class="stars-layer w-[2px] h-[2px] bg-transparent rounded-full opacity-80" style={`--star-shadow: ${starsMedium}; box-shadow: var(--star-shadow);`}></div>
-    <div id="stars-large" class="stars-layer w-[3px] h-[3px] bg-transparent rounded-full opacity-100" style={`--star-shadow: ${starsLarge}; box-shadow: var(--star-shadow);`}></div>
+  <!-- Galaxy -->
+  <div class="hero-sky" aria-hidden="true">
+    <div class="hero-field hero-field--a"><span style={`width:1px;height:1px;box-shadow:${starsFine}`}></span></div>
+    <div class="hero-field hero-field--b"><span style={`width:2px;height:2px;border-radius:9px;box-shadow:${starsBright}`}></span></div>
+    <div class="hero-nebula hero-nebula--a"></div>
+    <div class="hero-nebula hero-nebula--b"></div>
+    {twinkles.map((t) => (
+      <span class="hero-twinkle" style={`left:${t.left}%;top:${t.top}%;animation-duration:${t.dur}s;animation-delay:${t.delay}s`}></span>
+    ))}
+    <span class="hero-shoot"></span>
+    <div class="hero-vignette"></div>
   </div>
 
-  <!-- Background Layer 2: Orbs + Grid -->
-  <div class="absolute inset-0 overflow-hidden pointer-events-none" aria-hidden="true">
-    <!-- Orb 1 — Cyan, top-left -->
-    <div class="absolute w-[600px] h-[600px] rounded-full"
-      style="
-        top: -10%; left: -5%;
-        animation: orb-drift 12s ease-in-out infinite;
-      ">
-      <div class="w-full h-full rounded-full opacity-40 mix-blend-screen"
-        style="
-          background: var(--gradient-glow-cyan);
-          filter: blur(80px);
-          animation: orb-pulse 8s ease-in-out infinite;
-        ">
-      </div>
-    </div>
-    <!-- Orb 2 — Purple, bottom-right -->
-    <div class="absolute w-[500px] h-[500px] rounded-full"
-      style="
-        bottom: -5%; right: -8%;
-        animation: orb-drift 15s ease-in-out infinite 4s;
-      ">
-      <div class="w-full h-full rounded-full opacity-40 mix-blend-screen"
-        style="
-          background: var(--gradient-glow-purple);
-          filter: blur(80px);
-          animation: orb-pulse 10s ease-in-out infinite 2s;
-        ">
-      </div>
-    </div>
-    <!-- Background Layer 3: Grid pattern overlay -->
-    <div class="absolute inset-0 grid-pattern"
-      style="animation: grid-shimmer 6s ease-in-out infinite; opacity: 0.35;">
+  <!-- Service orbit (lg+) -->
+  <div class="hero-orbit-wrap" aria-hidden="true">
+    <div class="hero-orbit">
+      <svg class="hero-orbit-ring" viewBox="0 0 1300 600" preserveAspectRatio="none">
+        <ellipse cx="650" cy="300" rx="649" ry="299" fill="none" class="ring-base" vector-effect="non-scaling-stroke" />
+        <ellipse cx="650" cy="300" rx="649" ry="299" fill="none" class="ring-dash" vector-effect="non-scaling-stroke" />
+      </svg>
+      {services.map((s, i) => (
+        <span class="hero-glass hero-chip hero-orb" style={`--i:${i};animation-delay:-${((ORBIT_S * i) / services.length).toFixed(1)}s`}>
+          <i><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" set:html={s.icon} /></i>
+          {s.label}
+        </span>
+      ))}
     </div>
   </div>
 
-  <!-- Content Container: Centered naturally without stretching -->
-  <div class="relative z-10 w-full max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col items-center text-center">
-    
-    <!-- Top Block: Title & Description -->
-    <div class="flex flex-col items-center gap-y-3 lg:gap-y-4 max-w-4xl">
-      <!-- Eyebrow -->
-      <p class="font-mono text-[10px] lg:text-xs text-[var(--accent-cyan)] uppercase tracking-[0.18em] flex items-center justify-center gap-2" data-hero-eyebrow>
-        <span class="w-1.5 h-1.5 rounded-full bg-[var(--accent-cyan)] animate-pulse"></span>
-        BLOCKCHAIN &amp; FINTECH GROWTH PARTNER
-      </p>
+  <div class="relative z-10 w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col items-center text-center">
 
-      <!-- H1: Larger, beautifully styled rhythm with metallic sweep -->
-      <h1 class="font-display font-bold leading-[1.08] text-center max-w-4xl mx-auto">
-        <span class="block w-fit mx-auto text-[clamp(1.3rem,3.2vh,2.5rem)] tracking-[-0.02em] text-[var(--text-secondary)] mb-1" data-hero-line style="--li:0">
-          The Growth Partner
-        </span>
-        <span class="block w-fit mx-auto text-[clamp(2.8rem,8.2vh,5.8rem)] tracking-[-0.03em] bg-clip-text text-transparent sheen-text mb-1" data-hero-line style="--li:1">
-          Marketing Authority
-        </span>
-        <span class="block w-fit mx-auto text-[clamp(2.4rem,6.8vh,5rem)] tracking-[-0.03em] text-[var(--text-primary)]" data-hero-line style="--li:2">
-          in Blockchain
-        </span>
-      </h1>
+    <p class="hero-glass hero-eyebrow" data-hero-eyebrow>
+      <span class="hero-live" aria-hidden="true"></span>
+      Blockchain &amp; Fintech Growth Partner
+    </p>
 
-      <!-- Subheadline -->
-      <p class="text-xs sm:text-sm lg:text-base text-[var(--text-secondary)] font-body leading-relaxed max-w-2xl mx-auto mt-1 lg:mt-2">
-        From brand positioning to full-scale execution, we build the marketing engine that turns Blockchain, Fintech &amp; Web3 projects into market leaders.
-      </p>
-    </div>
+    <h1 class="font-display font-bold flex flex-col items-center mt-7 lg:mt-8">
+      <span class="hero-l1" data-hero-line style="--li:0">The Growth Partner</span>
+      <span class="hero-keywrap" data-hero-line style="--li:1">
+        <span class="hero-keyglow" aria-hidden="true"></span>
+        <span class="hero-key">Marketing <br class="sm:hidden" />Authority</span>
+        <span class="hero-sweep" aria-hidden="true"><span></span></span>
+      </span>
+      <span class="hero-l3" data-hero-line style="--li:2">
+        <span class="hero-in">in</span>
+        <span class="sr-only">Blockchain</span>
+        <span class="hero-rot" aria-hidden="true">
+          <span class="hero-rot-track">
+            {words.map((w) => <span>{w}</span>)}
+          </span>
+          <span class="hero-rot-line"></span>
+        </span>
+      </span>
+    </h1>
 
-    <!-- Middle Block: CTA Buttons (Liquid Glass style) -->
-    <div class="flex flex-wrap gap-4 justify-center mt-8 mb-12 lg:mt-12 lg:mb-16">
-      <a
-        href="#strategy-section"
-        class="btn-liquid-glass-primary py-2.5 px-5 lg:py-3 lg:px-6 text-[10px] lg:text-xs"
-        aria-label="Get a free marketing proposal from Fintech24h"
-      >
-        <span>Get Your Free Strategy</span>
-        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="inline ml-1"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+    <p class="hero-sub font-body mt-6 lg:mt-8">
+      From brand positioning to full-scale execution, we build the marketing engine that turns Blockchain, Fintech &amp; Web3 projects into market leaders.
+    </p>
+
+    <div class="hero-ctas mt-7 lg:mt-9">
+      <a href="#strategy-section" class="hero-btn hero-btn--w" aria-label="Get a free marketing proposal from Fintech24h">
+        Get your free strategy
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
       </a>
-      <a
-        href="https://t.me/fintech24h"
-        target="_blank"
-        rel="noopener noreferrer"
-        class="btn-liquid-glass-ghost py-2.5 px-5 lg:py-3 lg:px-6 text-[10px] lg:text-xs"
-        aria-label="Chat with Fintech24h on Telegram"
-      >
-        <svg class="w-3.5 h-3.5 inline mr-1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>
-        <span>Chat on Telegram</span>
+      <a href="https://t.me/fintech24h" target="_blank" rel="noopener noreferrer" class="hero-btn hero-btn--o hero-glass" aria-label="Chat with Fintech24h on Telegram">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/></svg>
+        Chat on Telegram
       </a>
     </div>
 
-    <!-- Bottom Block: Stats (Text-only layout with neon growth sparklines) -->
-    <div class="w-full max-w-4xl grid grid-cols-3 gap-4 sm:gap-8 mt-2 border-t border-[var(--border-subtle)] pt-6 lg:pt-8">
-      
-      <!-- Stat 1 -->
-      <div class="flex flex-col items-center group cursor-default transition-all duration-300 transform hover:scale-105">
-        <div class="relative">
-          <div data-mirror class="font-display text-3xl sm:text-5xl lg:text-6xl font-bold text-[var(--text-primary)] tracking-tight transition-all duration-300 group-hover:text-[var(--accent-cyan)] group-hover:glow-text">Global</div>
-        </div>
-        <div class="font-mono text-[8px] sm:text-[9px] lg:text-[10px] text-[var(--text-secondary)] uppercase tracking-widest mt-2 font-medium transition-colors duration-300 group-hover:text-[var(--accent-cyan)]">Market Network</div>
-        <!-- Sparkline wave -->
-        <svg class="w-16 sm:w-20 h-6 mt-3 text-[var(--accent-cyan)] opacity-40 group-hover:opacity-100 transition-opacity duration-300" viewBox="0 0 100 20" fill="none">
-          <path d="M0 15 Q20 5, 40 18 T80 8 T100 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" class="sparkline-path"></path>
-        </svg>
+    <!-- Service marquee (< lg) -->
+    <div class="hero-marquee" aria-hidden="true">
+      <div class="hero-marquee-track">
+        {[0, 1].map(() => services.map((s) => (
+          <span class="hero-glass hero-chip">
+            <i><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" set:html={s.icon} /></i>
+            {s.label}
+          </span>
+        )))}
       </div>
-
-      <!-- Stat 2 -->
-      <div class="flex flex-col items-center group cursor-default transition-all duration-300 transform hover:scale-105">
-        <div class="relative">
-          <div data-mirror class="font-display text-3xl sm:text-5xl lg:text-6xl font-bold text-[var(--text-primary)] tracking-tight transition-all duration-300 group-hover:text-[var(--accent-warm)] group-hover:glow-text-orange">Measured</div>
-        </div>
-        <div class="font-mono text-[8px] sm:text-[9px] lg:text-[10px] text-[var(--text-secondary)] uppercase tracking-widest mt-2 font-medium transition-colors duration-300 group-hover:text-[var(--accent-warm)]">Execution Reporting</div>
-        <!-- Sparkline wave -->
-        <svg class="w-16 sm:w-20 h-6 mt-3 text-[var(--accent-warm)] opacity-40 group-hover:opacity-100 transition-opacity duration-300" viewBox="0 0 100 20" fill="none">
-          <path d="M0 18 Q30 18, 50 10 T100 2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" class="sparkline-path"></path>
-        </svg>
-      </div>
-
-      <!-- Stat 3 -->
-      <div class="flex flex-col items-center group cursor-default transition-all duration-300 transform hover:scale-105">
-        <div class="relative">
-          <div data-mirror class="font-display text-3xl sm:text-5xl lg:text-6xl font-bold text-[var(--text-primary)] tracking-tight tabular-nums transition-all duration-300 group-hover:text-[var(--accent-purple)] group-hover:glow-text-purple" data-count="12" data-suffix="+">12+</div>
-        </div>
-        <div class="font-mono text-[8px] sm:text-[9px] lg:text-[10px] text-[var(--text-secondary)] uppercase tracking-widest mt-2 font-medium transition-colors duration-300 group-hover:text-[var(--accent-purple)]">Countries</div>
-        <!-- Sparkline wave -->
-        <svg class="w-16 sm:w-20 h-6 mt-3 text-[var(--accent-purple)] opacity-40 group-hover:opacity-100 transition-opacity duration-300" viewBox="0 0 100 20" fill="none">
-          <path d="M0 10 Q25 15, 50 8 T100 12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" class="sparkline-path"></path>
-        </svg>
-      </div>
-
     </div>
 
+    <!-- Stats -->
+    <div class="hero-glass hero-stats">
+      <span class="hero-glint" aria-hidden="true"></span>
+      <div class="hero-stat">
+        <span class="hero-globe" aria-hidden="true"><span></span><span></span><span></span></span>
+        <span class="hero-stat-txt"><span class="hero-stat-v">Global</span><span class="hero-cap">Market Network</span></span>
+      </div>
+      <div class="hero-stat">
+        <svg class="hero-spark" viewBox="0 0 64 40" aria-hidden="true"><path d="M2 34 L14 26 L24 29 L36 16 L46 20 L62 4" /></svg>
+        <span class="hero-stat-txt"><span class="hero-stat-v">Measured</span><span class="hero-cap">Execution Reporting</span></span>
+      </div>
+      <div class="hero-stat">
+        <span class="hero-stat-num">12+</span>
+        <span class="hero-stat-txt">
+          <span class="hero-stat-v hero-stat-v--sm">Countries</span>
+          <span class="hero-cap hero-mkt" aria-hidden="true"><span>{markets.map((m) => <span>{m}</span>)}</span></span>
+        </span>
+      </div>
+    </div>
   </div>
-
 </section>
 
 <style>
-  /* Starfield Parallax Animation */
-  .stars-layer {
-    position: absolute;
-    top: 0;
-    left: 0;
-  }
-  #stars-small  { animation: animStar 100s linear infinite; will-change: transform; }
-  #stars-medium { animation: animStar 150s linear infinite; will-change: transform; }
-  #stars-large  { animation: animStar 200s linear infinite; will-change: transform; }
-
-  #stars-small::after, #stars-medium::after, #stars-large::after {
-    content: " ";
-    position: absolute;
-    top: 100vh;
-    border-radius: 50%;
-    background: transparent;
-    box-shadow: var(--star-shadow);
-  }
-  #stars-small::after { width: 1.5px; height: 1.5px; }
-  #stars-medium::after { width: 2px; height: 2px; }
-  #stars-large::after { width: 3px; height: 3px; }
-
-  @keyframes animStar {
-    from { transform: translateY(0); }
-    to { transform: translateY(-100vh); }
-  }
-
-  /* Sheen text shine animation */
-  .sheen-text {
-    background: linear-gradient(
-      120deg,
-      var(--accent-cyan) 0%,
-      var(--accent-cyan) 25%,
-      #ffffff 45%,
-      #ffffff 55%,
-      var(--accent-purple) 75%,
-      var(--accent-purple) 100%
-    );
-    background-size: 200% 100%;
-    background-clip: text;
-    -webkit-background-clip: text;
-    text-fill-color: transparent;
-    -webkit-text-fill-color: transparent;
-    animation: sheen-sweep 8s linear infinite;
-    transform: translateZ(0); /* force GPU compositing layer — reduces main-thread paint cost */
+  /* ── Tokens (dark default; light remapped below) ── */
+  .hero {
+    --h-ink: #ffffff;
+    --h-dim: rgba(255, 255, 255, 0.62);
+    --h-sub: #9aa6bf;
+    --h-cap: #8896b3;
+    --h-glass-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.03));
+    --h-glass-border: rgba(255, 255, 255, 0.14);
+    --h-glass-edge: rgba(255, 255, 255, 0.22);
+    --h-glass-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    --h-line: rgba(255, 255, 255, 0.08);
+    --h-star: 255, 255, 255;
+    --h-key: linear-gradient(90deg, #fff 0%, #fff 30%, #b9c3d8 45%, #fff 55%, #dbe7ff 70%, #fff 85%, #fff 100%);
+    --h-btn-bg: linear-gradient(180deg, #ffffff, #e6ebf5);
+    --h-btn-ink: #050810;
+    --h-btn-shadow: inset 0 1px 0 #fff, 0 10px 30px rgba(255, 255, 255, 0.12);
+    background: #050810;
+    color: var(--h-ink);
     isolation: isolate;
   }
-  @keyframes sheen-sweep {
-    0% { background-position: 200% 0; }
-    100% { background-position: -200% 0; }
+  :global(html[data-theme='light']) .hero {
+    --h-ink: #0b1a2e;
+    --h-dim: rgba(11, 26, 46, 0.55);
+    --h-sub: #3a4a60;
+    --h-cap: #55657c;
+    --h-glass-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.55));
+    --h-glass-border: rgba(15, 23, 42, 0.09);
+    --h-glass-edge: rgba(255, 255, 255, 0.95);
+    --h-glass-shadow: 0 14px 36px rgba(11, 18, 32, 0.08);
+    --h-line: rgba(15, 23, 42, 0.08);
+    --h-star: 11, 26, 46;
+    --h-key: linear-gradient(90deg, #0b1a2e 0%, #0b1a2e 30%, #5d6f8a 45%, #0b1a2e 55%, #2a3f5f 70%, #0b1a2e 85%, #0b1a2e 100%);
+    --h-btn-bg: linear-gradient(180deg, #16263d, #0b1a2e);
+    --h-btn-ink: #ffffff;
+    --h-btn-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 10px 26px rgba(11, 26, 46, 0.22);
+    background: var(--bg-primary);
   }
 
-  /* Liquid Glass Buttons */
-  .btn-liquid-glass-primary {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    background: rgba(0, 200, 240, 0.1);
-    border: 1px solid rgba(0, 200, 240, 0.35);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    color: #ffffff;
-    font-family: var(--font-mono);
-    font-weight: 600;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    border-radius: 9999px;
-    box-shadow: 
-      0 8px 24px 0 rgba(0, 200, 240, 0.08),
-      inset 0 1px 2px rgba(255, 255, 255, 0.25);
-    transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-    cursor: pointer;
+  /* ── Galaxy ── */
+  .hero-sky { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: -1; }
+  .hero-field {
+    position: absolute; left: 50%; top: 40%;
+    width: 3000px; height: 3000px; margin: -1500px 0 0 -1500px;
+    will-change: transform;
   }
-  .btn-liquid-glass-primary:hover {
-    background: rgba(0, 200, 240, 0.18);
-    border-color: rgba(0, 200, 240, 0.6);
-    box-shadow: 
-      0 4px 12px rgba(0, 200, 240, 0.15),
-      inset 0 1px 3px rgba(255, 255, 255, 0.4);
-    transform: translateY(-2px);
+  .hero-field span { position: absolute; left: 0; top: 0; }
+  .hero-field--a { animation: hero-spin 420s linear infinite; }
+  .hero-field--b { animation: hero-spin 300s linear infinite reverse; }
+  :global(html[data-theme='light']) .hero-field { filter: invert(1) brightness(0.35); opacity: 0.35; }
+  .hero-nebula { position: absolute; border-radius: 50%; }
+  .hero-nebula--a {
+    left: -20%; top: 8%; width: 140%; height: 42%;
+    background: radial-gradient(ellipse at center, rgba(220, 230, 255, 0.10) 0%, rgba(150, 160, 210, 0.05) 35%, transparent 70%);
+    filter: blur(30px);
+    animation: hero-nebula 40s ease-in-out infinite alternate;
+  }
+  .hero-nebula--b {
+    left: 55%; top: -12%; width: 50%; height: 45%;
+    background: radial-gradient(circle, rgba(160, 175, 255, 0.08) 0%, transparent 65%);
+    filter: blur(40px);
+    animation: hero-nebula 55s ease-in-out infinite alternate-reverse;
+  }
+  :global(html[data-theme='light']) .hero-nebula--a { background: radial-gradient(ellipse at center, rgba(11, 95, 192, 0.07) 0%, transparent 65%); }
+  :global(html[data-theme='light']) .hero-nebula--b { background: radial-gradient(circle, rgba(11, 26, 46, 0.05) 0%, transparent 65%); }
+  .hero-twinkle {
+    position: absolute; width: 2px; height: 2px; border-radius: 9px;
+    background: rgb(var(--h-star)); box-shadow: 0 0 6px rgb(var(--h-star));
+    opacity: 0.2; animation: hero-twinkle 5s ease-in-out infinite;
+  }
+  :global(html[data-theme='light']) .hero-twinkle { box-shadow: none; }
+  .hero-shoot {
+    position: absolute; left: 85%; top: 10%; width: 120px; height: 1px;
+    transform-origin: left; rotate: -28deg;
+    background: linear-gradient(90deg, rgba(var(--h-star), 0.8), transparent);
+    opacity: 0; animation: hero-shoot 14s 3s linear infinite;
+  }
+  .hero-vignette { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 40%, transparent 40%, rgba(5, 8, 16, 0.75) 100%); }
+  :global(html[data-theme='light']) .hero-vignette { display: none; }
+
+  /* ── Glass ── */
+  .hero-glass {
+    position: relative;
+    background: var(--h-glass-bg);
+    border: 1px solid var(--h-glass-border);
+    box-shadow: inset 0 1px 0 var(--h-glass-edge), var(--h-glass-shadow);
+    backdrop-filter: blur(22px) saturate(160%);
+    -webkit-backdrop-filter: blur(22px) saturate(160%);
   }
 
-  .btn-liquid-glass-ghost {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    background: rgba(255, 255, 255, 0.02);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    color: var(--text-secondary);
-    font-family: var(--font-mono);
-    font-weight: 600;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    border-radius: 9999px;
-    box-shadow: 
-      0 8px 24px 0 rgba(0, 0, 0, 0.1),
-      inset 0 1px 1px rgba(255, 255, 255, 0.1);
-    transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-    cursor: pointer;
+  /* ── Eyebrow ── */
+  .hero-eyebrow {
+    display: inline-flex; align-items: center; gap: 10px;
+    height: 32px; padding: 0 14px; border-radius: 9999px;
+    font-family: var(--font-mono); font-size: 9.5px; letter-spacing: 0.16em; text-transform: uppercase;
+    color: var(--h-ink); opacity: 0.9;
   }
-  .btn-liquid-glass-ghost:hover {
-    background: rgba(255, 255, 255, 0.05);
-    border-color: rgba(255, 255, 255, 0.2);
-    color: #ffffff;
-    box-shadow: 
-      0 4px 12px rgba(0, 0, 0, 0.15),
-      inset 0 1px 2px rgba(255, 255, 255, 0.15);
-    transform: translateY(-2px);
+  @media (min-width: 640px) { .hero-eyebrow { height: 36px; padding: 0 18px; font-size: 11px; letter-spacing: 0.18em; } }
+  .hero-live { width: 6px; height: 6px; border-radius: 9999px; background: var(--h-ink); animation: hero-ring 2.4s ease-out infinite; }
+
+  /* ── Headline ── */
+  .hero-l1 { font-size: clamp(1.9rem, 4.4vw, 3.75rem); line-height: 1.05; letter-spacing: -0.04em; color: var(--h-dim); }
+  .hero-keywrap { position: relative; display: inline-block; margin: 0.12em 0 0.08em; padding: 0 0.06em; }
+  .hero-key {
+    position: relative; display: block;
+    font-size: clamp(3.6rem, 7.4vw, 7.25rem); line-height: 1; letter-spacing: -0.055em;
+    background-image: var(--h-key); background-size: 200% 100%;
+    -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent;
+    animation: hero-flow 10s linear infinite;
+  }
+  .hero-keyglow { position: absolute; inset: 20% 8%; border-radius: 50%; background: rgba(255, 255, 255, 0.07); filter: blur(50px); }
+  :global(html[data-theme='light']) .hero-keyglow { background: rgba(11, 95, 192, 0.08); }
+  @media (min-width: 640px) { .hero-key { white-space: nowrap; } }
+  .hero-sweep { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+  .hero-sweep span {
+    position: absolute; top: 0; bottom: 0; left: 0; width: 22%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.35), transparent);
+    mix-blend-mode: overlay; opacity: 0;
+    animation: hero-sweep 7s ease-in-out infinite;
+  }
+  .hero-l3 {
+    display: flex; align-items: baseline; gap: 0.28em;
+    font-size: clamp(1.9rem, 4.4vw, 3.75rem); line-height: 1.05; letter-spacing: -0.04em;
+  }
+  .hero-in { color: var(--h-dim); }
+  .hero-rot { position: relative; display: inline-block; width: 4.7em; height: 1.12em; overflow: hidden; text-align: left; color: var(--h-ink); }
+  .hero-rot-track { display: flex; flex-direction: column; animation: hero-rot-fade 12s linear infinite, hero-rot 12s cubic-bezier(0.7, 0, 0.2, 1) infinite; }
+  .hero-rot-track span { display: block; height: 1.12em; line-height: 1.12em; }
+  .hero-rot-line {
+    position: absolute; left: 0; right: 0; bottom: 0.05em; height: 2px; border-radius: 9px;
+    background: linear-gradient(90deg, var(--h-ink), transparent);
+    transform: scaleX(0); animation: hero-underline 12s ease-in-out infinite;
   }
 
-  /* Glow effect on hover */
-  .glow-text {
-    text-shadow: 0 0 18px rgba(0, 200, 240, 0.8);
-  }
-  .glow-text-orange {
-    text-shadow: 0 0 18px rgba(240, 162, 120, 0.8);
-  }
-  .glow-text-purple {
-    text-shadow: 0 0 18px rgba(124, 92, 252, 0.8);
-  }
+  .hero-sub { max-width: 42rem; font-size: 1rem; line-height: 1.65; color: var(--h-sub); }
+  @media (min-width: 1024px) { .hero-sub { font-size: 1.1875rem; } }
 
-  /* Sparkline draw effect */
-  @keyframes draw-sparkline {
-    to {
-      stroke-dashoffset: 0;
+  /* ── CTAs ── */
+  .hero-ctas { display: flex; flex-direction: column; gap: 12px; width: 100%; }
+  @media (min-width: 640px) { .hero-ctas { flex-direction: row; justify-content: center; width: auto; } }
+  .hero-btn {
+    position: relative; overflow: hidden;
+    display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+    height: 54px; padding: 0 28px; border-radius: 9999px;
+    font-family: var(--font-display); font-weight: 700; font-size: 15px;
+    transition: transform 0.3s cubic-bezier(0.2, 0.7, 0.2, 1), background 0.3s;
+  }
+  @media (min-width: 1024px) { .hero-btn { height: 56px; padding: 0 30px; } }
+  .hero-btn:hover { transform: translateY(-2px); }
+  .hero-btn:focus-visible { outline: 2px solid var(--h-ink); outline-offset: 3px; }
+  .hero-btn--w { background: var(--h-btn-bg); color: var(--h-btn-ink); box-shadow: var(--h-btn-shadow); }
+  .hero-btn--w:hover { color: var(--h-btn-ink); }
+  .hero-btn--w::after {
+    content: ''; position: absolute; top: 0; bottom: 0; left: 0; width: 30%;
+    background: linear-gradient(110deg, transparent, rgba(255, 255, 255, 0.85), transparent);
+    transform: translateX(-120%); animation: hero-glint 6s ease-in-out infinite;
+  }
+  :global(html[data-theme='light']) .hero-btn--w::after { background: linear-gradient(110deg, transparent, rgba(255, 255, 255, 0.25), transparent); }
+  .hero-btn--o { color: var(--h-ink); }
+  .hero-btn--o:hover { color: var(--h-ink); background: rgba(255, 255, 255, 0.12); }
+
+  /* ── Chips (orbit + marquee) ── */
+  .hero-chip {
+    display: inline-flex; align-items: center; gap: 8px;
+    height: 32px; padding: 0 13px 0 8px; border-radius: 9999px;
+    font-family: var(--font-mono); font-size: 9.5px; letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--h-ink); white-space: nowrap;
+  }
+  .hero-chip i { width: 18px; height: 18px; border-radius: 9999px; display: flex; align-items: center; justify-content: center; background: var(--h-line); }
+
+  .hero-orbit-wrap { display: none; }
+  @media (min-width: 1024px) {
+    .hero-orbit-wrap {
+      display: block; position: absolute; z-index: 1; pointer-events: none;
+      left: 50%; top: 120px; width: 1540px; height: 680px; margin-left: -770px;
+      -webkit-mask-image: linear-gradient(90deg, #000 0, #000 22%, transparent 33%, transparent 67%, #000 78%, #000 100%);
+      mask-image: linear-gradient(90deg, #000 0, #000 22%, transparent 33%, transparent 67%, #000 78%, #000 100%);
     }
+    .hero-orbit { position: absolute; left: 120px; top: 40px; width: 1300px; height: 600px; }
+    .hero-orbit-ring { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+    .ring-base { stroke: var(--h-line); stroke-width: 1; }
+    .ring-dash { stroke: var(--h-dim); stroke-width: 1.2; stroke-linecap: round; stroke-dasharray: 70 2000; animation: hero-dash 14s linear infinite; }
+    .hero-orb {
+      position: absolute; left: 0; top: 0;
+      height: 38px; padding: 0 15px 0 9px; font-size: 11px;
+      offset-path: path('M 0 300 A 650 300 0 1 1 1300 300 A 650 300 0 1 1 0 300');
+      offset-rotate: 0deg;
+      animation: hero-orbit 56s linear infinite;
+    }
+    .hero-orb i { width: 22px; height: 22px; }
   }
-  .sparkline-path {
-    stroke-dasharray: 120;
-    stroke-dashoffset: 120;
-    animation: draw-sparkline 2s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+  /* 1024–1279: smaller ellipse so chips stay on screen */
+  @media (min-width: 1024px) and (max-width: 1279px) {
+    .hero-orbit-wrap { transform: scale(0.72); transform-origin: 50% 0; }
+  }
+  @media (min-width: 1280px) and (max-width: 1599px) {
+    .hero-orbit-wrap { transform: scale(0.86); transform-origin: 50% 0; }
   }
 
-  /* ─── HERO ENTRANCE (scoped here to prevent cascade conflict with .sheen-text) ─── */
-  /* Scoped selectors get data-astro-cid-xxx attr → higher specificity than global [data-hero-line] */
-  [data-hero-eyebrow] {
-    opacity: 0;
-    animation: hero-eyebrow-in 0.6s cubic-bezier(0.215, 0.61, 0.355, 1) 0.05s both;
+  .hero-marquee {
+    width: calc(100% + 2rem); margin-top: 28px; padding: 6px 0; overflow: hidden;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
   }
-  [data-hero-line] {
-    opacity: 0;
-    animation: hero-line-reveal 1.0s cubic-bezier(0.23, 1, 0.32, 1) both;
-    animation-delay: calc(0.1s + var(--li, 0) * 0.12s);
+  .hero-marquee-track { display: flex; gap: 10px; width: max-content; animation: hero-marq 30s linear infinite; }
+  .hero-marquee-track > * { flex: 0 0 auto; }
+  @media (min-width: 1024px) { .hero-marquee { display: none; } }
+
+  /* ── Stats ── */
+  .hero-stats {
+    width: 100%; margin-top: 22px; border-radius: 22px; overflow: hidden;
+    display: grid; grid-template-columns: 1fr;
   }
-  /* "Marketing Authority" span has BOTH .sheen-text AND [data-hero-line].
-     .sheen-text sets animation:sheen-sweep. This rule has higher specificity (class+attr)
-     and combines both: reveal first (0.22s delay = 0.1+1×0.12), then sheen loops after. */
-  .sheen-text[data-hero-line] {
-    animation:
-      hero-line-reveal 1.0s cubic-bezier(0.23, 1, 0.32, 1) 0.22s both,
-      sheen-sweep 8s linear 1.42s infinite;
+  .hero-stat { display: flex; align-items: center; gap: 16px; padding: 16px 20px; text-align: left; }
+  .hero-stat + .hero-stat { border-top: 1px solid var(--h-line); }
+  .hero-stat-txt { display: flex; flex: 1; align-items: center; justify-content: space-between; gap: 12px; min-width: 0; }
+  .hero-stat-v { font-family: var(--font-display); font-weight: 700; font-size: 22px; line-height: 1; color: var(--h-ink); }
+  .hero-cap { font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--h-cap); white-space: nowrap; }
+  .hero-stat-num { width: 34px; flex: 0 0 34px; font-family: var(--font-display); font-weight: 700; font-size: 20px; line-height: 1; letter-spacing: -0.03em; color: var(--h-ink); }
+  @media (min-width: 640px) {
+    .hero-stats { max-width: 960px; margin-top: 26px; grid-template-columns: repeat(3, 1fr); border-radius: 24px; }
+    .hero-stat { padding: 0 22px; height: 96px; }
+    .hero-stat + .hero-stat { border-top: 0; border-left: 1px solid var(--h-line); }
+    .hero-stat-txt { flex-direction: column; align-items: flex-start; justify-content: center; gap: 6px; }
+    .hero-stat-v { font-size: 24px; }
+    .hero-stat-v--sm { font-size: 18px; }
+    .hero-stat-num { width: auto; flex: none; font-size: 34px; }
+  }
+  @media (min-width: 1024px) {
+    .hero-stats { margin-top: 64px; height: 100px; }
+    .hero-stat { padding: 0 32px; height: 100px; gap: 18px; }
+    .hero-stat-v { font-size: 28px; }
+    .hero-stat-v--sm { font-size: 18px; }
+    .hero-cap { font-size: 11px; letter-spacing: 0.14em; }
+    .hero-stat-num { font-size: 40px; }
+  }
+  .hero-glint { position: absolute; inset: 0; border-radius: inherit; overflow: hidden; pointer-events: none; }
+  .hero-glint::before {
+    content: ''; position: absolute; top: 0; bottom: 0; width: 30%;
+    background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.05), transparent);
+    transform: translateX(-120%); animation: hero-glint 9s ease-in-out infinite;
+  }
+  .hero-globe { position: relative; width: 36px; height: 36px; flex: 0 0 36px; border-radius: 9999px; border: 1px solid var(--h-dim); }
+  .hero-globe span { position: absolute; inset: -1px; border-radius: 9999px; border: 1px solid var(--h-ink); animation: hero-globe 5s ease-in-out infinite; }
+  .hero-globe span:nth-child(2) { opacity: 0.4; animation-delay: -2.5s; }
+  .hero-globe span:nth-child(3) { inset: 50% 0 auto; height: 1px; border: 0; border-radius: 0; background: var(--h-dim); animation: none; }
+  @media (min-width: 1024px) { .hero-globe { width: 40px; height: 40px; flex-basis: 40px; } }
+  .hero-spark { width: 36px; height: 26px; flex: 0 0 36px; }
+  @media (min-width: 1024px) { .hero-spark { width: 56px; height: 36px; flex-basis: 56px; } }
+  .hero-spark path { fill: none; stroke: var(--h-ink); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 110; animation: hero-spark 6s ease-in-out infinite; }
+  .hero-mkt { display: block; height: 14px; overflow: hidden; }
+  .hero-mkt > span { display: flex; flex-direction: column; animation: hero-mkt 12s cubic-bezier(0.7, 0, 0.2, 1) infinite; }
+  .hero-mkt > span > span { display: block; height: 14px; line-height: 14px; }
+  @media (min-width: 1024px) { .hero-mkt, .hero-mkt > span > span { height: 16px; line-height: 16px; } }
+
+  /* ── Keyframes ── */
+  @keyframes hero-spin { to { transform: rotate(360deg); } }
+  @keyframes hero-nebula { 0% { transform: translate(0, 0) rotate(-18deg) scale(1); } 100% { transform: translate(60px, 24px) rotate(-12deg) scale(1.08); } }
+  @keyframes hero-twinkle { 0%, 100% { opacity: 0.2; } 50% { opacity: 1; } }
+  @keyframes hero-shoot { 0%, 88% { transform: translate(0, 0); opacity: 0; } 90% { opacity: 1; } 96%, 100% { transform: translate(-420px, 220px); opacity: 0; } }
+  @keyframes hero-flow { 0% { background-position: 0% 50%; } 100% { background-position: 200% 50%; } }
+  @keyframes hero-sweep { 0% { transform: translateX(-40%) skewX(-18deg); opacity: 0; } 12% { opacity: 1; } 42%, 100% { transform: translateX(420%) skewX(-18deg); opacity: 0; } }
+  @keyframes hero-rot { 0%, 20% { transform: translateY(0); } 25%, 45% { transform: translateY(-20%); } 50%, 70% { transform: translateY(-40%); } 75%, 95% { transform: translateY(-60%); } 100% { transform: translateY(-80%); } }
+  @keyframes hero-rot-fade { 0%, 18% { opacity: 1; filter: blur(0); } 22%, 25% { opacity: 0; filter: blur(6px); } 27%, 43% { opacity: 1; filter: blur(0); } 47%, 50% { opacity: 0; filter: blur(6px); } 52%, 68% { opacity: 1; filter: blur(0); } 72%, 75% { opacity: 0; filter: blur(6px); } 77%, 93% { opacity: 1; filter: blur(0); } 97%, 100% { opacity: 0; filter: blur(6px); } }
+  @keyframes hero-underline { 0% { transform: scaleX(0); transform-origin: left; } 10%, 18% { transform: scaleX(1); transform-origin: left; } 23%, 25% { transform: scaleX(0); transform-origin: right; } 25.01% { transform: scaleX(0); transform-origin: left; } 35%, 43% { transform: scaleX(1); } 48%, 50% { transform: scaleX(0); transform-origin: right; } 50.01% { transform-origin: left; } 60%, 68% { transform: scaleX(1); } 73%, 75% { transform: scaleX(0); transform-origin: right; } 75.01% { transform-origin: left; } 85%, 93% { transform: scaleX(1); } 98%, 100% { transform: scaleX(0); transform-origin: right; } }
+  @keyframes hero-orbit { from { offset-distance: 0%; } to { offset-distance: 100%; } }
+  @keyframes hero-dash { to { stroke-dashoffset: -1000; } }
+  @keyframes hero-marq { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+  @keyframes hero-globe { 0%, 100% { transform: scaleX(1); } 50% { transform: scaleX(0.08); } }
+  @keyframes hero-spark { 0% { stroke-dashoffset: 110; } 55%, 80% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: -110; } }
+  @keyframes hero-mkt { 0%, 16% { transform: translateY(0); } 20%, 36% { transform: translateY(-16.666%); } 40%, 56% { transform: translateY(-33.333%); } 60%, 76% { transform: translateY(-50%); } 80%, 96% { transform: translateY(-66.666%); } 100% { transform: translateY(-83.333%); } }
+  @keyframes hero-ring { 0% { box-shadow: 0 0 0 0 rgba(var(--h-star), 0.5); } 100% { box-shadow: 0 0 0 9px rgba(var(--h-star), 0); } }
+  @keyframes hero-glint { 0%, 70% { transform: translateX(-120%); } 100% { transform: translateX(380%); } }
+
+  /* ── Entrance (keyframes live in animations.css) ── */
+  [data-hero-eyebrow] { opacity: 0; animation: hero-eyebrow-in 0.6s cubic-bezier(0.215, 0.61, 0.355, 1) 0.05s both; }
+  [data-hero-line] { opacity: 0; animation: hero-line-reveal 1s cubic-bezier(0.23, 1, 0.32, 1) both; animation-delay: calc(0.1s + var(--li, 0) * 0.12s); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hero *, .hero *::before, .hero *::after { animation: none !important; }
+    [data-hero-eyebrow], [data-hero-line] { opacity: 1; }
+    .hero-rot-line { transform: scaleX(1); }
+    .hero-orb { offset-distance: calc(var(--i, 0) * 16.66%); }
   }
 </style>
-
-<script>
-  // @ts-nocheck — plain JS moved out of is:inline/define:vars so the CSP needs no
-  // 'unsafe-inline'; it was never type-checked as an inline script.
-  // Hero text: pure CSS animation (data-hero-eyebrow + data-hero-line with --li var)
-  // Counter: vanilla rAF — same power3.out easing, no GSAP dependency
-  document.addEventListener('DOMContentLoaded', () => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-
-    const easeOutCubic = (t) => 1 - Math.pow(1 - t, 3);
-
-    const counterObs = new IntersectionObserver((entries) => {
-      entries.forEach(entry => {
-        if (!entry.isIntersecting) return;
-        const el = entry.target;
-        const target = parseInt(el.dataset.count || '0');
-        const suffix = el.dataset.suffix || '';
-        const duration = 2200;
-        const start = performance.now();
-
-        const tick = (now) => {
-          const t = Math.min((now - start) / duration, 1);
-          el.textContent = Math.round(easeOutCubic(t) * target) + suffix;
-          if (t < 1) requestAnimationFrame(tick);
-        };
-        requestAnimationFrame(tick);
-        counterObs.unobserve(el);
-      });
-    }, { threshold: 0.1, rootMargin: '0px 0px -5% 0px' });
-
-    document.querySelectorAll('[data-count]').forEach(el => counterObs.observe(el));
-  });
-</script>
