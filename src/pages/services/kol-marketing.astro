@@ -4,11 +4,13 @@
 // Variants covered in H2/H3/FAQ: Web3 influencer marketing/agency, NFT
 // influencer marketing, blockchain KOL, fintech influencer marketing.
 // No case-study numbers, follower counts or guarantees (owner rule).
+// Layout (2026-11-29 redesign, approved on the "KOL Marketing Page Redesign" canvas):
+// white-led, short copy, numbered sections with gradient numerals, SVG icons,
+// an animated example vetting scorecard and a platform ticker.
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import BreadcrumbSchema from '../../components/seo/BreadcrumbSchema.astro';
 import { buildServiceSchema, buildFaqSchema } from '../../lib/serviceSchema';
 import FooterLeadForm from '../../components/sections/FooterLeadForm.astro';
-import KolCtaSection from '../../components/sections/KolCtaSection.astro';
 
 const PAGE_URL = 'https://fintech24h.com/services/kol-marketing/';
 
@@ -20,15 +22,6 @@ const breadcrumbs = [
 
 const linkClass =
   'text-[var(--accent-cyan)] underline decoration-[color-mix(in_srgb,var(--accent-cyan)_40%,transparent)] underline-offset-4 hover:decoration-[var(--accent-cyan)] transition-colors duration-200 rounded-sm';
-
-const kolTypes = [
-  { title: 'Industry specialists', desc: 'Researchers and builders who cover DeFi, infrastructure, Layer 2, AI or RWA in depth. Best for technical products that need credible explanation.' },
-  { title: 'Traders & market analysts', desc: 'Chart-focused voices with active trading audiences. Useful around listings and token launches, briefed carefully so nothing reads as financial advice.' },
-  { title: 'Educators & explainer channels', desc: 'YouTube and long-form creators who walk viewers through how a product works. Slower to produce, longer shelf life.' },
-  { title: 'Community & culture accounts', desc: 'Meme, NFT and gaming voices who set the mood of crypto Twitter. Strong for awareness and community energy.' },
-  { title: 'Regional KOLs', desc: 'Vietnamese, Indonesian, Thai and Middle Eastern creators who speak to local audiences in their own language and context.' },
-  { title: 'Micro KOLs', desc: 'Smaller, highly engaged accounts inside a niche. Often the most cost-efficient way to reach real users rather than spectators.' }
-];
 
 const vetChecks = [
   'Real comments and replies, not just likes from look-alike accounts',
@@ -47,58 +40,7 @@ const redFlags = [
   'Refusing a written brief or content review'
 ];
 
-const steps = [
-  { step: '01', title: 'Audience-First Selection', desc: 'Before shortlisting any KOL, we review audience quality, engagement, past campaigns and topic fit with your project. You get a shortlist with the reasoning behind every name, not just a spreadsheet of handles.', align: 'left' },
-  { step: '02', title: 'Brief & Content Alignment', desc: 'Every KOL receives a written brief with your narrative, key messages, tone, required disclosures and what not to say. Each post is reviewed and approved by you before it goes live.', align: 'right' },
-  { step: '03', title: 'Phased Activation', desc: 'We do not release everything at once. Campaigns run in phases: awareness seeding, then education and trust-building content, then a clear call to action timed with your launch or listing.', align: 'left' },
-  { step: '04', title: 'Live Tracking & Optimization', desc: 'During the campaign we watch engagement quality, comment sentiment and tracked clicks. Placements that underperform are paused and the budget moves to voices that are working.', align: 'right' },
-  { step: '05', title: 'Post-Campaign Reporting', desc: 'You receive a plain breakdown of what ran, what worked, what did not and which KOLs are worth keeping for the next cycle. Every campaign makes the next one smarter.', align: 'left' }
-];
-
-const campaignTypes = [
-  { title: 'Launch campaigns', desc: 'Coordinated KOL waves around a TGE, mainnet, product launch or exchange listing.' },
-  { title: 'Always-on KOL management', desc: 'A curated group of KOLs who cover your project month after month and become long-term advocates.' },
-  { title: 'X growth campaigns', desc: 'Threads, quote posts, Spaces and reply strategy that build presence on crypto Twitter.' },
-  { title: 'YouTube & video reviews', desc: 'Explainers, walkthroughs and interviews that stay discoverable long after launch week.' },
-  { title: 'Telegram KOL channels', desc: 'Announcements in trusted Telegram channels for markets where Telegram is the main news feed.' },
-  { title: 'Ambassador programs', desc: 'Community members trained to create content and answer questions, coordinated with your community team.' }
-];
-
 const platforms = ['X (Twitter)', 'YouTube', 'Telegram', 'TikTok', 'Instagram', 'Binance Square', 'Podcasts', 'X Spaces'];
-
-const projectTypes = [
-  { title: 'Token launch & TGE', desc: 'Awareness before launch, education during it and steady voices after, so the conversation does not stop on day two.' },
-  { title: 'Exchange listings', desc: 'KOL coverage timed with the listing announcement and trading start, with careful wording on dates and pairs.' },
-  { title: 'DeFi & infrastructure', desc: 'Specialist KOLs who can explain yields, risk and integrations without overselling.' },
-  { title: 'NFT & GameFi', desc: 'Culture, art and gaming creators for NFT influencer marketing that feels native to the community.' },
-  { title: 'AI x crypto projects', desc: 'Voices who understand both AI and on-chain products and can tell substance from hype.' },
-  { title: 'Fintech & regulated apps', desc: 'Fintech influencer marketing for exchanges, wallets and payment apps, with every claim checked against what your licence allows.' }
-];
-
-const measures = [
-  { title: 'Engagement quality', desc: 'Real replies, saves and quotes, with bot-like activity filtered out.' },
-  { title: 'Tracked clicks & sign-ups', desc: 'Unique links per KOL, so you can see who actually drives action.' },
-  { title: 'Comment sentiment', desc: 'What the audience says about your project under each post.' },
-  { title: 'Audience overlap', desc: 'How much each KOL adds new reach instead of repeating the same people.' },
-  { title: 'Cost per real engagement', desc: 'Spend compared against meaningful interactions, not raw impressions.' },
-  { title: 'Reusable content', desc: 'Posts and videos you can reuse in ads, community channels and PR.' }
-];
-
-const groundRules = [
-  'Every paid post is disclosed as sponsored.',
-  'You approve every piece of content before it goes live.',
-  'No bots, engagement pods or bought followers.',
-  'No price predictions or promised returns in any brief.',
-  'KOLs are paid against delivery, and we replace those who do not deliver.'
-];
-
-const markets = [
-  { name: 'Vietnam', href: '/blockchain-marketing-agency-vietnam/', anchor: 'blockchain marketing agency in Vietnam', desc: 'Vietnamese crypto KOLs on Telegram, Facebook, YouTube and TikTok, managed by our Ho Chi Minh City team.' },
-  { name: 'Singapore & Southeast Asia', href: '/blockchain-marketing-agency-singapore/', anchor: 'blockchain marketing agency in Singapore', desc: 'English-speaking regional KOLs plus Indonesian and Thai creators, vetted the same way in every market.' },
-  { name: 'Dubai & UAE', href: '/blockchain-marketing-agency-dubai/', anchor: 'blockchain marketing agency in Dubai', desc: 'X-native and Arabic-speaking voices for projects entering the Gulf crypto market.' },
-  { name: 'United States', href: '/blockchain-marketing-agency-usa/', anchor: 'blockchain marketing agency for the USA', desc: 'US crypto creators on X and YouTube, with paid relationships disclosed in line with FTC guidance.' },
-  { name: 'Europe', href: '/blockchain-marketing-agency-europe/', anchor: 'blockchain marketing agency for Europe', desc: 'Creators across European markets, with paid posts clearly marked as marketing under MiCA.' }
-];
 
 const related = [
   { href: '/services/pr-media/', title: 'Blockchain PR', desc: 'Give KOLs credible coverage to talk about.' },
@@ -170,8 +112,93 @@ const faqSchema = buildFaqSchema(faqs);
 
 const combinedSchema = [serviceSchema, faqSchema];
 
-const eyebrow = 'font-mono text-xs text-[var(--accent-cyan)] uppercase tracking-[0.14em] mb-4';
-const h2Class = 'font-display text-[clamp(1.6rem,3.5vw,2.75rem)] font-bold text-[var(--text-primary)] leading-[1.2]';
+// ─── Short copy for the redesigned sections ─────────────────────────────────
+const icon = {
+  shield: 'M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z M9 12l2 2 4-4',
+  eye: 'M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z M12 9a3 3 0 1 0 0 6a3 3 0 1 0 0-6',
+  nobot: 'M5 9h14v10H5z M9 13h.01 M15 13h.01 M12 5v4 M3 3l18 18',
+  notrend: 'M3 17l6-6 4 4 8-8 M15 7h6v6 M3 3l18 18',
+  wallet: 'M3 7h18v12H3z M16 13h2 M3 7l3-4h12l3 4',
+  book: 'M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z M4 19V5',
+  chart: 'M3 3v18h18 M7 15l4-5 3 3 5-7',
+  play: 'M3 5h18v14H3z M10 9l5 3-5 3z',
+  users: 'M9 11a4 4 0 1 0 0-8a4 4 0 1 0 0 8 M2 21c1-4 4-6 7-6s6 2 7 6 M16 3.5a4 4 0 0 1 0 7 M18 15c2 .7 3.5 2.6 4 6',
+  globe: 'M12 2a10 10 0 1 0 0 20a10 10 0 1 0 0-20 M2 12h20 M12 2c3 3 3 17 0 20 M12 2c-3 3-3 17 0 20',
+  target: 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18 M12 8a4 4 0 1 0 0 8a4 4 0 1 0 0-8 M12 12h.01',
+  rocket: 'M5 15c-1 1-2 4-2 6 2 0 5-1 6-2 M9 15l-3-3c2-6 7-10 15-10 0 8-4 13-10 15z M15 9h.01',
+  repeat: 'M17 2l4 4-4 4 M3 11V9a3 3 0 0 1 3-3h15 M7 22l-4-4 4-4 M21 13v2a3 3 0 0 1-3 3H3',
+  message: 'M21 12a8 8 0 0 1-12 7l-6 2 2-6a8 8 0 1 1 16-3z',
+  send: 'M22 2L11 13 M22 2l-7 20-4-9-9-4z',
+  award: 'M12 2a6 6 0 1 0 0 12a6 6 0 1 0 0-12 M8.5 13L7 22l5-3 5 3-1.5-9',
+};
+const pad = (i: number) => String(i + 1).padStart(2, '0');
+
+const scorecard = ['Real replies, not look-alike likes', 'Audience location matches target', 'No bought follower spikes', 'Paid posts clearly disclosed', 'Posts on DeFi week to week'];
+const rules = [
+  { text: 'Every paid post is disclosed', icon: icon.shield },
+  { text: 'You approve every post first', icon: icon.eye },
+  { text: 'No bots or bought followers', icon: icon.nobot },
+  { text: 'No price predictions or promised returns', icon: icon.notrend },
+  { text: 'KOLs paid on delivery', icon: icon.wallet },
+];
+const fails = [
+  { title: 'Fake reach', desc: 'Bot-heavy audiences burn the budget.' },
+  { title: 'Wrong audience', desc: 'Gaming reach does nothing for DeFi.' },
+  { title: 'No brief', desc: 'Generic posts that read like ads.' },
+  { title: 'Bad timing', desc: 'Buzz fades before TGE, or arrives too late.' },
+];
+const kolTypeCards = [
+  { title: 'Industry specialists', desc: 'DeFi, Layer 2, AI and RWA researchers.', best: 'Technical products', icon: icon.book },
+  { title: 'Traders & analysts', desc: 'Active trading audiences, briefed so nothing reads as advice.', best: 'Listings', icon: icon.chart },
+  { title: 'Educators', desc: 'Explainers with a long shelf life.', best: 'Complex products', icon: icon.play },
+  { title: 'Community & culture', desc: 'Meme, NFT and gaming voices that set the mood of crypto Twitter.', best: 'Awareness', icon: icon.users },
+  { title: 'Regional KOLs', desc: 'Local language, local context.', best: 'Market entry', icon: icon.globe },
+  { title: 'Micro KOLs', desc: 'Small, engaged accounts: real users, not spectators.', best: 'Cost efficiency', icon: icon.target },
+];
+const processSteps = [
+  { title: 'Select', desc: 'An audience-first shortlist, with the reasoning behind every name.' },
+  { title: 'Brief', desc: 'Messages, tone and disclosures. You approve each post.' },
+  { title: 'Activate', desc: 'Awareness, then education, then a clear call to action.' },
+  { title: 'Optimize', desc: 'Budget moves to the voices that are working.' },
+  { title: 'Report', desc: 'What worked, and which KOLs to keep.' },
+];
+const campaignCards = [
+  { title: 'Launch campaigns', desc: 'TGE, mainnet and listing waves', icon: icon.rocket },
+  { title: 'Always-on management', desc: 'Long-term KOL advocates', icon: icon.repeat },
+  { title: 'X growth', desc: 'Threads, quotes and Spaces', icon: icon.message },
+  { title: 'YouTube reviews', desc: 'Explainers that stay discoverable', icon: icon.play },
+  { title: 'Telegram channels', desc: 'Where the news feed lives', icon: icon.send },
+  { title: 'Ambassador programs', desc: 'Trained community voices', icon: icon.award },
+];
+const measureRows = [
+  { title: 'Engagement quality', desc: 'bots filtered out' },
+  { title: 'Clicks & sign-ups', desc: 'unique link per KOL' },
+  { title: 'Comment sentiment', desc: 'under each post' },
+  { title: 'Audience overlap', desc: 'new vs repeat reach' },
+  { title: 'Cost per engagement', desc: 'not per impression' },
+  { title: 'Reusable content', desc: 'for ads, community and PR' },
+];
+const marketCards = [
+  { name: 'Vietnam', flag: 'vn', href: '/blockchain-marketing-agency-vietnam/', anchor: 'Blockchain marketing agency in Vietnam', desc: 'Telegram, Facebook and TikTok KOLs, run from Ho Chi Minh City.' },
+  { name: 'Singapore', flag: 'sg', href: '/blockchain-marketing-agency-singapore/', anchor: 'Blockchain marketing agency in Singapore', desc: 'Regional KOLs plus Indonesian and Thai creators.' },
+  { name: 'United Arab Emirates', flag: 'ae', href: '/blockchain-marketing-agency-dubai/', anchor: 'Blockchain marketing agency in Dubai', desc: 'Dubai: X-native and Arabic-speaking voices.' },
+  { name: 'United States', flag: 'us', href: '/blockchain-marketing-agency-usa/', anchor: 'Blockchain marketing agency for the USA', desc: 'Paid posts disclosed in line with FTC guidance.' },
+  { name: 'Europe', flag: 'eu', href: '/blockchain-marketing-agency-europe/', anchor: 'Blockchain marketing agency for Europe', desc: 'Posts marked as marketing under MiCA.' },
+];
+const guideImages: Record<string, string> = {
+  '/blog/the-rise-of-web3-influencer-marketing-a-new-era-of-engagement': 'https://fintech24h.com/wp-content/uploads/2026/07/6-1.png',
+  '/blog/empowering-content-creators-in-web3-5-pioneering-companies': 'https://fintech24h.com/wp-content/uploads/2026/07/arpeggilabs-1.png',
+  '/blog/web3-social-media-marketing-amplify-your-projects-reach-and-engage-your-audience': 'https://fintech24h.com/wp-content/uploads/2026/07/1-1.png',
+};
+
+const label = 'flex items-center gap-3 font-mono text-[11px] lg:text-xs uppercase tracking-[0.14em] text-[var(--text-secondary)] after:content-[""] after:h-px after:w-10 lg:after:w-16 after:bg-[var(--border-hover)]';
+const num = 'gradient-text-cyan font-bold text-[13px] lg:text-sm';
+const h2 = 'font-display font-bold text-[var(--text-primary)] text-[clamp(1.9rem,4vw,3rem)] leading-[1.08] tracking-[-0.03em]';
+const tile = 'kol-tile rounded-2xl border border-[var(--border-default)] bg-[var(--surface-soft)]';
+const ico = 'kol-ico shrink-0 w-10 h-10 lg:w-11 lg:h-11 rounded-xl border border-[var(--border-hover)] flex items-center justify-center text-[var(--text-primary)]';
+const btnPrimary = 'kol-btn inline-flex items-center justify-center gap-2.5 h-[54px] px-7 rounded-full bg-[var(--text-primary)] text-[var(--bg-primary)] font-display font-bold text-[15px] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--text-primary)]';
+const btnGhost = 'inline-flex items-center justify-center h-[54px] px-7 rounded-full border border-[var(--border-hover)] text-[var(--text-primary)] font-display font-bold text-[15px] hover:border-[var(--text-primary)] transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--text-primary)]';
+const sectionTop = 'max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-0 pt-20 lg:pt-36';
 ---
 
 <BaseLayout
@@ -181,322 +208,334 @@ const h2Class = 'font-display text-[clamp(1.6rem,3.5vw,2.75rem)] font-bold text-
 >
   <BreadcrumbSchema items={breadcrumbs} />
 
-  <!-- SECTION 1: HERO (network concept, H1 = focus keyword) -->
-  <KolCtaSection isHero={true} />
+  <div class="kol relative overflow-hidden">
+    <div class="kol-grid absolute inset-x-0 top-0 h-[900px] pointer-events-none" aria-hidden="true"></div>
+    <div class="kol-orb absolute left-1/2 -top-56 w-[760px] h-[640px] rounded-full pointer-events-none" aria-hidden="true"></div>
 
-  <!-- SECTION 2: DEFINITION -->
-  <section class="py-20 md:py-28 relative z-10">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
-      <div class="lg:col-span-5 reveal">
-        <p class={eyebrow}>The Basics</p>
-        <h2 class={h2Class}>What a Crypto KOL Marketing Agency Does</h2>
-      </div>
-      <div class="lg:col-span-7 space-y-5 font-body text-lg text-[var(--text-secondary)] leading-relaxed">
-        <p class="text-[var(--text-primary)] text-xl">
-          Crypto KOL marketing puts your project in front of the people your audience already listens to. As a crypto influencer marketing agency, Fintech24h finds the right key opinion leaders, checks that their audiences are real, writes the brief, reviews every post and reports on what actually moved people.
-        </p>
-        <p>
-          Web3 influencer marketing is not about the biggest account you can afford. A DeFi protocol needs researchers its users trust, a GameFi launch needs creators gamers follow, and a fintech app needs voices that will not make claims your licence forbids. Picking the wrong voice wastes budget and can hurt credibility.
-        </p>
-        <p>
-          We run KOL campaigns for token projects, DeFi and infrastructure protocols, NFT and gaming teams, exchanges, wallets and fintech companies, across global English-speaking crypto Twitter and regional communities in Asia, the Middle East, the United States and Europe.
-        </p>
-      </div>
-    </div>
-  </section>
-
-  <!-- SECTION 3: THE PROBLEM (bento) -->
-  <section class="py-20 md:py-28 relative z-10 bg-[var(--bg-secondary)] border-y border-[var(--border-subtle)]">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="text-center mb-16 reveal">
-        <p class={eyebrow}>The Problem</p>
-        <h2 class={h2Class}>Why Most Crypto KOL Campaigns Underperform</h2>
-      </div>
-
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6 md:auto-rows-[260px]">
-        <div class="md:col-span-2 card-default relative p-8 flex flex-col justify-end group hover:border-[color-mix(in_srgb,var(--color-danger)_35%,transparent)]">
-          <div class="absolute top-6 right-6 w-12 h-12 rounded-full bg-[color-mix(in_srgb,var(--color-danger)_12%,transparent)] flex items-center justify-center" aria-hidden="true">
-            <svg class="w-6 h-6 text-[var(--color-danger)]" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 17h8m0 0V9m0 8l-8-8-4 4-6-6"/></svg>
-          </div>
-          <h3 class="font-display text-2xl font-bold text-[var(--text-primary)] mb-2 pr-16">Fake Followers, Real Budget Lost</h3>
-          <p class="text-[var(--text-secondary)] text-base leading-relaxed">You pay for reach that does not exist. Inflated follower counts and bot-heavy audiences mean your message goes nowhere and the budget disappears with nothing to show.</p>
-        </div>
-        <div class="card-default relative p-8 flex flex-col justify-end">
-          <h3 class="font-display text-xl font-bold text-[var(--text-primary)] mb-2">Wrong Audience</h3>
-          <p class="text-[var(--text-secondary)] text-base leading-relaxed">A gaming influencer with a huge following does nothing for a DeFi protocol. Reach without relevance is noise.</p>
-        </div>
-        <div class="card-default relative p-8 flex flex-col justify-end">
-          <h3 class="font-display text-xl font-bold text-[var(--text-primary)] mb-2">No Brief, No Direction</h3>
-          <p class="text-[var(--text-secondary)] text-base leading-relaxed">Without a brief, KOLs default to generic posts that feel like ads and get ignored.</p>
-        </div>
-        <div class="md:col-span-2 card-default relative p-8 flex flex-col justify-end overflow-hidden">
-          <div class="absolute inset-0 opacity-50 kol-dots" aria-hidden="true"></div>
-          <div class="relative z-10">
-            <h3 class="font-display text-2xl font-bold text-[var(--text-primary)] mb-2">Bad Timing Kills Momentum</h3>
-            <p class="text-[var(--text-secondary)] text-base leading-relaxed max-w-lg">Too early and the buzz fades before TGE. Too late and you are chasing a market that has moved on. Campaign timing is strategy, not a calendar exercise.</p>
-          </div>
+    <!-- HERO -->
+    <section class="relative max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-0 pt-28 lg:pt-40 pb-12 lg:pb-24 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 lg:items-center">
+      <div class="lg:col-span-7 flex flex-col gap-5 lg:gap-7">
+        <nav aria-label="Breadcrumb" class="kol-in font-mono text-xs text-[var(--text-secondary)]">
+          <ol class="flex items-center gap-2.5"><li><a href="/services/" class="hover:text-[var(--text-primary)]">Services</a></li><li aria-hidden="true">/</li><li aria-current="page" class="text-[var(--text-primary)]">KOL marketing</li></ol>
+        </nav>
+        <h1 class="kol-in kol-d1 font-display font-bold text-[var(--text-primary)] text-[clamp(2.75rem,6.2vw,5rem)] leading-[0.98] tracking-[-0.045em]">Crypto KOL &amp; Influencer Marketing Agency<span class="text-[var(--accent-cyan)]">.</span></h1>
+        <p class="kol-in kol-d2 font-body text-[17px] lg:text-xl leading-relaxed text-[var(--text-secondary)] max-w-xl">The right voices for your launch on X, YouTube, Telegram and TikTok, chosen for real audiences, not follower counts.</p>
+        <div class="kol-in kol-d3 flex flex-col sm:flex-row gap-3">
+          <a href="#kol-proposal" class={btnPrimary}>Get a KOL proposal <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+          <a href="#vetting" class={btnGhost}>How we vet</a>
         </div>
       </div>
-    </div>
-  </section>
 
-  <!-- SECTION 4: KOL TYPES -->
-  <section class="py-20 md:py-28 relative z-10">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="text-center mb-16 reveal">
-        <p class={eyebrow}>The Network</p>
-        <h2 class={h2Class}>Types of Crypto KOLs We Work With</h2>
-        <p class="mt-5 font-body text-lg text-[var(--text-secondary)] max-w-2xl mx-auto leading-relaxed">
-          Most good campaigns mix several types, matched to what each phase of your launch needs.
-        </p>
-      </div>
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
-        {kolTypes.map((t) => (
-          <div class="card-default p-7">
-            <h3 class="font-display text-lg font-bold text-[var(--text-primary)] mb-2">{t.title}</h3>
-            <p class="font-body text-base text-[var(--text-secondary)] leading-relaxed">{t.desc}</p>
-          </div>
+      <aside aria-label="Example vetting scorecard" class="kol-in kol-d4 lg:col-span-5 rounded-3xl border border-[var(--border-hover)] bg-[var(--bg-glass)] backdrop-blur-xl p-5 sm:p-7 shadow-[0_40px_80px_rgba(0,0,0,0.35)]">
+        <div class="flex justify-between items-center font-mono text-[10px] lg:text-[11px] tracking-[0.16em] text-[var(--text-secondary)]">
+          <span class="flex items-center gap-2"><span class="kol-blink w-[7px] h-[7px] rounded-full bg-[var(--color-success)]"></span>VETTING LIVE</span>
+          <span class="tracking-normal">illustrative</span>
+        </div>
+        <div class="flex items-center gap-3.5 my-5">
+          <span class="kol-ring w-12 h-12 rounded-full border border-[var(--border-hover)] flex items-center justify-center text-[var(--text-primary)]" aria-hidden="true"><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></span>
+          <span class="flex flex-col gap-0.5"><span class="font-display font-bold text-lg text-[var(--text-primary)]">Candidate KOL</span><span class="font-mono text-xs text-[var(--text-secondary)]">DeFi research · X + YouTube</span></span>
+        </div>
+        <div class="h-1 rounded-full bg-[var(--surface-soft)] overflow-hidden mb-2"><div class="kol-fill h-full rounded-full bg-[var(--text-primary)]"></div></div>
+        <ul>
+          {scorecard.map((item, i) => (
+            <li class="kol-tick flex items-center gap-3 py-2.5 border-b border-[var(--border-subtle)] text-sm text-[var(--text-secondary)]" style={`animation-delay:${(0.3 + i * 0.45).toFixed(2)}s`}>
+              <span class="kol-pop w-5 h-5 shrink-0 rounded-full bg-[var(--color-success)] text-[#050810] flex items-center justify-center" style={`animation-delay:${(0.4 + i * 0.45).toFixed(2)}s`} aria-hidden="true"><svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></span>
+              {item}
+            </li>
+          ))}
+        </ul>
+        <div class="kol-verdict mt-4 px-4 py-3 rounded-xl bg-[var(--text-primary)] text-[var(--bg-primary)] flex justify-between items-center"><span class="font-mono text-xs">Verdict</span><span class="font-display font-bold">Shortlisted</span></div>
+      </aside>
+    </section>
+
+    <!-- PLATFORM TICKER -->
+    <section aria-label="Platforms we run KOL campaigns on" class="relative border-y border-[var(--border-default)] overflow-hidden py-4 lg:py-6">
+      <ul class="kol-marquee flex w-max">
+        {[...platforms, ...platforms].map((p, i) => (
+          <li class="flex items-center gap-4 lg:gap-5 px-5 lg:px-8 font-display font-bold text-lg lg:text-[26px] text-[var(--text-primary)] opacity-90 whitespace-nowrap" aria-hidden={i >= platforms.length ? 'true' : undefined}>
+            {p}<svg class="w-3 h-3 lg:w-3.5 lg:h-3.5 text-[var(--accent-cyan)]" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.6 7.4L22 12l-7.4 2.6L12 22l-2.6-7.4L2 12l7.4-2.6z"/></svg>
+          </li>
         ))}
-      </div>
-    </div>
-  </section>
+      </ul>
+    </section>
 
-  <!-- SECTION 5: VETTING (published methodology) -->
-  <section class="py-20 md:py-28 relative z-10 bg-[var(--bg-secondary)] border-y border-[var(--border-subtle)]">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="text-center mb-14 reveal">
-        <p class={eyebrow}>Audience Check</p>
-        <h2 class={h2Class}>How We Vet Crypto Influencers</h2>
-        <p class="mt-5 font-body text-lg text-[var(--text-secondary)] max-w-2xl mx-auto leading-relaxed">
-          Follower count is the least useful number in influencer marketing. This is what we look at instead.
-        </p>
+    <!-- 01 GROUND RULES -->
+    <section class={sectionTop}>
+      <div class="reveal flex flex-col lg:flex-row lg:justify-between lg:items-end gap-4 mb-7 lg:mb-10">
+        <div class="flex flex-col gap-4"><p class={label}><b class={num}>01</b> Ground rules</p><h2 class={h2}>Five rules.<br />Every campaign.</h2></div>
+        <p class="font-body text-base text-[var(--text-secondary)] max-w-sm leading-relaxed">Written into every brief and contract, before any KOL is paid.</p>
       </div>
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <div class="card-default p-8 border-[color-mix(in_srgb,var(--accent-cyan)_25%,transparent)]">
-          <h3 class="font-display text-xl font-bold text-[var(--text-primary)] mb-5">What we check</h3>
-          <ul class="space-y-3">
-            {vetChecks.map((c) => (
-              <li class="flex gap-3 font-body text-base text-[var(--text-secondary)] leading-relaxed">
-                <svg class="w-5 h-5 mt-0.5 shrink-0 text-[var(--color-success)]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m5 13 4 4L19 7"/></svg>
-                <span>{c}</span>
-              </li>
-            ))}
-          </ul>
+      <ul class="flex lg:grid lg:grid-cols-5 gap-3 lg:gap-4 overflow-x-auto lg:overflow-visible snap-x snap-mandatory scroll-pl-4 sm:scroll-pl-6 -mx-4 px-4 sm:-mx-6 sm:px-6 lg:mx-0 lg:px-0 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        {rules.map((r) => (
+          <li class:list={[tile, 'reveal shrink-0 w-[168px] lg:w-auto snap-start p-5 lg:p-6 min-h-[150px] lg:min-h-[190px] flex flex-col gap-4']}>
+            <span class={ico} aria-hidden="true"><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d={r.icon}/></svg></span>
+            <span class="mt-auto font-display font-bold text-base lg:text-lg leading-snug text-[var(--text-primary)]">{r.text}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <!-- 02 THE PROBLEM -->
+    <section class:list={[sectionTop, 'grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-12']}>
+      <div class="reveal lg:col-span-5 flex flex-col gap-4">
+        <p class={label}><b class={num}>02</b> The problem</p>
+        <h2 class={h2}>Why most crypto KOL campaigns underperform</h2>
+        <p class="font-body text-base lg:text-[17px] text-[var(--text-secondary)] leading-relaxed">A crypto KOL marketing agency finds the voices your audience already trusts, checks their audiences are real, writes the brief and reviews every post. Skip that, and these four mistakes follow.</p>
+      </div>
+      <ol class="lg:col-span-7">
+        {fails.map((f, i) => (
+          <li class="kol-row reveal relative grid grid-cols-[48px_1fr] lg:grid-cols-[70px_1fr] gap-4 lg:gap-5 py-5 lg:py-6 border-b border-[var(--border-default)]">
+            <span class="font-display font-bold text-3xl lg:text-[40px] leading-none text-[color-mix(in_srgb,var(--text-primary)_20%,transparent)]">{pad(i)}</span>
+            <span class="flex flex-col gap-1"><h3 class="font-display font-bold text-xl lg:text-2xl text-[var(--text-primary)]">{f.title}</h3><span class="font-body text-[15px] lg:text-base text-[var(--text-secondary)]">{f.desc}</span></span>
+            <span class="kol-row-line" aria-hidden="true"></span>
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    <!-- 03 KOL TYPES -->
+    <section class={sectionTop}>
+      <div class="reveal flex flex-col gap-4 mb-7 lg:mb-11"><p class={label}><b class={num}>03</b> Who we work with</p><h2 class={h2}>Types of crypto KOLs we work with</h2><p class="font-body text-base text-[var(--text-secondary)] leading-relaxed max-w-2xl">Web3 influencer marketing matched to your stage: token launches and exchange listings, DeFi and infrastructure, NFT and GameFi, AI x crypto, and fintech influencer marketing for regulated apps.</p></div>
+      <ul class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 lg:gap-4">
+        {kolTypeCards.map((t, i) => (
+          <li class:list={[tile, 'reveal p-5 lg:p-7 flex lg:flex-col gap-4']}>
+            <div class="flex lg:justify-between items-start"><span class={ico} aria-hidden="true"><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d={t.icon}/></svg></span><span class="hidden lg:inline font-mono text-[11px] text-[var(--text-secondary)]">{pad(i)}</span></div>
+            <div class="flex flex-col gap-1.5 lg:gap-3 flex-1">
+              <h3 class="font-display font-bold text-lg lg:text-[22px] text-[var(--text-primary)]">{t.title}</h3>
+              <p class="font-body text-sm lg:text-[15px] leading-relaxed text-[var(--text-secondary)]">{t.desc}</p>
+              <span class="lg:mt-auto font-mono text-[10px] lg:text-[11px] uppercase tracking-[0.12em] text-[var(--text-primary)] opacity-70">Best for {t.best}</span>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <!-- 04 VETTING -->
+    <section id="vetting" class="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-0 pt-20 lg:pt-36 scroll-mt-24">
+      <div class="relative overflow-hidden rounded-3xl lg:rounded-[32px] border border-[var(--border-default)] bg-[var(--surface-soft)] p-6 sm:p-10 lg:p-16 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-12">
+        <div class="absolute -right-44 -bottom-56 w-[560px] h-[560px] rounded-full border border-[var(--border-default)] pointer-events-none" aria-hidden="true"></div>
+        <div class="absolute -right-24 -bottom-36 w-[400px] h-[400px] rounded-full border border-[var(--border-default)] pointer-events-none" aria-hidden="true"></div>
+        <div class="reveal relative lg:col-span-4 flex flex-col gap-4">
+          <p class={label}><b class={num}>04</b> Vetting</p>
+          <h2 class="font-display font-bold text-[var(--text-primary)] text-[clamp(1.8rem,3.4vw,2.75rem)] leading-[1.08] tracking-[-0.03em]">How we vet crypto influencers</h2>
+          <p class="font-body text-base text-[var(--text-secondary)] leading-relaxed">Six checks in, five red flags out, applied to every name on your shortlist.</p>
         </div>
-        <div class="card-default p-8 border-[color-mix(in_srgb,var(--color-danger)_25%,transparent)]">
-          <h3 class="font-display text-xl font-bold text-[var(--text-primary)] mb-5">Red flags that end the conversation</h3>
-          <ul class="space-y-3">
-            {redFlags.map((c) => (
-              <li class="flex gap-3 font-body text-base text-[var(--text-secondary)] leading-relaxed">
-                <svg class="w-5 h-5 mt-0.5 shrink-0 text-[var(--color-danger)]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M6 6l12 12M18 6 6 18"/></svg>
-                <span>{c}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
+        <ul class="reveal relative lg:col-span-4" aria-label="What we check">
+          {vetChecks.map((v) => (
+            <li class="flex gap-3 items-start py-3 border-b border-[var(--border-default)] text-[15px] leading-normal text-[var(--text-primary)]"><svg class="w-[18px] h-[18px] shrink-0 mt-0.5 text-[var(--color-success)]" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>{v}</li>
+          ))}
+        </ul>
+        <ul class="reveal relative lg:col-span-4" aria-label="Red flags we reject">
+          {redFlags.map((v) => (
+            <li class="flex gap-3 items-start py-3 border-b border-[var(--border-default)] text-[15px] leading-normal text-[var(--text-secondary)]"><svg class="w-[18px] h-[18px] shrink-0 mt-0.5 text-[var(--color-danger)]" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>{v}</li>
+          ))}
+        </ul>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- SECTION 6: PROCESS (timeline; line draws once, as one entrance) -->
-  <section class="py-20 md:py-28 relative z-10">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="text-center mb-20 reveal">
-        <p class={eyebrow}>The Fintech24h Method</p>
-        <h2 class={h2Class}>How We Run KOL Campaigns That Work</h2>
-      </div>
-
-      <div class="timeline relative reveal">
-        <div class="timeline-line absolute left-1/2 top-0 bottom-0 w-px bg-gradient-to-b from-transparent via-[var(--accent-cyan)] to-transparent hidden md:block opacity-30" aria-hidden="true"></div>
-        <ol class="space-y-12 md:space-y-20">
-          {steps.map((item) => (
-            <li class={`flex flex-col md:flex-row items-center justify-between gap-8 md:gap-16 ${item.align === 'right' ? 'md:flex-row-reverse' : ''}`}>
-              <div class={`w-full md:w-1/2 flex justify-center ${item.align === 'left' ? 'md:justify-end' : 'md:justify-start'}`}>
-                <div class={`card-default p-8 max-w-lg w-full relative ${item.align === 'left' ? 'md:text-right' : 'md:text-left'}`}>
-                  <div class={`absolute top-1/2 -translate-y-1/2 w-4 h-4 rounded-full bg-[var(--accent-cyan)] shadow-[0_0_15px_var(--accent-cyan)] hidden md:block ${item.align === 'left' ? '-right-10' : '-left-10'}`} aria-hidden="true"></div>
-                  <span class="font-mono text-[var(--accent-cyan)] text-lg mb-2 block" aria-hidden="true">{item.step}.</span>
-                  <h3 class="font-display text-xl font-bold text-[var(--text-primary)] mb-3">{item.title}</h3>
-                  <p class="text-[var(--text-secondary)] text-base leading-relaxed">{item.desc}</p>
-                </div>
-              </div>
-              <div class="hidden md:block w-full md:w-1/2"></div>
+    <!-- 05 PROCESS -->
+    <section class={sectionTop}>
+      <div class="reveal flex flex-col gap-4 mb-8 lg:mb-14"><p class={label}><b class={num}>05</b> Process</p><h2 class={h2}>How we run KOL campaigns</h2></div>
+      <div class="kol-process reveal relative">
+        <div class="absolute left-6 top-6 bottom-6 w-px lg:left-7 lg:right-7 lg:top-7 lg:bottom-auto lg:w-auto lg:h-px bg-[var(--border-default)]" aria-hidden="true"></div>
+        <div class="kol-process-line absolute left-6 top-6 bottom-6 w-px lg:left-7 lg:right-7 lg:top-7 lg:bottom-auto lg:w-auto lg:h-px bg-[var(--text-primary)]" aria-hidden="true"></div>
+        <ol class="relative grid grid-cols-1 lg:grid-cols-5 gap-6">
+          {processSteps.map((s, i) => (
+            <li class="grid grid-cols-[48px_1fr] lg:flex lg:flex-col gap-4">
+              <span class="w-12 h-12 lg:w-14 lg:h-14 rounded-full bg-[var(--bg-primary)] border border-[var(--border-hover)] text-[var(--text-primary)] flex items-center justify-center font-display font-bold">{pad(i)}</span>
+              <span class="flex flex-col gap-1.5 pt-1 lg:pt-0"><h3 class="font-display font-bold text-lg lg:text-xl text-[var(--text-primary)]">{s.title}</h3><span class="font-body text-sm leading-relaxed text-[var(--text-secondary)]">{s.desc}</span></span>
             </li>
           ))}
         </ol>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- SECTION 7: CAMPAIGN TYPES & PLATFORMS -->
-  <section class="py-20 md:py-28 relative z-10 bg-[var(--surface-soft)] border-y border-[var(--border-subtle)]">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="text-center mb-16 reveal">
-        <p class={eyebrow}>What We Run</p>
-        <h2 class={h2Class}>KOL Campaign Types &amp; Platforms</h2>
-      </div>
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {campaignTypes.map((s) => (
-          <div class="card-default p-8">
-            <h3 class="font-display font-bold text-[var(--text-primary)] mb-3 text-lg">{s.title}</h3>
-            <p class="text-[var(--text-secondary)] text-base leading-relaxed">{s.desc}</p>
-          </div>
-        ))}
-      </div>
-      <ul class="mt-12 flex flex-wrap justify-center gap-3" aria-label="Platforms">
-        {platforms.map((p) => (
-          <li class="px-4 py-2 rounded-full border border-[var(--border-default)] bg-[var(--bg-glass)] font-mono text-sm text-[var(--text-secondary)]">{p}</li>
-        ))}
-      </ul>
-    </div>
-  </section>
-
-  <!-- SECTION 8: BY PROJECT TYPE -->
-  <section class="py-20 md:py-28 relative z-10">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="text-center mb-16 reveal">
-        <p class={eyebrow}>Who It Is For</p>
-        <h2 class={h2Class}>Web3 Influencer Marketing by Project Type</h2>
-      </div>
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
-        {projectTypes.map((t) => (
-          <div class="card-default p-7">
-            <h3 class="font-display text-lg font-bold text-[var(--text-primary)] mb-2">{t.title}</h3>
-            <p class="font-body text-base text-[var(--text-secondary)] leading-relaxed">{t.desc}</p>
-          </div>
-        ))}
-      </div>
-    </div>
-  </section>
-
-  <!-- SECTION 9: MEASUREMENT + GROUND RULES -->
-  <section class="py-20 md:py-28 relative z-10 bg-[var(--bg-secondary)] border-y border-[var(--border-subtle)]">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-12">
+    <!-- 06 CAMPAIGNS + 07 MEASUREMENT -->
+    <section class:list={[sectionTop, 'grid grid-cols-1 lg:grid-cols-12 gap-16 lg:gap-8']}>
       <div class="lg:col-span-7">
-        <div class="mb-10 reveal">
-          <p class={eyebrow}>Reporting</p>
-          <h2 class={h2Class}>How We Measure KOL Campaigns</h2>
-          <p class="mt-5 font-body text-lg text-[var(--text-secondary)] leading-relaxed">
-            Impressions are easy to inflate. Our reports focus on whether real people paid attention and acted.
-          </p>
-        </div>
-        <dl class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          {measures.map((m) => (
-            <div class="card-default p-5">
-              <dt class="font-display text-base font-bold text-[var(--text-primary)] mb-1">{m.title}</dt>
-              <dd class="font-body text-base text-[var(--text-secondary)] leading-relaxed">{m.desc}</dd>
-            </div>
-          ))}
-        </dl>
-      </div>
-      <aside class="lg:col-span-5 self-start card-default relative p-8 overflow-hidden border-[color-mix(in_srgb,var(--accent-cyan)_25%,transparent)]">
-        <div class="absolute left-0 top-0 bottom-0 w-1 bg-gradient-to-b from-[var(--accent-cyan)] to-[var(--accent-purple)]" aria-hidden="true"></div>
-        <h3 class="font-display text-2xl font-bold text-[var(--text-primary)] mb-6">Our Ground Rules</h3>
-        <ul class="space-y-4">
-          {groundRules.map((rule) => (
-            <li class="flex gap-3 font-body text-base text-[var(--text-secondary)] leading-relaxed">
-              <svg class="w-5 h-5 mt-0.5 shrink-0 text-[var(--color-success)]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m5 13 4 4L19 7"/></svg>
-              <span>{rule}</span>
+        <div class="reveal flex flex-col gap-4 mb-6 lg:mb-8"><p class={label}><b class={num}>06</b> Campaigns</p><h2 class={h2}>KOL campaign types &amp; platforms</h2></div>
+        <ul class="grid grid-cols-2 gap-2.5 lg:gap-3.5">
+          {campaignCards.map((c) => (
+            <li class:list={[tile, 'reveal p-4 lg:p-5 flex flex-col lg:flex-row gap-3 lg:gap-4 lg:items-center']}>
+              <span class={ico} aria-hidden="true"><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d={c.icon}/></svg></span>
+              <span class="flex flex-col gap-0.5"><h3 class="font-display font-bold text-[15px] lg:text-[17px] leading-snug text-[var(--text-primary)]">{c.title}</h3><span class="font-body text-[13px] text-[var(--text-secondary)]">{c.desc}</span></span>
             </li>
           ))}
         </ul>
-        <p class="mt-6 font-body text-sm text-[var(--text-secondary)] leading-relaxed">Disclosure follows the FTC guidelines in the US and local advertising rules in each market. This is general guidance, not legal advice.</p>
-      </aside>
-    </div>
-  </section>
-
-  <!-- SECTION 10: MARKETS -->
-  <section class="py-20 md:py-28 relative z-10">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="text-center mb-12 reveal">
-        <p class={eyebrow}>Regional Networks</p>
-        <h2 class={h2Class}>Crypto KOLs in Asia, the Middle East, the US &amp; Europe</h2>
-      </div>
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 md:[&>*:last-child]:col-span-2 lg:[&>*:last-child]:col-span-1 gap-4 md:gap-6">
-        {markets.map((m) => (
-          <div class="card-default p-7">
-            <h3 class="font-display text-lg font-bold text-[var(--text-primary)] mb-2">{m.name}</h3>
-            <p class="font-body text-base text-[var(--text-secondary)] leading-relaxed mb-4">{m.desc}</p>
-            <a href={m.href} class={`font-body text-base ${linkClass}`}>Our {m.anchor}</a>
-          </div>
-        ))}
-      </div>
-    </div>
-  </section>
-
-  <!-- SECTION 11: FAQ -->
-  <section class="py-20 md:py-28 max-w-4xl mx-auto px-4">
-    <div class="text-center mb-14 reveal">
-      <p class={eyebrow}>FAQ</p>
-      <h2 class={h2Class}>Crypto KOL Marketing Questions</h2>
-    </div>
-    <div class="space-y-4">
-      {faqs.map((faq) => (
-        <details class="card-default p-0 hover:border-[color-mix(in_srgb,var(--accent-cyan)_30%,transparent)] group overflow-hidden">
-          <summary class="flex items-center justify-between gap-6 p-6 cursor-pointer list-none rounded-2xl">
-            <h3 class="faq-q font-display text-base md:text-lg font-semibold text-[var(--text-primary)] group-hover:text-[var(--accent-cyan)] transition-colors duration-200">{faq.q}</h3>
-            <span class="w-8 h-8 rounded-full border border-[var(--border-default)] flex items-center justify-center text-[var(--text-secondary)] group-hover:text-[var(--accent-cyan)] shrink-0" aria-hidden="true">
-              <svg class="w-4 h-4 transition-transform duration-300 group-open:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
-            </span>
-          </summary>
-          <div class="px-6 pb-6 text-[var(--text-secondary)] text-base leading-relaxed border-t border-[var(--border-subtle)] pt-4">
-            <p set:html={faq.a} />
-          </div>
-        </details>
-      ))}
-    </div>
-  </section>
-
-  <!-- SECTION 12: RELATED SERVICES + GUIDES -->
-  <section class="py-16 md:py-20 border-t border-[var(--border-subtle)]">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-12">
-      <div class="lg:col-span-7">
-        <h2 class="font-display text-2xl font-bold text-[var(--text-primary)] mb-6">Pair KOL Marketing With</h2>
-        <div class="grid grid-cols-1 gap-3">
-          {related.map((r) => (
-            <a href={r.href} class="card-default group block p-5">
-              <span class="block font-display text-lg font-bold text-[var(--text-primary)] group-hover:text-[var(--accent-cyan)] transition-colors duration-200">{r.title}</span>
-              <span class="block font-body text-base text-[var(--text-secondary)]">{r.desc}</span>
-            </a>
-          ))}
-        </div>
       </div>
       <div class="lg:col-span-5">
-        <h2 class="font-display text-2xl font-bold text-[var(--text-primary)] mb-6">Further Reading</h2>
-        <ul class="space-y-4">
-          {guides.map((g) => (
-            <li><a href={g.href} class={`font-body text-base ${linkClass}`}>{g.title}</a></li>
+        <div class="reveal flex flex-col gap-4 mb-3 lg:mb-8"><p class={label}><b class={num}>07</b> Reporting</p><h2 class={h2}>How we measure KOL campaigns</h2></div>
+        <ul>
+          {measureRows.map((m) => (
+            <li class="kol-row reveal relative flex justify-between items-baseline gap-4 py-4 border-b border-[var(--border-default)]">
+              <span class="font-display font-bold text-base lg:text-[17px] text-[var(--text-primary)]">{m.title}</span>
+              <span class="font-body text-[13px] text-right text-[var(--text-secondary)]">{m.desc}</span>
+              <span class="kol-row-line" aria-hidden="true"></span>
+            </li>
           ))}
         </ul>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- CTA SECTION (Unified FooterLeadForm) -->
-  <FooterLeadForm defaultService="KOL Marketing" />
+    <!-- 08 MARKETS -->
+    <section class={sectionTop}>
+      <div class="reveal flex flex-col gap-4 mb-5 lg:mb-10"><p class={label}><b class={num}>08</b> Markets</p><h2 class={h2}>Crypto KOLs in Asia, the Middle East, the US &amp; Europe</h2></div>
+      <ul class="grid grid-cols-1 lg:grid-cols-5 border-t lg:border-b border-[var(--border-hover)]">
+        {marketCards.map((m) => (
+          <li class="reveal">
+            <a href={m.href} class="kol-row relative h-full grid grid-cols-[44px_1fr_18px] lg:flex lg:flex-col gap-3.5 items-center lg:items-start py-4 lg:p-6 border-b lg:border-b-0 lg:border-r border-[var(--border-default)] lg:last:border-r-0">
+              <img src={`/images/flags/${m.flag}.svg`} alt="" width="48" height="34" loading="lazy" decoding="async" class="w-11 h-[31px] lg:w-12 lg:h-[34px] rounded-md object-cover ring-1 ring-[var(--border-hover)]" />
+              <span class="flex flex-col gap-1 lg:gap-3">
+                <span class="font-display font-bold text-xl lg:text-[26px] leading-tight text-[var(--text-primary)]">{m.name}</span>
+                <span class="font-body text-[13px] leading-relaxed text-[var(--text-secondary)]">{m.desc}</span>
+                <span class="sr-only">{m.anchor}</span>
+              </span>
+              <svg class="lg:hidden w-4 h-4 text-[var(--text-primary)]" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+              <span class="kol-row-line" aria-hidden="true"></span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
 
+    <!-- 09 READING -->
+    <section class={sectionTop}>
+      <div class="reveal flex justify-between items-end gap-4 mb-6 lg:mb-9">
+        <div class="flex flex-col gap-4"><p class={label}><b class={num}>09</b> From the blog</p><h2 class={h2}>Read before you brief</h2></div>
+        <a href="/blog/category/knowledge" class="hidden sm:inline font-mono text-[13px] text-[var(--text-primary)] border-b border-[var(--border-hover)] pb-1 hover:border-[var(--text-primary)]">All articles</a>
+      </div>
+      <ul class="flex lg:grid lg:grid-cols-3 gap-4 lg:gap-6 overflow-x-auto lg:overflow-visible snap-x snap-mandatory scroll-pl-4 sm:scroll-pl-6 -mx-4 px-4 sm:-mx-6 sm:px-6 lg:mx-0 lg:px-0 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        {guides.map((g) => (
+          <li class="reveal shrink-0 w-[270px] sm:w-[320px] lg:w-auto snap-start">
+            <a href={g.href} class="kol-read flex flex-col gap-3 lg:gap-4">
+              <span class="block rounded-2xl overflow-hidden aspect-[16/10] border border-[var(--border-default)] bg-[var(--surface-soft)]"><img src={guideImages[g.href]} alt="" width="640" height="400" loading="lazy" decoding="async" class="w-full h-full object-cover" /></span>
+              <span class="font-mono text-[11px] lg:text-xs text-[var(--text-secondary)]">Knowledge · Fintech24h blog</span>
+              <span class="font-display font-bold text-lg lg:text-[21px] leading-snug text-[var(--text-primary)]">{g.title}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <!-- 10 FAQ -->
+    <section class:list={[sectionTop, 'grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-12']}>
+      <div class="reveal lg:col-span-4 flex flex-col gap-4"><p class={label}><b class={num}>10</b> FAQ</p><h2 class={h2}>Crypto KOL marketing questions</h2></div>
+      <div class="lg:col-span-8 border-t border-[var(--border-hover)]">
+        {faqs.map((f, i) => (
+          <details class="kol-faq group border-b border-[var(--border-hover)]" open={i === 0}>
+            <summary class="flex justify-between items-center gap-4 lg:gap-5 py-4 lg:py-6 min-h-[64px] cursor-pointer list-none">
+              <h3 class="font-display font-bold text-base lg:text-[19px] text-[var(--text-primary)]">{f.q}</h3>
+              <span class="kol-faq-icon w-9 h-9 lg:w-10 lg:h-10 shrink-0 rounded-full border border-[var(--border-hover)] flex items-center justify-center text-[var(--text-primary)]" aria-hidden="true"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span>
+            </summary>
+            <p class="kol-faq-a pb-5 lg:pb-6 pr-11 lg:pr-16 font-body text-[15px] lg:text-base leading-relaxed text-[var(--text-secondary)]" set:html={f.a} />
+          </details>
+        ))}
+      </div>
+    </section>
+
+    <!-- CTA + related -->
+    <section class="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-0 pt-20 lg:pt-36 pb-20 lg:pb-28">
+      <div class="reveal relative overflow-hidden rounded-3xl lg:rounded-[32px] bg-[var(--text-primary)] text-[var(--bg-primary)] p-7 sm:p-10 lg:p-16 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 lg:items-end">
+        <div class="kol-ring-dark absolute -right-8 -top-8 lg:-right-12 lg:-top-12 w-28 h-28 lg:w-44 lg:h-44 rounded-full border border-[color-mix(in_srgb,var(--bg-primary)_15%,transparent)]" aria-hidden="true"></div>
+        <div class="relative lg:col-span-8 flex flex-col gap-3 lg:gap-4">
+          <span class="font-mono text-[11px] lg:text-xs tracking-[0.14em] opacity-60">NEXT STEP</span>
+          <h2 class="font-display font-bold text-[clamp(2rem,4.5vw,3.5rem)] leading-[1.02] tracking-[-0.035em]">Get a vetted KOL shortlist.</h2>
+          <p class="font-body text-base lg:text-lg leading-relaxed opacity-70">Your launch, market and budget in. Names and reasoning out.</p>
+        </div>
+        <div class="relative lg:col-span-4 flex flex-col gap-3">
+          <a href="#kol-proposal" class="inline-flex items-center justify-center h-[54px] px-7 rounded-full bg-[var(--bg-primary)] text-[var(--text-primary)] font-display font-bold text-[15px] hover:-translate-y-0.5 transition-transform duration-300">Get a KOL proposal</a>
+          <a href="https://t.me/fintech24h" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center h-[54px] px-7 rounded-full border border-[color-mix(in_srgb,var(--bg-primary)_25%,transparent)] font-display font-bold text-[15px] hover:border-[var(--bg-primary)] transition-colors duration-300">Chat on Telegram</a>
+        </div>
+      </div>
+      <div class="mt-10 lg:mt-12 flex flex-col lg:flex-row lg:items-center gap-3 lg:gap-6">
+        <span class="font-mono text-[11px] uppercase tracking-[0.14em] text-[var(--text-secondary)]">Pair KOL marketing with</span>
+        <ul class="flex flex-wrap gap-2.5">
+          {related.map((r) => (
+            <li><a href={r.href} title={r.desc} class="inline-flex items-center h-11 px-4 rounded-full border border-[var(--border-default)] font-display font-bold text-sm text-[var(--text-primary)] hover:border-[var(--border-hover)] transition-colors duration-300">{r.title}</a></li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  </div>
+
+  <div id="kol-proposal" class="scroll-mt-20">
+    <FooterLeadForm defaultService="KOL Marketing" />
+  </div>
 </BaseLayout>
 
 <style>
   summary::-webkit-details-marker { display: none; }
-  .faq-q { margin: 0; }
-  .kol-dots { background-image: radial-gradient(color-mix(in srgb, var(--text-primary) 8%, transparent) 1px, transparent 1px); background-size: 20px 20px; }
-
-  /* Page entrances: one per section. The hero's .reveal rules live in
-     KolCtaSection (is:global); these scoped rules only add the timeline draw. */
-  @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
-    .timeline.reveal { transform: none; }
-    .timeline .timeline-line { transform: scaleY(0); transform-origin: top; transition: transform 1s cubic-bezier(0.22, 1, 0.36, 1); }
-    .timeline.revealed .timeline-line { transform: scaleY(1); }
+  .kol-grid {
+    background-image: linear-gradient(color-mix(in srgb, var(--text-primary) 4%, transparent) 1px, transparent 1px),
+      linear-gradient(90deg, color-mix(in srgb, var(--text-primary) 4%, transparent) 1px, transparent 1px);
+    background-size: 72px 72px;
+    mask-image: linear-gradient(180deg, #000 0, transparent 100%);
+    -webkit-mask-image: linear-gradient(180deg, #000 0, transparent 100%);
   }
+  .kol-orb { background: radial-gradient(circle, color-mix(in srgb, var(--text-primary) 8%, transparent) 0%, transparent 62%); }
+
+  /* Interaction: one hover effect per component. */
+  .kol-tile { transition: transform .4s var(--ease-ui, ease-out), border-color .4s, background-color .4s; }
+  .kol-tile:hover { transform: translateY(-6px); border-color: var(--border-hover); }
+  .kol-ico { transition: transform .4s var(--ease-ui, ease-out); }
+  .kol-tile:hover .kol-ico { transform: rotate(-8deg) scale(1.08); }
+  .kol-btn { position: relative; overflow: hidden; transition: transform .3s var(--ease-ui, ease-out); }
+  .kol-btn:hover { transform: translateY(-2px); }
+  .kol-btn::after { content: ""; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 30%, color-mix(in srgb, var(--accent-cyan) 35%, transparent) 50%, transparent 70%); transform: translateX(-120%); transition: transform .7s; }
+  .kol-btn:hover::after { transform: translateX(120%); }
+  .kol-row { transition: background-color .3s; }
+  .kol-row:hover { background: var(--surface-soft); }
+  .kol-row-line { position: absolute; left: 0; bottom: -1px; height: 1px; width: 100%; background: var(--text-primary); transform: scaleX(0); transform-origin: left; transition: transform .5s var(--ease-ui, ease-out); }
+  .kol-row:hover .kol-row-line { transform: scaleX(1); }
+  .kol-read img { transition: transform .8s var(--ease-out-quint, ease-out); }
+  .kol-read:hover img { transform: scale(1.05); }
+  .kol-faq-icon { transition: transform .35s var(--ease-ui, ease-out), background-color .35s, color .35s; }
+  .kol-faq[open] .kol-faq-icon { transform: rotate(45deg); background: var(--text-primary); color: var(--bg-primary); }
+
+  @media (prefers-reduced-motion: no-preference) {
+    /* Hero entrance (once). */
+    .kol-in { animation: kol-rise .9s cubic-bezier(.22, 1, .36, 1) both; }
+    .kol-d1 { animation-delay: .08s; } .kol-d2 { animation-delay: .16s; } .kol-d3 { animation-delay: .24s; } .kol-d4 { animation-delay: .32s; }
+    /* Ambient: example scorecard runs on an 8s loop; ticker drifts. */
+    .kol-tick { animation: kol-tick 8s ease-in-out infinite; }
+    .kol-pop { animation: kol-pop 8s cubic-bezier(.34, 1.56, .64, 1) infinite; }
+    .kol-fill { animation: kol-fill 8s ease-in-out infinite; }
+    .kol-verdict { animation: kol-verdict 8s ease-in-out infinite; }
+    .kol-blink { animation: kol-blink 1.6s ease-in-out infinite; }
+    .kol-ring { animation: kol-ring 2.4s ease-out infinite; }
+    .kol-ring-dark { animation: kol-ring 3s ease-out infinite; }
+    .kol-marquee { animation: kol-marquee 32s linear infinite; }
+    .kol-marquee:hover { animation-play-state: paused; }
+    .kol-faq[open] .kol-faq-a { animation: kol-rise .5s cubic-bezier(.22, 1, .36, 1) both; }
+    /* Scroll entrances (once, via the IntersectionObserver below). Hidden only
+       when scripting is on, so content never stays invisible without JS. */
+  }
+  @media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+    .reveal { opacity: 0; transform: translateY(28px); transition: opacity .9s cubic-bezier(.22, 1, .36, 1), transform .9s cubic-bezier(.22, 1, .36, 1); }
+    .reveal.revealed { opacity: 1; transform: none; }
+    .kol-process.reveal { transform: none; }
+    .kol-process-line { transform: scaleY(0); transform-origin: top; transition: transform 1.4s cubic-bezier(.22, 1, .36, 1) .2s; }
+    .kol-process.revealed .kol-process-line { transform: none; }
+  }
+  @media (prefers-reduced-motion: no-preference) and (min-width: 1024px) {
+    .kol-process-line { transform: scaleX(0); transform-origin: left; }
+  }
+  @keyframes kol-rise { from { opacity: 0; transform: translateY(28px); } to { opacity: 1; transform: none; } }
+  @keyframes kol-marquee { to { transform: translateX(-50%); } }
+  @keyframes kol-ring { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--text-primary) 35%, transparent); } 100% { box-shadow: 0 0 0 18px transparent; } }
+  @keyframes kol-tick { 0%, 4% { opacity: 0; transform: translateX(-10px); } 10%, 86% { opacity: 1; transform: none; } 94%, 100% { opacity: 0; } }
+  @keyframes kol-pop { 0%, 8% { transform: scale(0); } 14%, 86% { transform: scale(1); } 94%, 100% { transform: scale(0); } }
+  @keyframes kol-fill { 0%, 5% { width: 0; } 60%, 86% { width: 100%; opacity: 1; } 94%, 100% { width: 100%; opacity: 0; } }
+  @keyframes kol-verdict { 0%, 62% { opacity: 0; transform: translateY(8px); } 70%, 86% { opacity: 1; transform: none; } 94%, 100% { opacity: 0; } }
+  @keyframes kol-blink { 0%, 100% { opacity: 1; } 50% { opacity: .25; } }
 </style>
 
 <script>
-  document.addEventListener('DOMContentLoaded', () => {
-    const items = document.querySelectorAll('main .reveal');
-    if (!('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      items.forEach((el) => el.classList.add('revealed'));
-      return;
-    }
+  // Scroll entrances: each .reveal block animates once when it enters the viewport.
+  const items = document.querySelectorAll('.kol .reveal');
+  if (!('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    items.forEach((el) => el.classList.add('revealed'));
+  } else {
     const observer = new IntersectionObserver((entries) => {
       entries.forEach((entry) => {
         if (entry.isIntersecting) {
@@ -506,5 +545,5 @@ const h2Class = 'font-display text-[clamp(1.6rem,3.5vw,2.75rem)] font-bold text-
       });
     }, { threshold: 0.12 });
     items.forEach((el) => observer.observe(el));
-  });
+  }
 </script>
