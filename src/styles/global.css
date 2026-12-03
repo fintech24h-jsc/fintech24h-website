@@ -1086,3 +1086,29 @@ html[data-theme='light'] .logo-chip {
   }
 }
 @keyframes mirror-glint { from { left: -60%; } to { left: 130%; } }
+
+/* ═══════════════════════════════════════════════════════════
+   KEY-WORD HEADING STYLE (2026-12-03, owner-approved)
+   One accent style for the highlighted half of section headings, matching the
+   new hero and "Trusted by" headings: silver that slowly flows (dark theme),
+   ink-to-slate (light theme). Replaces the cyan→purple/orange gradients.
+   ═══════════════════════════════════════════════════════════ */
+.key-silver {
+  background-image: linear-gradient(90deg, #ffffff 0%, #ffffff 30%, #b9c3d8 45%, #ffffff 55%, #dbe7ff 70%, #ffffff 85%, #ffffff 100%);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+html[data-theme='light'] .key-silver {
+  background-image: linear-gradient(90deg, #0b1a2e 0%, #0b1a2e 30%, #5d6f8a 45%, #0b1a2e 55%, #2a3f5f 70%, #0b1a2e 85%, #0b1a2e 100%);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .key-silver { animation: key-silver-flow 10s linear infinite; }
+}
+@keyframes key-silver-flow { 0% { background-position: 0% 50%; } 100% { background-position: 200% 50%; } }
+/* Sections that stay midnight in the light theme keep the silver version. */
+html[data-theme='light'] [data-theme-surface='midnight'] .key-silver {
+  background-image: linear-gradient(90deg, #ffffff 0%, #ffffff 30%, #b9c3d8 45%, #ffffff 55%, #dbe7ff 70%, #ffffff 85%, #ffffff 100%);
+}
