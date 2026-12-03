@@ -3,6 +3,10 @@
 // Focus keyword: "blockchain PR agency". Variants covered in H2/H3/FAQ:
 // crypto PR agency, Web3 PR agency/services, DeFi & NFT PR, crypto press
 // release, fintech PR. No case-study numbers and no outlet logos by owner rule.
+// Redesign 2026-12-03 (owner-approved canvas): hero kept as-is (PrCtaSection);
+// everything below it follows the KOL page language (numbered gradient labels,
+// SVG icons, glass tiles, calm motion) plus a newspaper thread: cream
+// "clippings" and a "ground rules" card echo the hero's front page.
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import BreadcrumbSchema from '../../components/seo/BreadcrumbSchema.astro';
 import { buildServiceSchema, buildFaqSchema } from '../../lib/serviceSchema';
@@ -20,7 +24,30 @@ const breadcrumbs = [
 const linkClass =
   'text-[var(--accent-cyan)] underline decoration-[color-mix(in_srgb,var(--accent-cyan)_40%,transparent)] underline-offset-4 hover:decoration-[var(--accent-cyan)] transition-colors duration-200 rounded-sm';
 
-// Static strip that replaced the old outlet-logo marquee: categories only.
+// Stroke icons (24px viewBox), one path string each.
+const icon: Record<string, string> = {
+  target: 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18 M12 8a4 4 0 1 0 0 8a4 4 0 1 0 0-8 M12 12h.01',
+  doc: 'M6 3h9l4 4v14H6z M14 3v5h5 M9 13h6 M9 17h6',
+  news: 'M4 5h16v14H4z M8 9h8 M8 13h5',
+  mic: 'M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3z M6 11a6 6 0 0 0 12 0 M12 17v4',
+  tag: 'M3 12V4h8l10 10-8 8z M7.5 8.5h.01',
+  shield: 'M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z',
+  school: 'M3 9l9-5 9 5-9 5z M7 11.5V16c0 1.5 2.2 3 5 3s5-1.5 5-3v-4.5',
+  search: 'M11 4a7 7 0 1 0 0 14a7 7 0 1 0 0-14 M21 21l-5-5',
+  coin: 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18 M12 7v10 M9.5 9.5h3.5a1.5 1.5 0 0 1 0 3h-2a1.5 1.5 0 0 0 0 3H15',
+  bank: 'M3 10l9-6 9 6 M5 10v8 M9.5 10v8 M14.5 10v8 M19 10v8 M3 21h18',
+  globe: 'M12 2a10 10 0 1 0 0 20a10 10 0 1 0 0-20 M2 12h20 M12 2c3 3 3 17 0 20 M12 2c-3 3-3 17 0 20',
+  rocket: 'M5 15c-1 1-2 4-2 6 2 0 5-1 6-2 M9 15l-3-3c2-6 7-10 15-10 0 8-4 13-10 15z M15 9h.01',
+  swap: 'M7 7h13 M16 3l4 4-4 4 M17 17H4 M8 13l-4 4 4 4',
+  layers: 'M12 3l9 5-9 5-9-5z M3 13l9 5 9-5',
+  gamepad: 'M6 8h12a3 3 0 0 1 3 3v3a3 3 0 0 1-5 2l-1-1H9l-1 1a3 3 0 0 1-5-2v-3a3 3 0 0 1 3-3z M8 11v3 M6.5 12.5h3 M16 12h.01 M18 13.5h.01',
+  eye: 'M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z M12 9a3 3 0 1 0 0 6a3 3 0 0 0 0-6',
+  link: 'M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1 M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1',
+  bot: 'M5 9h14v10H5z M9 13h.01 M15 13h.01 M12 5v4 M3 3l18 18',
+  pie: 'M12 3v9h9 M20 15a9 9 0 1 1-11-11'
+};
+
+// Static strip: categories only (no outlet logos by owner rule).
 const desks = [
   'Crypto-native newsrooms',
   'Business & finance press',
@@ -30,79 +57,62 @@ const desks = [
   'Search & AI answers'
 ];
 
+const workWith = ['Token projects', 'DeFi & infrastructure', 'NFT & gaming', 'Exchanges & fintech'];
+
 const problems = [
   {
     title: 'The Syndication Trap',
-    desc: 'Many crypto PR packages are a long list of publications that turn out to be automated syndication feeds. The report looks impressive, but no editor chose the story and no reader goes looking for it. Credibility comes from coverage a journalist decided to write.'
+    desc: 'Many crypto PR packages are a list of automated syndication feeds. The report looks impressive, but no editor chose the story. Credibility comes from coverage a journalist decided to write.'
   },
   {
     title: 'Boring Narratives',
-    desc: 'Crypto journalists see a constant stream of pitches. "We launched a token" or "we closed a partnership" goes straight to the archive. A story needs a reason to exist today: a market shift, a regulatory change, a technical first, or a sharp founder opinion.'
+    desc: '"We launched a token" goes straight to the archive. A story needs a reason to exist today: a market shift, a regulatory change, a technical first or a sharp founder opinion.'
   },
   {
     title: 'No Search Strategy',
-    desc: 'Coverage keeps working long after launch day when it ranks in search, links back to your site and gets cited by AI assistants. Most Web3 PR stops at the screenshot and leaves that long-term visibility on the table.'
+    desc: 'Coverage keeps working when it ranks in search, links to your site and gets cited by AI assistants. Most Web3 PR stops at the screenshot.'
   }
 ];
 
 const services = [
-  {
-    title: 'Narrative & positioning',
-    desc: 'We define the one idea your project should own in the market, the proof behind it and the angles each type of journalist will care about. Every press release, op-ed and interview starts from this.'
-  },
-  {
-    title: 'Crypto press releases',
-    desc: 'Announcement copy in news style for launches, listings, funding rounds and partnerships, written by crypto-fluent native English writers. We are clear about when a wire distribution helps and when it is only noise.'
-  },
-  {
-    title: 'Earned editorial placement',
-    desc: 'Targeted pitching to editors and reporters who already cover your niche, whether that is DeFi, infrastructure, NFTs, gaming, AI or payments. Earned stories are never guaranteed, so we pitch angles that give a reporter a real reason to write.'
-  },
-  {
-    title: 'Founder thought leadership',
-    desc: 'Op-eds, contributed articles, interview prep and commentary on market news, so your founder becomes a source journalists call back. This is how blockchain PR builds authority between announcements.'
-  },
-  {
-    title: 'Sponsored articles, clearly labeled',
-    desc: 'When a launch date cannot wait for an editor, sponsored placements guarantee timing. We always tell you which coverage is earned and which is paid, and the paid pieces carry the outlet\'s disclosure.'
-  },
-  {
-    title: 'Crisis & FUD response',
-    desc: 'Exploits, delistings, team changes and community rumors need a fast, factual response. We prepare holding statements, Q&A documents and spokesperson lines, then coordinate them with your community team.'
-  },
-  {
-    title: 'Media training',
-    desc: 'Practice sessions before interviews, podcasts and X Spaces. We cover how to explain tokenomics without sounding like an ad, which questions to expect, and what not to say about price.'
-  },
-  {
-    title: 'Search & AI answer visibility',
-    desc: 'We plan coverage so it supports the searches investors and users actually run, earns relevant backlinks and gives AI assistants accurate sources to quote when someone asks about your project.'
-  }
+  { icon: 'target', title: 'Narrative & positioning', desc: 'The one idea your project should own, the proof behind it and the angle each journalist cares about.' },
+  { icon: 'doc', title: 'Crypto press releases', desc: 'News-style announcements for launches, listings, raises and partnerships, written by crypto-fluent native writers.' },
+  { icon: 'news', title: 'Earned editorial placement', desc: 'Targeted pitching to editors who already cover your niche, whether DeFi, infrastructure, NFTs, gaming, AI or payments. Never guaranteed, always angle-led.' },
+  { icon: 'mic', title: 'Founder thought leadership', desc: 'Op-eds, interview prep and market commentary, so journalists call your founder back.' },
+  { icon: 'tag', title: 'Sponsored articles, clearly labeled', desc: 'Guaranteed timing when a date cannot wait. We always tell you which coverage is earned and which is paid.' },
+  { icon: 'shield', title: 'Crisis & FUD response', desc: 'Holding statements, Q&A and spokesperson lines for exploits, delistings and rumors, coordinated with your community team.' },
+  { icon: 'school', title: 'Media training', desc: 'Practice before interviews, podcasts and X Spaces, including how to explain tokenomics without sounding like an ad.' },
+  { icon: 'search', title: 'Search & AI answer visibility', desc: 'Coverage planned for the searches people run, earning backlinks and accurate AI answers.' }
 ];
 
 const tiers = [
   {
     name: 'Business & finance press',
+    icon: 'bank',
     use: 'Credibility with institutional investors, partners and regulators.',
     expect: 'The hardest to earn. It needs a story that matters beyond crypto, such as a regulated product, a notable raise or a clear industry trend.'
   },
   {
     name: 'Crypto-native newsrooms',
+    icon: 'coin',
     use: 'Reaching traders, builders, funds and the crypto Twitter audience that shares news fastest.',
     expect: 'Strong fit for launches, listings, protocol upgrades and data-backed market commentary.'
   },
   {
     name: 'Regional tech & finance media',
+    icon: 'globe',
     use: 'Local trust in Southeast Asia and the Middle East, where partners and regulators read local outlets first.',
     expect: 'Works best with a local angle: a market entry, a local partnership or a spokesperson in the region.'
   },
   {
     name: 'Niche & vertical outlets',
+    icon: 'target',
     use: 'Depth with the exact audience, from DeFi power users to Web3 gamers, NFT collectors and fintech operators.',
     expect: 'Smaller reach, high intent. Often the source that converts readers into users.'
   },
   {
     name: 'Podcasts, newsletters & X Spaces',
+    icon: 'mic',
     use: 'Long-form conversations where a founder can explain the thinking behind the product.',
     expect: 'Builds familiarity over time. Pairs well with thought leadership and KOL activity.'
   }
@@ -112,64 +122,46 @@ const steps = [
   {
     step: '01',
     title: 'Narrative Architecture',
-    desc: 'Before pitching anyone, we find the hook. We connect your product update to market trends, regulatory shifts or technical breakthroughs. We do not pitch a product; we pitch a story worth covering.'
+    desc: 'Find the hook: connect your update to market trends, regulation or a technical first. We pitch a story, not a product.'
   },
   {
     step: '02',
     title: 'Targeted Pitching',
-    desc: 'No mass emails. We match each angle with specific editors and writers who cover your niche, whether that is DeFi, AI, Layer 2, gaming or payments, and tailor every pitch to what they publish.'
+    desc: 'No mass emails. Each angle goes to the editors and writers who cover your niche, tailored to what they publish.'
   },
   {
     step: '03',
     title: 'Content Drafting',
-    desc: 'Native English, crypto-fluent writers draft the press release, op-ed or briefing note in news style, so an editor can work with it straight away. Nothing goes out without your sign-off.'
+    desc: 'Native, crypto-fluent writers draft in news style. Nothing goes out without your sign-off.'
   },
   {
     step: '04',
     title: 'Amplification',
-    desc: 'Once a story is live, we share it across your channels and Web3 communities, and can brief KOLs to add context for their audiences so the coverage reaches people who act on it.'
+    desc: 'Once live, we share across your channels and communities, and can brief KOLs to add context.'
   },
   {
     step: '05',
     title: 'Report & Reuse',
-    desc: 'You get a plain report of what ran, where, and whether it was earned or sponsored. We then turn the best pieces into sales material, investor updates and community content.'
+    desc: 'A plain report of what ran and whether it was earned or sponsored, then reuse for sales and investor updates.'
   }
 ];
 
 const projectTypes = [
-  {
-    title: 'Token launch & TGE',
-    desc: 'A timeline that builds context before the launch, with announcement copy, founder interviews and a crisis plan ready for launch week.'
-  },
-  {
-    title: 'Exchange listing announcements',
-    desc: 'Coordinated announcements with the exchange, careful wording on dates and trading pairs, and follow-up stories after trading opens.'
-  },
-  {
-    title: 'Funding rounds',
-    desc: 'Fundraise news framed around what the capital unlocks, timed with your investors and supported by founder commentary.'
-  },
-  {
-    title: 'DeFi & infrastructure protocols',
-    desc: 'Technical stories that explain security, upgrades and integrations in language both developers and investors understand.'
-  },
-  {
-    title: 'NFT, gaming & consumer Web3',
-    desc: 'Culture and product stories for audiences who care about community, creators and gameplay more than token mechanics.'
-  },
-  {
-    title: 'Fintech & regulated companies',
-    desc: 'Fintech PR for exchanges, payment apps and wallets, with messaging checked against what your licence lets you say in each market.'
-  }
+  { icon: 'rocket', title: 'Token launch & TGE', desc: 'Context before launch, announcement copy, founder interviews and a crisis plan for launch week.' },
+  { icon: 'swap', title: 'Exchange listing announcements', desc: 'Coordinated with the exchange, careful on dates and pairs, with follow-up stories after trading opens.' },
+  { icon: 'coin', title: 'Funding rounds', desc: 'News framed around what the capital unlocks, timed with your investors.' },
+  { icon: 'layers', title: 'DeFi & infrastructure protocols', desc: 'Technical stories on security, upgrades and integrations, readable by developers and investors.' },
+  { icon: 'gamepad', title: 'NFT, gaming & consumer Web3', desc: 'Culture and product stories for audiences who care about community and gameplay.' },
+  { icon: 'bank', title: 'Fintech & regulated companies', desc: 'Fintech PR for exchanges, payment apps and wallets, checked against what your licence lets you say in each market.' }
 ];
 
 const measures = [
-  { title: 'Earned vs sponsored', desc: 'Every placement is labeled, so you always know what you paid for and what you won.' },
-  { title: 'Outlet relevance', desc: 'Whether the outlet reaches your buyers, investors or users, not just a large audience.' },
-  { title: 'Message pull-through', desc: 'Whether the story used your key message, quotes and facts correctly.' },
-  { title: 'Referral & search impact', desc: 'Visits from coverage, backlinks earned and branded search interest over time.' },
-  { title: 'AI answer presence', desc: 'Whether AI assistants describe your project accurately and cite the coverage.' },
-  { title: 'Share of voice', desc: 'How often your project appears in your category compared with competitors.' }
+  { icon: 'tag', title: 'Earned vs sponsored', desc: 'Every placement is labeled, so you know what you paid for and what you won.' },
+  { icon: 'target', title: 'Outlet relevance', desc: 'Does it reach your buyers, investors or users, not just a large audience?' },
+  { icon: 'eye', title: 'Message pull-through', desc: 'Were your key message, quotes and facts used correctly?' },
+  { icon: 'link', title: 'Referral & search impact', desc: 'Visits, backlinks and branded search interest over time.' },
+  { icon: 'bot', title: 'AI answer presence', desc: 'Do AI assistants describe your project accurately and cite the coverage?' },
+  { icon: 'pie', title: 'Share of voice', desc: 'How often your project appears in your category compared with competitors.' }
 ];
 
 const groundRules = [
@@ -182,30 +174,35 @@ const groundRules = [
 const markets = [
   {
     name: 'Vietnam',
+    flag: 'vn',
     href: '/blockchain-marketing-agency-vietnam/',
     anchor: 'blockchain marketing agency in Vietnam',
-    desc: 'Our home market. Vietnamese-language coverage, local crypto media and community channels, reviewed by native speakers.'
+    desc: 'Our home market. Vietnamese-language coverage and local crypto media, reviewed by native speakers.'
   },
   {
     name: 'Singapore',
+    flag: 'sg',
     href: '/blockchain-marketing-agency-singapore/',
     anchor: 'blockchain marketing agency in Singapore',
     desc: 'Regional tech and finance press for teams building or raising in Southeast Asia, with regulatory-aware messaging.'
   },
   {
     name: 'Dubai & UAE',
+    flag: 'ae',
     href: '/blockchain-marketing-agency-dubai/',
     anchor: 'blockchain marketing agency in Dubai',
     desc: 'Gulf business media and event-led PR for projects entering the Middle East market.'
   },
   {
     name: 'United States',
+    flag: 'us',
     href: '/blockchain-marketing-agency-usa/',
     anchor: 'blockchain marketing agency for the USA',
     desc: 'Tier-1 crypto and business press read by US investors, with claims kept clear of price and returns.'
   },
   {
     name: 'Europe',
+    flag: 'eu',
     href: '/blockchain-marketing-agency-europe/',
     anchor: 'blockchain marketing agency for Europe',
     desc: 'International crypto press plus regional outlets in priority European markets, consistent with your MiCA white paper.'
@@ -282,8 +279,14 @@ const faqSchema = buildFaqSchema(faqs);
 
 const combinedSchema = [serviceSchema, faqSchema];
 
-const eyebrow = 'block font-mono text-xs uppercase tracking-[0.3em] text-[var(--accent-cyan)] mb-4';
-const h2Class = 'font-display text-[clamp(2rem,4vw,3.5rem)] font-bold text-[var(--text-primary)] leading-tight uppercase';
+const label = 'flex items-center gap-3 font-mono text-[11px] lg:text-xs uppercase tracking-[0.14em] text-[var(--text-secondary)] after:content-[""] after:h-px after:w-10 lg:after:w-16 after:bg-[var(--border-hover)]';
+const num = 'gradient-text-cyan font-bold text-[13px] lg:text-sm';
+const h2 = 'font-display font-bold text-[var(--text-primary)] text-[clamp(1.9rem,4vw,3.25rem)] leading-[1.06] tracking-[-0.035em]';
+const tile = 'pr-tile rounded-2xl border border-[var(--border-default)] bg-[var(--surface-soft)]';
+const ico = 'pr-ico shrink-0 w-10 h-10 lg:w-11 lg:h-11 rounded-xl border border-[var(--border-hover)] flex items-center justify-center text-[var(--text-primary)]';
+const wrap = 'max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-0 pt-20 lg:pt-32';
+const svgProps = { fill: 'none', stroke: 'currentColor', 'stroke-width': '1.6', 'stroke-linecap': 'round', 'stroke-linejoin': 'round', viewBox: '0 0 24 24' };
+const clipRot = ['-1.6deg', '0.9deg', '-0.7deg'];
 ---
 
 <BaseLayout
@@ -293,269 +296,297 @@ const h2Class = 'font-display text-[clamp(2rem,4vw,3.5rem)] font-bold text-[var(
 >
   <BreadcrumbSchema items={breadcrumbs} />
 
-  <!-- SECTION 1: HERO (Editorial split, H1 = focus keyword) -->
+  <!-- HERO (kept: editorial split, H1 = focus keyword) -->
   <PrCtaSection isHero={true} />
 
-  <!-- Desk strip: static categories (replaced the outlet-logo marquee) -->
-  <div class="border-b border-[var(--border-default)] bg-[var(--surface-soft)] py-4 px-6">
-    <ul class="max-w-7xl mx-auto flex flex-wrap justify-center gap-x-10 gap-y-2" aria-label="Media we work with">
-      {desks.map((desk) => (
-        <li class="font-display font-bold text-base md:text-lg text-[var(--text-muted)] uppercase tracking-wider">{desk}</li>
-      ))}
-    </ul>
-  </div>
+  <div class="pr relative overflow-hidden">
 
-  <!-- SECTION 2: DEFINITION (featured-snippet block) -->
-  <section class="py-24 bg-[var(--bg-primary)] relative z-10">
-    <div class="max-w-7xl mx-auto px-6 md:px-12 lg:px-24 grid grid-cols-1 lg:grid-cols-12 gap-12">
-      <div class="lg:col-span-5 reveal">
-        <span class={eyebrow}>The Brief</span>
-        <h2 class={`${h2Class} rule-draw`}>What a Blockchain PR Agency Does</h2>
-      </div>
-      <div class="lg:col-span-7 space-y-6 font-body text-lg text-[var(--text-secondary)] leading-relaxed">
-        <p class="text-[var(--text-primary)] text-xl leading-relaxed">
-          A blockchain PR agency decides how your project is described by people other than you. Fintech24h builds the narrative, writes the announcements, pitches the journalists who cover your niche and prepares your founders to speak, so crypto, Web3 and fintech audiences hear about you from sources they already trust.
-        </p>
-        <p>
-          Crypto PR is different from traditional PR. News moves on crypto Twitter before it reaches a newsroom, regulators read the same headlines as traders, and a single rumor can travel faster than your official statement. A Web3 PR agency has to work across all of it: media relations, community channels, KOLs and search.
-        </p>
-        <p>
-          We work with token projects, DeFi and infrastructure protocols, NFT and gaming teams, exchanges and fintech companies. Some need a launch campaign, others need steady thought leadership or a calm voice during a crisis. The method stays the same: a story worth covering, told to the right reporter, in words your audience believes.
-        </p>
-      </div>
+    <!-- Desk strip: categories drift slowly -->
+    <div class="border-b border-[var(--border-default)] bg-[var(--surface-soft)] overflow-hidden pr-fade">
+      <ul class="pr-marquee flex w-max py-5" aria-label="Media we work with">
+        {desks.map((desk) => (
+          <li class="flex items-center gap-6 px-6 font-display font-bold text-base lg:text-xl uppercase tracking-wider text-[var(--text-primary)] whitespace-nowrap">{desk}<svg class="w-3 h-3 text-[var(--text-secondary)]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.6 7.4L22 12l-7.4 2.6L12 22l-2.6-7.4L2 12l7.4-2.6z"/></svg></li>
+        ))}
+        {desks.map((desk) => (
+          <li aria-hidden="true" class="flex items-center gap-6 px-6 font-display font-bold text-base lg:text-xl uppercase tracking-wider text-[var(--text-primary)] whitespace-nowrap">{desk}<svg class="w-3 h-3 text-[var(--text-secondary)]" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.6 7.4L22 12l-7.4 2.6L12 22l-2.6-7.4L2 12l7.4-2.6z"/></svg></li>
+        ))}
+      </ul>
     </div>
-  </section>
 
-  <!-- SECTION 3: THE PROBLEM (Editorial columns) -->
-  <section class="py-24 bg-[var(--bg-primary)] relative z-10 border-t border-[var(--border-default)]">
-    <div class="max-w-7xl mx-auto px-6 md:px-12 lg:px-24">
-      <div class="mb-16 reveal border-b border-[var(--border-default)] pb-8 flex flex-col md:flex-row justify-between md:items-end gap-6">
-        <div>
-          <span class={eyebrow}>The Illusion of Coverage</span>
-          <h2 class={`${h2Class} max-w-3xl`}>Why Most Crypto PR Campaigns Fail</h2>
+    <!-- 01 THE BRIEF -->
+    <section class={wrap}>
+      <div class="reveal grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 lg:items-start">
+        <div class="lg:col-span-5 flex flex-col gap-5">
+          <p class={label}><b class={num}>01</b> The brief</p>
+          <h2 class={h2}>What a blockchain PR agency does</h2>
+          <ul class="flex flex-wrap gap-2.5 mt-2" aria-label="Who we work with">
+            {workWith.map((w) => (
+              <li class="inline-flex items-center gap-2.5 h-9 lg:h-[38px] px-3.5 lg:px-4 rounded-full border border-[var(--border-hover)] bg-[var(--surface-soft)] font-mono text-[10.5px] lg:text-[11px] uppercase tracking-[0.1em] text-[var(--text-primary)]"><span class="w-1.5 h-1.5 rounded-full bg-[var(--text-primary)]" aria-hidden="true"></span>{w}</li>
+            ))}
+          </ul>
         </div>
-        <p class="font-mono text-xs uppercase tracking-[0.2em] text-[var(--text-secondary)] md:max-w-[220px] md:text-right">
-          Three patterns we see before projects come to us.
-        </p>
-      </div>
-
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-0 border border-[var(--border-default)]">
-        {problems.map((item, i) => (
-          <div class={`p-8 md:p-10 border-b md:border-b-0 ${i !== problems.length - 1 ? 'md:border-r border-[var(--border-default)]' : ''} hover:bg-[var(--surface-soft)] transition-colors duration-300 group`}>
-            <span class="block font-display text-[4rem] text-[color-mix(in_srgb,var(--text-primary)_8%,transparent)] font-bold leading-none mb-6 group-hover:text-[color-mix(in_srgb,var(--accent-cyan)_25%,transparent)] transition-colors duration-300" aria-hidden="true">0{i + 1}</span>
-            <h3 class="font-display text-xl font-bold text-[var(--text-primary)] mb-4 uppercase">{item.title}</h3>
-            <p class="font-body text-base text-[var(--text-secondary)] leading-relaxed">{item.desc}</p>
-          </div>
-        ))}
-      </div>
-    </div>
-  </section>
-
-  <!-- SECTION 4: SERVICES (classifieds grid) -->
-  <section class="py-24 bg-[var(--bg-secondary)] relative z-10 border-y border-[var(--border-default)]">
-    <div class="max-w-7xl mx-auto px-6 md:px-12 lg:px-24">
-      <div class="mb-16 reveal">
-        <span class={eyebrow}>The Desk</span>
-        <h2 class={`${h2Class} rule-draw max-w-3xl`}>Our Crypto PR Services</h2>
-        <p class="mt-6 font-body text-lg text-[var(--text-secondary)] leading-relaxed max-w-2xl">
-          Everything a Web3 PR program needs, from the first positioning workshop to the report after the story runs. Use the full program or the pieces you are missing.
-        </p>
-      </div>
-
-      <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 border-t border-l border-[var(--border-default)]">
-        {services.map((item) => (
-          <div class="p-6 md:p-8 border-r border-b border-[var(--border-default)] hover:bg-[var(--surface-soft)] transition-colors duration-300">
-            <h3 class="font-display text-lg font-bold text-[var(--text-primary)] uppercase leading-snug mb-3">{item.title}</h3>
-            <p class="font-body text-base text-[var(--text-secondary)] leading-relaxed">{item.desc}</p>
-          </div>
-        ))}
-      </div>
-    </div>
-  </section>
-
-  <!-- SECTION 5: MEDIA TIERS (typology, no outlet names) -->
-  <section class="py-24 bg-[var(--bg-primary)] relative z-10">
-    <div class="max-w-7xl mx-auto px-6 md:px-12 lg:px-24">
-      <div class="mb-16 reveal grid grid-cols-1 lg:grid-cols-12 gap-8">
-        <div class="lg:col-span-6">
-          <span class={eyebrow}>The Media Map</span>
-          <h2 class={`${h2Class} rule-draw`}>Which Media Fits Your Story</h2>
-        </div>
-        <p class="lg:col-span-6 font-body text-lg text-[var(--text-secondary)] leading-relaxed lg:pt-10">
-          Not every story belongs in every outlet. We plan Web3 PR by matching each announcement to the type of media whose readers will act on it, and we tell you upfront what each tier realistically takes.
-        </p>
-      </div>
-
-      <div class="border-t border-[var(--border-default)]">
-        {tiers.map((tier) => (
-          <div class="grid grid-cols-1 md:grid-cols-12 gap-4 md:gap-8 py-8 border-b border-[var(--border-default)]">
-            <h3 class="md:col-span-4 font-display text-xl font-bold text-[var(--text-primary)] uppercase">{tier.name}</h3>
-            <p class="md:col-span-4 font-body text-base text-[var(--text-secondary)] leading-relaxed">
-              <span class="block font-mono text-xs uppercase tracking-[0.2em] text-[var(--accent-cyan)] mb-2">Best for</span>
-              {tier.use}
-            </p>
-            <p class="md:col-span-4 font-body text-base text-[var(--text-secondary)] leading-relaxed">
-              <span class="block font-mono text-xs uppercase tracking-[0.2em] text-[var(--text-muted)] mb-2">What it takes</span>
-              {tier.expect}
-            </p>
-          </div>
-        ))}
-      </div>
-    </div>
-  </section>
-
-  <!-- SECTION 6: PROCESS (magazine rows) -->
-  <section class="py-24 bg-[var(--bg-secondary)] relative z-10 border-y border-[var(--border-default)]">
-    <div class="max-w-7xl mx-auto px-6 md:px-12 lg:px-24">
-      <div class="text-center mb-20 reveal">
-        <span class={eyebrow}>The Strategy</span>
-        <h2 class={h2Class}>How We Shape the Narrative</h2>
-      </div>
-
-      <div class="border-t border-[var(--border-default)]">
-        {steps.map((item) => (
-          <div class="flex flex-col md:flex-row border-b border-[var(--border-default)] group">
-            <div class="w-full md:w-1/3 py-8 md:py-12 md:pr-12 border-b md:border-b-0 md:border-r border-[var(--border-default)] flex items-center">
-              <span class="font-mono text-sm text-[var(--accent-cyan)] mr-6" aria-hidden="true">{item.step}</span>
-              <h3 class="font-display text-2xl font-bold text-[var(--text-primary)] uppercase group-hover:translate-x-2 transition-transform duration-300">{item.title}</h3>
-            </div>
-            <div class="w-full md:w-2/3 py-8 md:py-12 md:pl-12 flex items-center">
-              <p class="font-body text-[var(--text-secondary)] leading-relaxed text-lg">{item.desc}</p>
-            </div>
-          </div>
-        ))}
-      </div>
-    </div>
-  </section>
-
-  <!-- SECTION 7: BY PROJECT TYPE -->
-  <section class="py-24 bg-[var(--bg-primary)] relative z-10">
-    <div class="max-w-7xl mx-auto px-6 md:px-12 lg:px-24">
-      <div class="mb-16 reveal">
-        <span class={eyebrow}>The Sections</span>
-        <h2 class={`${h2Class} rule-draw max-w-3xl`}>Web3 PR for Every Stage</h2>
-        <p class="mt-6 font-body text-lg text-[var(--text-secondary)] leading-relaxed max-w-2xl">
-          The story, the outlets and the timing change with what you are announcing. These are the situations we plan for most often.
-        </p>
-      </div>
-
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-px bg-[var(--border-default)] border border-[var(--border-default)]">
-        {projectTypes.map((item) => (
-          <div class="bg-[var(--bg-primary)] p-8 hover:bg-[var(--surface-soft)] transition-colors duration-300">
-            <h3 class="font-display text-lg font-bold text-[var(--text-primary)] uppercase mb-3">{item.title}</h3>
-            <p class="font-body text-base text-[var(--text-secondary)] leading-relaxed">{item.desc}</p>
-          </div>
-        ))}
-      </div>
-    </div>
-  </section>
-
-  <!-- SECTION 8: MEASUREMENT + GROUND RULES (no vanity numbers) -->
-  <section class="py-24 bg-[var(--bg-secondary)] relative z-10 border-y border-[var(--border-default)]">
-    <div class="max-w-7xl mx-auto px-6 md:px-12 lg:px-24 grid grid-cols-1 lg:grid-cols-12 gap-16">
-      <div class="lg:col-span-7">
-        <div class="mb-12 reveal">
-          <span class={eyebrow}>The Report</span>
-          <h2 class={`${h2Class} rule-draw`}>How We Measure PR</h2>
-          <p class="mt-6 font-body text-lg text-[var(--text-secondary)] leading-relaxed">
-            A big total of "potential reach" tells you nothing. Our reports answer whether the right people saw the right message.
+        <div class="lg:col-span-7 flex flex-col gap-7 lg:gap-8">
+          <p class="font-display font-medium text-[clamp(1.3rem,2.4vw,1.9rem)] leading-[1.34] tracking-[-0.02em] text-[var(--text-primary)]">
+            A blockchain PR agency decides how your project is described by people other than you. Fintech24h builds the narrative, writes the announcements, pitches the journalists who cover your niche and prepares your founders to speak, so crypto, Web3 and fintech audiences hear about you from sources they already trust.
           </p>
-        </div>
-        <dl class="grid grid-cols-1 sm:grid-cols-2 gap-x-10 gap-y-8">
-          {measures.map((m) => (
-            <div class="border-t border-[var(--border-default)] pt-4">
-              <dt class="font-display text-base font-bold text-[var(--text-primary)] uppercase mb-2">{m.title}</dt>
-              <dd class="font-body text-base text-[var(--text-secondary)] leading-relaxed">{m.desc}</dd>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 lg:gap-5">
+            <div class={`${tile} p-6 lg:p-7 flex flex-col gap-3`}>
+              <span class="font-mono text-[10.5px] lg:text-[11px] uppercase tracking-[0.14em] text-[var(--text-secondary)]">Why crypto PR is different</span>
+              <p class="font-body text-[15px] lg:text-base leading-relaxed text-[var(--text-secondary)]">News moves on crypto Twitter before it reaches a newsroom, regulators read the same headlines as traders, and one rumor can outrun your official statement. Media relations, community, KOLs and search all have to work together.</p>
             </div>
-          ))}
-        </dl>
+            <div class={`${tile} p-6 lg:p-7 flex flex-col gap-3`}>
+              <span class="font-mono text-[10.5px] lg:text-[11px] uppercase tracking-[0.14em] text-[var(--text-secondary)]">The method</span>
+              <p class="font-body text-[15px] lg:text-base leading-relaxed text-[var(--text-secondary)]">We work with token projects, DeFi and infrastructure protocols, NFT and gaming teams, exchanges and fintech companies. The method stays the same: a story worth covering, told to the right reporter, in words your audience believes.</p>
+            </div>
+          </div>
+        </div>
       </div>
+    </section>
 
-      <aside class="lg:col-span-5 self-start border border-[var(--border-default)] bg-[var(--bg-primary)] p-8 md:p-10">
-        <h3 class="font-display text-2xl font-bold text-[var(--text-primary)] uppercase border-b border-[var(--border-default)] pb-4 mb-6">Our Ground Rules</h3>
-        <ul class="space-y-5">
-          {groundRules.map((rule) => (
-            <li class="flex gap-4 font-body text-base text-[var(--text-secondary)] leading-relaxed">
-              <span class="mt-2.5 w-2 h-2 shrink-0 bg-[var(--accent-cyan)]" aria-hidden="true"></span>
-              <span>{rule}</span>
-            </li>
-          ))}
-        </ul>
-      </aside>
-    </div>
-  </section>
-
-  <!-- SECTION 9: MARKETS (pillar links) -->
-  <section class="py-24 bg-[var(--bg-primary)] relative z-10">
-    <div class="max-w-7xl mx-auto px-6 md:px-12 lg:px-24">
-      <div class="mb-12 reveal">
-        <span class={eyebrow}>The Regional Pages</span>
-        <h2 class={`${h2Class} rule-draw`}>Crypto PR in Asia, the Middle East, the US &amp; Europe</h2>
-        <p class="mt-6 font-body text-lg text-[var(--text-secondary)] leading-relaxed max-w-2xl">
-          We run global English-language PR from Ho Chi Minh City, with local knowledge in the markets where many of our clients build, raise and launch.
-        </p>
+    <!-- 02 WHY IT FAILS: newspaper clippings -->
+    <section class={wrap}>
+      <div class="reveal flex flex-col lg:flex-row lg:justify-between lg:items-end gap-5 lg:gap-10 mb-12 lg:mb-16">
+        <div class="flex flex-col gap-5">
+          <p class={label}><b class={num}>02</b> The illusion of coverage</p>
+          <h2 class={`${h2} max-w-2xl`}>Why most crypto PR campaigns fail</h2>
+        </div>
+        <p class="font-mono text-[11px] uppercase tracking-[0.16em] text-[var(--text-secondary)] lg:max-w-[220px] lg:text-right">Three patterns we see before projects come to us.</p>
       </div>
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 md:[&>*:last-child]:col-span-2 lg:[&>*:last-child]:col-span-1 gap-px bg-[var(--border-default)] border border-[var(--border-default)]">
-        {markets.map((m) => (
-          <div class="bg-[var(--bg-primary)] p-8">
-            <h3 class="font-display text-xl font-bold text-[var(--text-primary)] uppercase mb-3">{m.name}</h3>
-            <p class="font-body text-base text-[var(--text-secondary)] leading-relaxed mb-4">{m.desc}</p>
-            <a href={m.href} class={`font-body text-base ${linkClass}`}>Our {m.anchor}</a>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-10 md:gap-6 lg:gap-9 px-2 lg:px-3 pt-3">
+        {problems.map((item, i) => (
+          <article class={`pr-clip reveal relative ${i === 1 ? 'md:mt-6' : ''}`} style={`--r:${clipRot[i]}`}>
+            <span class="pr-tape" aria-hidden="true"></span>
+            <div class="flex justify-between border-b border-black/80 pb-2 font-mono text-[9.5px] lg:text-[10px] uppercase tracking-[0.14em] text-black/60"><span>Clipping 0{i + 1}</span><span>Fintech24h</span></div>
+            <h3 class="pr-serif mt-5 mb-3 text-[1.75rem] lg:text-[2.125rem] leading-[1.04] tracking-[-0.02em] font-bold uppercase text-black/90">{item.title}</h3>
+            <div class="w-10 lg:w-12 h-[3px] bg-black/85 mb-4" aria-hidden="true"></div>
+            <p class="font-body text-[15px] lg:text-base leading-[1.65] text-black/70">{item.desc}</p>
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <!-- 03 SERVICES -->
+    <section class={wrap}>
+      <div class="reveal flex flex-col lg:flex-row lg:justify-between lg:items-end gap-5 lg:gap-10 mb-10 lg:mb-14">
+        <div class="flex flex-col gap-5">
+          <p class={label}><b class={num}>03</b> The desk</p>
+          <h2 class={h2}>Our crypto PR services</h2>
+        </div>
+        <p class="font-body text-base lg:text-[17px] leading-relaxed text-[var(--text-secondary)] lg:max-w-[400px]">From the first positioning workshop to the report after the story runs. Use the full program or the pieces you are missing.</p>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 lg:gap-5">
+        {services.map((s) => (
+          <div class={`${tile} reveal p-5 lg:p-7 flex sm:flex-col gap-4 lg:gap-4 lg:min-h-[270px]`}>
+            <span class={ico} aria-hidden="true"><svg class="w-5 h-5" {...svgProps}><path d={icon[s.icon]} /></svg></span>
+            <div class="flex flex-col gap-2 lg:gap-3 min-w-0">
+              <h3 class="font-display font-bold text-lg lg:text-[21px] leading-[1.2] text-[var(--text-primary)]">{s.title}</h3>
+              <p class="font-body text-[14.5px] lg:text-[15px] leading-relaxed text-[var(--text-secondary)]">{s.desc}</p>
+            </div>
           </div>
         ))}
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- SECTION 10: FAQ -->
-  <section class="py-24 bg-[var(--bg-secondary)] border-t border-[var(--border-default)]">
-    <div class="max-w-4xl mx-auto px-6">
-      <div class="mb-12 reveal">
-        <span class={eyebrow}>Editorial FAQ</span>
-        <h2 class="font-display text-3xl md:text-4xl font-bold text-[var(--text-primary)] uppercase border-b border-[var(--border-default)] pb-6">Blockchain PR Questions</h2>
+    <!-- 04 MEDIA MAP (tabs; every panel stays in the DOM) -->
+    <section class={wrap}>
+      <div class="reveal flex flex-col lg:flex-row lg:justify-between lg:items-end gap-5 lg:gap-10 mb-10 lg:mb-14">
+        <div class="flex flex-col gap-5">
+          <p class={label}><b class={num}>04</b> The media map</p>
+          <h2 class={h2}>Which media fits your story</h2>
+        </div>
+        <p class="font-body text-base lg:text-[17px] leading-relaxed text-[var(--text-secondary)] lg:max-w-[420px]">We match each announcement to the media whose readers will act on it, and tell you upfront what each tier realistically takes.</p>
       </div>
-      <div class="space-y-2">
-        {faqs.map((faq) => (
-          <details class="group border-b border-[var(--border-default)] pb-4">
-            <summary class="flex justify-between items-center gap-6 cursor-pointer list-none py-4 rounded-sm">
-              <h3 class="faq-q font-display text-lg font-bold text-[var(--text-primary)] group-hover:text-[var(--accent-cyan)] transition-colors duration-200">{faq.q}</h3>
-              <span class="text-[var(--text-muted)] group-open:rotate-45 transition-transform duration-300 font-mono text-2xl shrink-0" aria-hidden="true">+</span>
-            </summary>
-            <div class="text-[var(--text-secondary)] font-body text-base leading-relaxed pb-4 pr-6 md:pr-12">
-              <p set:html={faq.a} />
+      <div class="reveal grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-8 lg:items-stretch" data-tiers>
+        <div role="tablist" aria-label="Media tiers" class="lg:col-span-5 flex lg:flex-col gap-2 lg:gap-1.5 overflow-x-auto lg:overflow-visible -mx-4 px-4 sm:-mx-6 sm:px-6 lg:mx-0 lg:px-0 pb-1">
+          {tiers.map((t, i) => (
+            <button type="button" role="tab" id={`tier-tab-${i}`} aria-selected={i === 0 ? 'true' : 'false'} aria-controls={`tier-panel-${i}`} tabindex={i === 0 ? 0 : -1} data-tier-tab={i}
+              class="pr-tab shrink-0 flex items-center gap-3 lg:gap-4 h-12 lg:h-auto lg:w-full px-3 pr-4 lg:px-5 lg:py-[18px] rounded-full lg:rounded-2xl border border-[var(--border-default)] lg:border-transparent text-left font-display font-bold text-[15px] lg:text-lg text-[var(--text-secondary)] whitespace-nowrap lg:whitespace-normal">
+              <span class="pr-tab-ico shrink-0 w-7 h-7 lg:w-10 lg:h-10 rounded-full lg:rounded-xl border border-[var(--border-hover)] flex items-center justify-center" aria-hidden="true"><svg class="w-3.5 h-3.5 lg:w-[19px] lg:h-[19px]" {...svgProps}><path d={icon[t.icon]} /></svg></span>
+              <span class="flex-1">{t.name}</span>
+              <svg class="pr-tab-arrow hidden lg:block w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </button>
+          ))}
+        </div>
+        <div class="lg:col-span-7">
+          {tiers.map((t, i) => (
+            <div role="tabpanel" id={`tier-panel-${i}`} aria-labelledby={`tier-tab-${i}`} class={`pr-panel ${i === 0 ? 'is-on' : ''} h-full rounded-3xl border border-[var(--border-hover)] bg-[var(--bg-glass)] backdrop-blur-xl p-6 sm:p-8 lg:p-11 flex flex-col gap-6 lg:gap-8`}>
+              <div class="flex items-center gap-4">
+                <span class="shrink-0 w-12 h-12 lg:w-14 lg:h-14 rounded-2xl border border-[var(--border-hover)] flex items-center justify-center text-[var(--text-primary)]" aria-hidden="true"><svg class="w-6 h-6 lg:w-[26px] lg:h-[26px]" {...svgProps}><path d={icon[t.icon]} /></svg></span>
+                <h3 class="font-display font-bold text-2xl lg:text-[2rem] leading-[1.1] tracking-[-0.02em] text-[var(--text-primary)]">{t.name}</h3>
+              </div>
+              <div class="flex flex-col gap-2.5 pt-5 lg:pt-6 border-t border-[var(--border-default)]">
+                <span class="flex items-center gap-2.5 font-mono text-[10.5px] lg:text-[11px] uppercase tracking-[0.16em] text-[var(--text-primary)]"><svg class="w-3.5 h-3.5 text-[var(--color-success)]" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Best for</span>
+                <p class="font-body text-[17px] lg:text-xl leading-snug text-[var(--text-primary)]">{t.use}</p>
+              </div>
+              <div class="flex flex-col gap-2.5">
+                <span class="font-mono text-[10.5px] lg:text-[11px] uppercase tracking-[0.16em] text-[var(--text-secondary)]">What it takes</span>
+                <p class="font-body text-[15.5px] lg:text-lg leading-relaxed text-[var(--text-secondary)]">{t.expect}</p>
+              </div>
             </div>
-          </details>
-        ))}
+          ))}
+        </div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- SECTION 11: RELATED SERVICES + GUIDES -->
-  <section class="py-20 bg-[var(--bg-primary)] border-t border-[var(--border-default)]">
-    <div class="max-w-7xl mx-auto px-6 md:px-12 lg:px-24 grid grid-cols-1 lg:grid-cols-12 gap-12">
-      <div class="lg:col-span-7">
-        <h2 class="font-display text-2xl font-bold text-[var(--text-primary)] uppercase mb-8">Pair PR With</h2>
-        <ul class="border-t border-[var(--border-default)]">
-          {related.map((r) => (
-            <li class="border-b border-[var(--border-default)]">
-              <a href={r.href} class="group flex flex-col gap-1 py-5 rounded-sm">
-                <span class="font-display text-lg font-bold text-[var(--text-primary)] uppercase group-hover:text-[var(--accent-cyan)] transition-colors duration-200">{r.title}</span>
-                <span class="font-body text-base text-[var(--text-secondary)]">{r.desc}</span>
-              </a>
+    <!-- 05 PROCESS -->
+    <section class={wrap}>
+      <div class="reveal flex flex-col gap-5 lg:items-center lg:text-center mb-12 lg:mb-20">
+        <p class={label}><b class={num}>05</b> The strategy</p>
+        <h2 class={h2}>How we shape the narrative</h2>
+      </div>
+      <div class="pr-process reveal relative">
+        <div class="hidden lg:block absolute left-7 right-7 top-7 h-px bg-[var(--border-default)]" aria-hidden="true">
+          <div class="pr-process-fill absolute left-0 top-0 h-px w-full bg-[var(--text-primary)]"></div>
+          <span class="pr-process-dot absolute -top-[4px] w-[9px] h-[9px] -ml-1 rounded-full bg-[var(--text-primary)]"></span>
+        </div>
+        <div class="lg:hidden absolute left-[7px] top-2 bottom-2 w-px bg-[var(--border-default)]" aria-hidden="true"></div>
+        <ol class="relative grid grid-cols-1 lg:grid-cols-5 gap-3.5 lg:gap-6">
+          {steps.map((s) => (
+            <li class="relative pl-7 lg:pl-0 flex flex-col lg:gap-5">
+              <span class="lg:hidden absolute left-0 top-[26px] w-[15px] h-[15px] rounded-full bg-[var(--bg-primary)] border-2 border-[var(--text-primary)]" aria-hidden="true"></span>
+              <span class="hidden lg:flex w-[58px] h-[58px] rounded-full bg-[var(--bg-primary)] border border-[var(--border-hover)] items-center justify-center font-display font-bold text-[17px] text-[var(--text-primary)]" aria-hidden="true">{s.step}</span>
+              <div class={`${tile} p-5 lg:p-6 lg:min-h-[250px] flex flex-col gap-2.5 lg:gap-3`}>
+                <span class="lg:hidden font-mono text-xs tracking-[0.14em] text-[var(--text-secondary)]" aria-hidden="true">{s.step}</span>
+                <h3 class="font-display font-bold text-xl leading-[1.2] text-[var(--text-primary)]">{s.title}</h3>
+                <p class="font-body text-[14.5px] leading-relaxed text-[var(--text-secondary)]">{s.desc}</p>
+              </div>
             </li>
           ))}
-        </ul>
+        </ol>
       </div>
-      <div class="lg:col-span-5">
-        <h2 class="font-display text-2xl font-bold text-[var(--text-primary)] uppercase mb-8">Further Reading</h2>
-        <ul class="space-y-4">
-          {guides.map((g) => (
-            <li><a href={g.href} class={`font-body text-base ${linkClass}`}>{g.title}</a></li>
+    </section>
+
+    <!-- 06 BY PROJECT TYPE -->
+    <section class={wrap}>
+      <div class="reveal flex flex-col lg:flex-row lg:justify-between lg:items-end gap-5 lg:gap-10 mb-10 lg:mb-14">
+        <div class="flex flex-col gap-5">
+          <p class={label}><b class={num}>06</b> The sections</p>
+          <h2 class={h2}>Web3 PR for every stage</h2>
+        </div>
+        <p class="font-body text-base lg:text-[17px] leading-relaxed text-[var(--text-secondary)] lg:max-w-[400px]">The story, the outlets and the timing change with what you are announcing. These are the situations we plan for most often.</p>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 lg:gap-5">
+        {projectTypes.map((t) => (
+          <div class={`${tile} reveal p-5 lg:p-[30px] flex gap-4 lg:flex-col lg:gap-4 lg:min-h-[230px]`}>
+            <span class={ico} aria-hidden="true"><svg class="w-5 h-5" {...svgProps}><path d={icon[t.icon]} /></svg></span>
+            <div class="flex flex-col gap-2 lg:gap-3 min-w-0">
+              <h3 class="font-display font-bold text-lg lg:text-[22px] leading-[1.2] text-[var(--text-primary)]">{t.title}</h3>
+              <p class="font-body text-[14.5px] lg:text-[15px] leading-relaxed text-[var(--text-secondary)]">{t.desc}</p>
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <!-- 07 MEASUREMENT + GROUND RULES (no vanity numbers) -->
+    <section class={wrap}>
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-14 lg:items-start">
+        <div class="lg:col-span-7 flex flex-col gap-9 lg:gap-11">
+          <div class="reveal flex flex-col gap-5">
+            <p class={label}><b class={num}>07</b> The report</p>
+            <h2 class={h2}>How we measure PR</h2>
+            <p class="font-body text-base lg:text-lg leading-relaxed text-[var(--text-secondary)] max-w-[34rem]">A big total of "potential reach" tells you nothing. Our reports answer whether the right people saw the right message.</p>
+          </div>
+          <dl class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 lg:gap-4">
+            {measures.map((m) => (
+              <div class={`${tile} reveal px-[18px] py-4 lg:px-[22px] lg:py-5 flex gap-3.5 lg:gap-4 items-start`}>
+                <span class="pr-ico shrink-0 w-[38px] h-[38px] lg:w-10 lg:h-10 rounded-xl border border-[var(--border-hover)] flex items-center justify-center text-[var(--text-primary)]" aria-hidden="true"><svg class="w-[17px] h-[17px] lg:w-[18px] lg:h-[18px]" {...svgProps}><path d={icon[m.icon]} /></svg></span>
+                <div class="flex flex-col gap-1">
+                  <dt class="font-display font-bold text-base lg:text-[17px] text-[var(--text-primary)]">{m.title}</dt>
+                  <dd class="font-body text-[13.5px] lg:text-sm leading-snug text-[var(--text-secondary)]">{m.desc}</dd>
+                </div>
+              </div>
+            ))}
+          </dl>
+        </div>
+        <aside class="pr-clip reveal lg:col-span-5 mx-1 lg:mx-0" style="--r:1.2deg" aria-labelledby="ground-rules">
+          <div class="flex justify-between border-b-[3px] border-black/85 pb-2.5 font-mono text-[9.5px] lg:text-[10px] uppercase tracking-[0.14em] text-black/60"><span>Editorial standards</span><span>Fintech24h</span></div>
+          <h3 id="ground-rules" class="pr-serif mt-5 mb-6 text-[2rem] lg:text-[2.375rem] leading-[1.02] tracking-[-0.02em] font-bold uppercase text-black/90">Our ground rules</h3>
+          <ul class="flex flex-col gap-4 lg:gap-5">
+            {groundRules.map((rule) => (
+              <li class="flex gap-3.5 items-start pb-4 lg:pb-5 border-b border-black/15 font-body text-[15px] lg:text-base leading-normal text-black/80">
+                <svg class="w-[18px] h-[18px] lg:w-5 lg:h-5 shrink-0 mt-0.5 text-[#111]" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+                <span>{rule}</span>
+              </li>
+            ))}
+          </ul>
+        </aside>
+      </div>
+    </section>
+
+    <!-- 08 MARKETS (pillar links) -->
+    <section class={wrap}>
+      <div class="reveal flex flex-col lg:flex-row lg:justify-between lg:items-end gap-5 lg:gap-10 mb-10 lg:mb-14">
+        <div class="flex flex-col gap-5">
+          <p class={label}><b class={num}>08</b> The regional pages</p>
+          <h2 class={`${h2} max-w-3xl`}>Crypto PR in Asia, the Middle East, the US &amp; Europe</h2>
+        </div>
+        <p class="font-body text-base lg:text-[17px] leading-relaxed text-[var(--text-secondary)] lg:max-w-[360px]">We run global English-language PR from Ho Chi Minh City, with local knowledge in the markets where many of our clients build, raise and launch.</p>
+      </div>
+      <div class="reveal flex lg:grid lg:grid-cols-5 gap-3 lg:gap-4 overflow-x-auto lg:overflow-visible snap-x snap-mandatory scroll-pl-4 sm:scroll-pl-6 lg:scroll-pl-0 -mx-4 px-4 sm:-mx-6 sm:px-6 lg:mx-0 lg:px-0 pb-2">
+        {markets.map((m) => (
+          <div class="pr-market snap-start shrink-0 basis-[250px] lg:basis-auto flex flex-col gap-3.5 p-6 lg:p-7 rounded-2xl border border-[var(--border-default)] bg-[var(--surface-soft)]">
+            <img src={`/images/flags/${m.flag}.svg`} alt="" width="40" height="30" loading="lazy" class="w-10 h-[30px] rounded-md object-cover ring-1 ring-[var(--border-hover)]" />
+            <h3 class="font-display font-bold text-[22px] text-[var(--text-primary)]">{m.name}</h3>
+            <p class="font-body text-sm leading-relaxed text-[var(--text-secondary)]">{m.desc}</p>
+            <a href={m.href} class="mt-auto inline-flex items-start gap-2 font-body text-[13.5px] font-medium leading-snug text-[var(--text-primary)] underline decoration-[var(--border-hover)] underline-offset-4 hover:decoration-[var(--text-primary)] transition-colors duration-200 rounded-sm"><span>Our {m.anchor}</span><svg class="w-3 h-3 mt-1 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <!-- 09 FAQ -->
+    <section class={wrap}>
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 lg:items-start">
+        <div class="reveal lg:col-span-4 flex flex-col gap-5 lg:sticky lg:top-28">
+          <p class={label}><b class={num}>09</b> Editorial FAQ</p>
+          <h2 class={h2}>Blockchain PR questions</h2>
+          <p class="font-body text-base leading-relaxed text-[var(--text-secondary)]">Answers about coverage, guarantees, crisis work and measurement.</p>
+        </div>
+        <div class="lg:col-span-8 border-t border-[var(--border-hover)]">
+          {faqs.map((faq, i) => (
+            <details class="pr-faq group border-b border-[var(--border-hover)]" open={i === 0}>
+              <summary class="flex justify-between items-center gap-4 lg:gap-6 py-4 lg:py-6 min-h-[64px] cursor-pointer list-none">
+                <h3 class="font-display font-bold text-base lg:text-xl text-[var(--text-primary)]">{faq.q}</h3>
+                <span class="pr-faq-icon w-9 h-9 lg:w-10 lg:h-10 shrink-0 rounded-full border border-[var(--border-hover)] flex items-center justify-center text-[var(--text-primary)]" aria-hidden="true"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span>
+              </summary>
+              <p class="pr-faq-a pb-5 lg:pb-6 pr-11 lg:pr-16 font-body text-[15px] lg:text-base leading-relaxed text-[var(--text-secondary)]" set:html={faq.a} />
+            </details>
           ))}
-        </ul>
+        </div>
       </div>
-    </div>
-  </section>
+    </section>
+
+    <!-- 10 RELATED + GUIDES -->
+    <section class={`${wrap} pb-20 lg:pb-32`}>
+      <div class="reveal grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-14">
+        <div class="lg:col-span-7 flex flex-col gap-5">
+          <p class={label}><b class={num}>10</b> Pair PR with</p>
+          <ul class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 lg:gap-3.5">
+            {related.map((r) => (
+              <li>
+                <a href={r.href} class={`${tile} group h-full p-5 lg:p-[22px] flex sm:flex-col gap-3 justify-between sm:justify-start sm:min-h-[150px]`}>
+                  <span class="flex flex-col gap-2">
+                    <span class="font-display font-bold text-base lg:text-[17px] leading-[1.25] text-[var(--text-primary)]">{r.title}</span>
+                    <span class="font-body text-sm leading-snug text-[var(--text-secondary)]">{r.desc}</span>
+                  </span>
+                  <svg class="w-4 h-4 shrink-0 sm:mt-auto self-center sm:self-start text-[var(--text-primary)] transition-transform duration-300 group-hover:translate-x-1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div class="lg:col-span-5 flex flex-col gap-5">
+          <p class={label}><b class={num}>+</b> Further reading</p>
+          <ul class="border-t border-[var(--border-hover)]">
+            {guides.map((g) => (
+              <li class="border-b border-[var(--border-hover)]"><a href={g.href} class="pr-row flex justify-between items-center gap-4 py-4 font-body text-[15px] lg:text-[15.5px] leading-snug text-[var(--text-primary)] rounded-sm"><span>{g.title}</span><svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a></li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </section>
+  </div>
 
   <!-- CTA SECTION (Unified FooterLeadForm) -->
   <FooterLeadForm defaultService="PR Campaigns" />
@@ -563,41 +594,75 @@ const h2Class = 'font-display text-[clamp(2rem,4vw,3.5rem)] font-bold text-[var(
 </BaseLayout>
 
 <style>
-  summary::-webkit-details-marker { display: none; }
-  .faq-q { margin: 0; }
+  .pr-serif { font-family: Georgia, 'Times New Roman', serif; }
+  .pr-fade { -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
 
-  /* Entrance: one per section, on the heading block only. Hidden only when JS
-     can reveal it; 0.01 (not 0) keeps the hero H1 eligible as LCP. */
-  @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
-    .reveal { opacity: 0.01; transform: translateY(20px); transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1), transform 0.7s cubic-bezier(0.22, 1, 0.36, 1); }
-    .reveal.revealed { opacity: 1; transform: translateY(0); }
+  /* Interaction: one hover effect per component. */
+  .pr-tile { transition: transform .4s var(--ease-ui, ease-out), border-color .4s, background-color .4s; }
+  .pr-tile:hover { transform: translateY(-6px); border-color: var(--border-hover); }
+  .pr-ico { transition: transform .4s var(--ease-ui, ease-out); }
+  .pr-tile:hover .pr-ico { transform: rotate(-8deg) scale(1.08); }
+  .pr-market { transition: transform .4s var(--ease-ui, ease-out), border-color .4s; }
+  .pr-market:hover { transform: translateY(-6px); border-color: var(--border-hover); }
+  .pr-row { transition: background-color .3s; }
+  .pr-row:hover { background: var(--surface-soft); }
+  .pr-faq summary::-webkit-details-marker { display: none; }
+  .pr-faq-icon { transition: transform .35s var(--ease-ui, ease-out), background-color .35s, color .35s; }
+  .pr-faq[open] .pr-faq-icon { transform: rotate(45deg); background: var(--text-primary); color: var(--bg-primary); }
 
-    /* Editorial rule under the heading draws once as part of the same entrance. */
-    .reveal .rule-draw::after { transform: scaleX(0); transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.15s; }
-    .reveal.revealed .rule-draw::after { transform: scaleX(1); }
+  /* Newspaper clipping: paper stays cream in both themes. */
+  .pr-clip {
+    position: relative; box-sizing: border-box; padding: 28px 28px 34px;
+    background: #f0ede6; border: 1px solid #d6d2c4; color: #111;
+    box-shadow: 0 24px 50px rgba(0, 0, 0, 0.35);
+    transform: rotate(var(--r, 0deg));
+    transition: transform .5s var(--ease-ui, ease-out), box-shadow .5s;
   }
-
-  .rule-draw { position: relative; padding-bottom: 1rem; }
-  .rule-draw::after {
-    content: '';
-    position: absolute;
-    left: 0;
-    bottom: 0;
-    width: 4rem;
-    height: 2px;
-    background: var(--accent-cyan);
-    transform-origin: left;
+  :global(html[data-theme='light']) .pr-clip { box-shadow: 0 18px 40px rgba(11, 18, 32, 0.16); }
+  .pr-clip:hover { transform: rotate(0deg) translateY(-10px); box-shadow: 0 34px 60px rgba(0, 0, 0, 0.45); }
+  .pr-tape {
+    position: absolute; top: -13px; left: 50%; width: 92px; height: 26px; margin-left: -46px;
+    background: rgba(255, 255, 255, 0.45); border: 1px solid rgba(0, 0, 0, 0.08); transform: rotate(-3deg);
   }
-  .text-center .rule-draw::after, .text-center.rule-draw::after { left: 50%; margin-left: -2rem; }
+  @media (min-width: 1024px) { .pr-clip { padding: 30px 32px 38px; } }
+
+  /* Media map tabs */
+  .pr-tab { background: transparent; cursor: pointer; transition: background-color .3s, border-color .3s, color .3s; }
+  .pr-tab:hover { background: var(--surface-soft); color: var(--text-primary); }
+  .pr-tab:focus-visible { outline: 2px solid var(--text-primary); outline-offset: 2px; }
+  .pr-tab[aria-selected='true'] { background: var(--surface-hover, var(--surface-soft)); border-color: var(--border-hover); color: var(--text-primary); }
+  .pr-tab-arrow { opacity: 0; transform: translateX(-6px); transition: opacity .3s, transform .3s; }
+  .pr-tab[aria-selected='true'] .pr-tab-arrow { opacity: 1; transform: none; }
+  @media (scripting: enabled) { .pr-panel:not(.is-on) { display: none; } }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .pr-marquee { animation: pr-marquee 40s linear infinite; }
+    .pr-marquee:hover { animation-play-state: paused; }
+    .pr-process-fill { animation: pr-fill 9s ease-in-out infinite; transform-origin: left; }
+    .pr-process-dot { animation: pr-travel 9s ease-in-out infinite; }
+    .pr-panel.is-on { animation: pr-in .45s cubic-bezier(.22, 1, .36, 1) both; }
+    .pr-faq[open] .pr-faq-a { animation: pr-in .5s cubic-bezier(.22, 1, .36, 1) both; }
+  }
+  /* Scroll entrances (once). Hidden only when scripting is on; 0.01 keeps nothing stuck invisible. */
+  @media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+    .pr .reveal { opacity: 0.01; transform: translateY(24px); transition: opacity .9s cubic-bezier(.22, 1, .36, 1), transform .9s cubic-bezier(.22, 1, .36, 1); }
+    .pr .reveal.revealed { opacity: 1; transform: none; }
+    .pr .pr-clip.reveal { transform: translateY(24px) rotate(var(--r, 0deg)); }
+    .pr .pr-clip.reveal.revealed { transform: rotate(var(--r, 0deg)); }
+    .pr .pr-clip.reveal.revealed:hover { transform: rotate(0deg) translateY(-10px); }
+  }
+  @keyframes pr-marquee { to { transform: translateX(-50%); } }
+  @keyframes pr-fill { 0% { transform: scaleX(0); } 80%, 100% { transform: scaleX(1); } }
+  @keyframes pr-travel { 0% { left: 0; opacity: 0; } 6% { opacity: 1; } 80% { left: 100%; opacity: 1; } 100% { left: 100%; opacity: 0; } }
+  @keyframes pr-in { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
 </style>
 
 <script>
-  document.addEventListener('DOMContentLoaded', () => {
-    const items = document.querySelectorAll('.reveal');
-    if (!('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      items.forEach((el) => el.classList.add('revealed'));
-      return;
-    }
+  // Scroll entrances: each .reveal block animates once when it enters the viewport.
+  const items = document.querySelectorAll('.pr .reveal');
+  if (!('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    items.forEach((el) => el.classList.add('revealed'));
+  } else {
     const observer = new IntersectionObserver((entries) => {
       entries.forEach((entry) => {
         if (entry.isIntersecting) {
@@ -605,7 +670,31 @@ const h2Class = 'font-display text-[clamp(2rem,4vw,3.5rem)] font-bold text-[var(
           observer.unobserve(entry.target);
         }
       });
-    }, { threshold: 0.15 });
+    }, { threshold: 0.12 });
     items.forEach((el) => observer.observe(el));
-  });
+  }
+
+  // Media map tabs (all panels stay in the DOM; this only toggles which one shows).
+  const root = document.querySelector('[data-tiers]');
+  if (root) {
+    const tabs = Array.from(root.querySelectorAll<HTMLElement>('[data-tier-tab]'));
+    const panels = Array.from(root.querySelectorAll<HTMLElement>('.pr-panel'));
+    const select = (i: number, focus = false) => {
+      tabs.forEach((t, k) => {
+        t.setAttribute('aria-selected', k === i ? 'true' : 'false');
+        t.tabIndex = k === i ? 0 : -1;
+      });
+      panels.forEach((p, k) => p.classList.toggle('is-on', k === i));
+      if (focus) tabs[i].focus();
+    };
+    tabs.forEach((t, i) => {
+      t.addEventListener('click', () => select(i));
+      t.addEventListener('keydown', (e) => {
+        const next = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? (i + 1) % tabs.length
+          : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? (i - 1 + tabs.length) % tabs.length
+          : e.key === 'Home' ? 0 : e.key === 'End' ? tabs.length - 1 : -1;
+        if (next >= 0) { e.preventDefault(); select(next, true); }
+      });
+    });
+  }
 </script>
