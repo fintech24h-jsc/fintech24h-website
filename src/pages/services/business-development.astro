@@ -4,6 +4,9 @@
 // H2/H3/FAQ: crypto business development, exchange listing support, VC and
 // investor introductions, launchpad & market maker intros, partnerships,
 // fintech BD. No case-study numbers and no listing/investment guarantees.
+// Redesign 2026-12-03 (owner-approved canvas): silver/glass hero over a slow
+// galaxy with a deal-network diagram; below it the KOL/PR page language
+// (numbered gradient labels, SVG icons, glass tiles, calm motion).
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import BreadcrumbSchema from '../../components/seo/BreadcrumbSchema.astro';
 import { buildServiceSchema, buildFaqSchema } from '../../lib/serviceSchema';
@@ -20,31 +23,98 @@ const breadcrumbs = [
 const linkClass =
   'text-[var(--accent-cyan)] underline decoration-[color-mix(in_srgb,var(--accent-cyan)_40%,transparent)] underline-offset-4 hover:decoration-[var(--accent-cyan)] transition-colors duration-200 rounded-sm';
 
-const problems = [
-  { title: 'Cold Outreach Fails', desc: 'Web3 runs on trust and warm introductions. If nobody they trust introduces you, your email sits at the bottom of the pile.' },
-  { title: 'Paper Partnerships', desc: 'A partnership that is only a shared tweet does nothing. Real partnerships bring liquidity, users or a working integration.' },
-  { title: 'Premature Exchange Applications', desc: 'Applying before you are ready wastes your first impression. Exchanges look closely at compliance, liquidity and real activity.' },
-  { title: 'No Local Network', desc: 'Entering Asian or Gulf markets with a purely Western playbook rarely works. Local relationships decide who gets a meeting.' },
-  { title: 'Founders Stuck Doing BD', desc: 'When technical founders spend most of their week chasing partners, the product slows down. BD is a full-time job.' }
+// Stroke icons (24px viewBox).
+const icon: Record<string, string> = {
+  bank: 'M3 10l9-6 9 6 M5 10v8 M9.5 10v8 M14.5 10v8 M19 10v8 M3 21h18',
+  users: 'M9 11a4 4 0 1 0 0-8a4 4 0 1 0 0 8 M2 21c1-4 4-6 7-6s6 2 7 6 M16 3.5a4 4 0 0 1 0 7 M18 15c2 .7 3.5 2.6 4 6',
+  swap: 'M7 7h13 M16 3l4 4-4 4 M17 17H4 M8 13l-4 4 4 4',
+  rocket: 'M5 15c-1 1-2 4-2 6 2 0 5-1 6-2 M9 15l-3-3c2-6 7-10 15-10 0 8-4 13-10 15z M15 9h.01',
+  layers: 'M12 3l9 5-9 5-9-5z M3 13l9 5 9-5',
+  globe: 'M12 2a10 10 0 1 0 0 20a10 10 0 1 0 0-20 M2 12h20 M12 2c3 3 3 17 0 20 M12 2c-3 3-3 17 0 20',
+  mail: 'M3 6h18v12H3z M3 7l9 6 9-6',
+  link: 'M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1 M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1',
+  clock: 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18 M12 7v5l3 2',
+  home: 'M3 11l9-8 9 8 M5 10v10h14V10',
+  grant: 'M12 2l3 6 6.5.9-4.7 4.6 1.1 6.5L12 17l-5.9 3 1.1-6.5L2.5 8.9 9 8z',
+  pipe: 'M3 5h18l-7 8v6l-4-2v-4z'
+};
+
+// Hero network: "your project" in the middle, partner types around it.
+// Lines are computed from the coordinates so they always meet the nodes.
+type Node = { x: number; y: number; label: string; icon: string };
+const lines = (cx: number, cy: number, nodes: Node[]) =>
+  nodes.map((n, i) => {
+    const dx = n.x - cx;
+    const dy = n.y - cy;
+    return { len: Math.round(Math.hypot(dx, dy)), ang: (Math.atan2(dy, dx) * 180 / Math.PI).toFixed(1), delay: (i * 0.65).toFixed(2) };
+  });
+const netDesktop: Node[] = [
+  { x: 175, y: 95, label: 'Exchanges', icon: 'bank' },
+  { x: 385, y: 95, label: 'VCs & investors', icon: 'users' },
+  { x: 478, y: 260, label: 'Market makers', icon: 'swap' },
+  { x: 385, y: 425, label: 'DEXs & launchpads', icon: 'rocket' },
+  { x: 175, y: 425, label: 'Wallets & infrastructure', icon: 'layers' },
+  { x: 82, y: 260, label: 'L1 & L2 ecosystems', icon: 'globe' }
 ];
+const netMobile: Node[] = [
+  { x: 66, y: 56, label: 'Exchanges', icon: 'bank' },
+  { x: 292, y: 56, label: 'VCs & funds', icon: 'users' },
+  { x: 300, y: 200, label: 'Market makers', icon: 'swap' },
+  { x: 292, y: 344, label: 'Launchpads', icon: 'rocket' },
+  { x: 66, y: 344, label: 'Infrastructure', icon: 'layers' },
+  { x: 58, y: 200, label: 'L1 & L2', icon: 'globe' }
+];
+const linesDesktop = lines(280, 260, netDesktop);
+const linesMobile = lines(179, 200, netMobile);
+
+const statuses = ['Readiness review shared with team', 'Warm intro sent to partner', 'Follow-up call booked'];
+
+// Galaxy for the hero (rotating star field, dark theme only).
+const FIELD = 2400;
+const stars = Array.from({ length: 140 }, () => {
+  const x = Math.round(Math.random() * FIELD);
+  const y = Math.round(Math.random() * FIELD);
+  const a = (Math.random() * 0.45 + 0.15).toFixed(2);
+  return `${x}px ${y}px rgba(255,255,255,${a})`;
+}).join(',');
+const twinkles = Array.from({ length: 6 }, () => ({
+  left: (Math.random() * 94 + 3).toFixed(1),
+  top: (Math.random() * 70 + 6).toFixed(1),
+  dur: (Math.random() * 4 + 3).toFixed(1),
+  delay: (Math.random() * 4).toFixed(1)
+}));
+
+const problems = [
+  { icon: 'mail', title: 'Cold outreach fails', desc: 'Web3 runs on warm introductions. Without someone they trust, your email sits at the bottom of the pile.' },
+  { icon: 'link', title: 'Paper partnerships', desc: 'A shared tweet does nothing. Real partnerships bring liquidity, users or a working integration.' },
+  { icon: 'clock', title: 'Premature exchange applications', desc: 'Applying before you are ready wastes your first impression. Exchanges look closely at compliance, liquidity and real activity.' },
+  { icon: 'home', title: 'No local network', desc: 'A purely Western playbook rarely works in Asia or the Gulf. Local relationships decide who gets a meeting.' },
+  { icon: 'users', title: 'Founders stuck doing BD', desc: 'When technical founders chase partners all week, the product slows down. BD is a full-time job.' }
+];
+const problemSpan = ['lg:col-span-2', 'lg:col-span-2', 'lg:col-span-2', 'lg:col-span-3', 'lg:col-span-3'];
 
 const steps = [
-  { step: '01', title: 'Readiness Review', desc: 'Before any introduction, we look at your project the way an exchange, investor or partner will: documentation, token structure, legal setup, traction and story. We fix the gaps before we go to market.' },
-  { step: '02', title: 'Target Mapping & Strategy', desc: 'We list the exchanges, investors, protocols and enterprise partners that fit your stage, map the decision-makers and define what each of them gains from working with you.' },
-  { step: '03', title: 'Warm Introductions & Representation', desc: 'We introduce you through people they already trust, represent the project in early conversations and bring you into meetings with partners who are genuinely interested.' },
-  { step: '04', title: 'Deal Structuring & Negotiation', desc: 'From listing terms to co-marketing agreements, we explain standard market terms, flag hidden costs and help you negotiate structures that fit your tokenomics and runway.' },
-  { step: '05', title: 'Post-Deal Activation', desc: 'Signing is the start. We follow through on integrations, co-marketing and announcements so the partnership delivers what both sides agreed.' }
+  { step: '01', title: 'Readiness Review', desc: 'We look at your project the way an exchange, investor or partner will: docs, token structure, legal setup, traction, story. Gaps get fixed first.' },
+  { step: '02', title: 'Target Mapping & Strategy', desc: 'We list the exchanges, investors, protocols and partners that fit your stage, map decision-makers and define what each gains.' },
+  { step: '03', title: 'Warm Introductions & Representation', desc: 'Introductions through people they already trust, plus representation in early conversations.' },
+  { step: '04', title: 'Deal Structuring & Negotiation', desc: 'From listing terms to co-marketing, we explain standard terms, flag hidden costs and help structure deals to fit your tokenomics and runway.' },
+  { step: '05', title: 'Post-Deal Activation', desc: 'Signing is the start. We follow through on integrations, co-marketing and announcements.' }
 ];
+const stairs = [168, 126, 84, 42, 0];
 
+const featured = {
+  title: 'Exchange listing readiness & introductions',
+  desc: 'Readiness assessment, warm introductions to listing teams, application support and coordination with market makers and launch partners.',
+  checks: ['Legal & compliance', 'Token & contracts', 'Liquidity plan']
+};
 const services = [
-  { title: 'Exchange listing readiness & introductions', desc: 'Readiness assessment, warm introductions to listing teams, application support and coordination with market makers and launch partners.' },
-  { title: 'VC & investor introductions', desc: 'Curated introductions to funds, angels and family offices that invest in your stage and sector, plus deck and data-room feedback.' },
-  { title: 'Launchpads & IDO partners', desc: 'Introductions to launchpads and launch platforms that fit your community and token design.' },
-  { title: 'Market maker introductions', desc: 'Meetings with market makers and help comparing their terms, so liquidity arrangements are clear before launch.' },
-  { title: 'Ecosystem partnerships & integrations', desc: 'Integrations with protocols, wallets, infrastructure providers and dApps that add real utility for your users.' },
-  { title: 'Grants & accelerator programs', desc: 'Finding the Layer 1, Layer 2 and ecosystem grant or accelerator programs that match your roadmap, and preparing strong applications.' },
-  { title: 'Regional market entry', desc: 'Acting as your local BD team in Southeast Asia and the UAE, with partners, media and communities in each market.' },
-  { title: 'B2B sales for Web3 & fintech', desc: 'Pipeline building and qualified meetings for infrastructure, payments and enterprise-facing Web3 products.' }
+  { icon: 'users', title: 'VC & investor introductions', desc: 'Curated introductions to funds, angels and family offices for your stage and sector, plus deck and data-room feedback.' },
+  { icon: 'rocket', title: 'Launchpads & IDO partners', desc: 'Introductions to launch platforms that fit your community and token design.' },
+  { icon: 'swap', title: 'Market maker introductions', desc: 'Meetings with market makers and help comparing terms before launch.' },
+  { icon: 'layers', title: 'Ecosystem partnerships & integrations', desc: 'Integrations with protocols, wallets, infrastructure and dApps that add real utility.' },
+  { icon: 'grant', title: 'Grants & accelerator programs', desc: 'The Layer 1, Layer 2 and ecosystem programs that match your roadmap, with strong applications.' },
+  { icon: 'globe', title: 'Regional market entry', desc: 'Your local BD team in Southeast Asia and the UAE, with partners, media and communities in each market.' },
+  { icon: 'pipe', title: 'B2B sales for Web3 & fintech', desc: 'Pipeline building and qualified meetings for infrastructure, payments and enterprise-facing Web3 products.' }
 ];
 
 const partnerTypes = [
@@ -76,11 +146,11 @@ const readiness = [
 ];
 
 const markets = [
-  { name: 'Southeast Asia', href: '/blockchain-marketing-agency-singapore/', anchor: 'blockchain marketing agency in Singapore', desc: 'Partners, exchanges and investors across Singapore, Indonesia and Thailand.' },
-  { name: 'Vietnam', href: '/blockchain-marketing-agency-vietnam/', anchor: 'blockchain marketing agency in Vietnam', desc: 'Our home market and a large retail crypto audience, with local partners and communities.' },
-  { name: 'Dubai & UAE', href: '/blockchain-marketing-agency-dubai/', anchor: 'blockchain marketing agency in Dubai', desc: 'Free-zone partners, regional funds and exchanges active in the Gulf.' },
-  { name: 'United States', href: '/blockchain-marketing-agency-usa/', anchor: 'blockchain marketing agency for the USA', desc: 'Introductions to exchanges, funds and ecosystem partners for projects building a US presence.' },
-  { name: 'Europe', href: '/blockchain-marketing-agency-europe/', anchor: 'blockchain marketing agency for Europe', desc: 'Exchanges, funds and partners active across the EU, the UK and Switzerland.' }
+  { name: 'Vietnam', flag: 'vn', href: '/blockchain-marketing-agency-vietnam/', anchor: 'blockchain marketing agency in Vietnam', desc: 'Our home market and a large retail crypto audience, with local partners and communities.' },
+  { name: 'Southeast Asia', flag: 'sg', href: '/blockchain-marketing-agency-singapore/', anchor: 'blockchain marketing agency in Singapore', desc: 'Partners, exchanges and investors across Singapore, Indonesia and Thailand.' },
+  { name: 'Dubai & UAE', flag: 'ae', href: '/blockchain-marketing-agency-dubai/', anchor: 'blockchain marketing agency in Dubai', desc: 'Free-zone partners, regional funds and exchanges active in the Gulf.' },
+  { name: 'United States', flag: 'us', href: '/blockchain-marketing-agency-usa/', anchor: 'blockchain marketing agency for the USA', desc: 'Introductions to exchanges, funds and ecosystem partners for projects building a US presence.' },
+  { name: 'Europe', flag: 'eu', href: '/blockchain-marketing-agency-europe/', anchor: 'blockchain marketing agency for Europe', desc: 'Exchanges, funds and partners active across the EU, the UK and Switzerland.' }
 ];
 
 const related = [
@@ -153,8 +223,13 @@ const faqSchema = buildFaqSchema(faqs);
 
 const combinedSchema = [serviceSchema, faqSchema];
 
-const eyebrow = 'font-mono text-xs text-[var(--text-secondary)] uppercase tracking-[0.2em] mb-6';
-const h2Class = 'font-display text-[clamp(2rem,4vw,3rem)] font-light text-[var(--text-primary)] leading-[1.15]';
+const label = 'flex items-center gap-3 font-mono text-[11px] lg:text-xs uppercase tracking-[0.14em] text-[var(--text-secondary)] after:content-[""] after:h-px after:w-10 lg:after:w-16 after:bg-[var(--border-hover)]';
+const num = 'gradient-text-cyan font-bold text-[13px] lg:text-sm';
+const h2 = 'font-display font-bold text-[var(--text-primary)] text-[clamp(1.9rem,4vw,3.25rem)] leading-[1.06] tracking-[-0.035em]';
+const tile = 'bd-tile rounded-2xl border border-[var(--border-default)] bg-[var(--surface-soft)]';
+const ico = 'bd-ico shrink-0 w-10 h-10 lg:w-[46px] lg:h-[46px] rounded-xl lg:rounded-[14px] border border-[var(--border-hover)] flex items-center justify-center text-[var(--text-primary)]';
+const wrap = 'max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-0 pt-20 lg:pt-32';
+const svgProps = { fill: 'none', stroke: 'currentColor', 'stroke-width': '1.6', 'stroke-linecap': 'round', 'stroke-linejoin': 'round', viewBox: '0 0 24 24' };
 ---
 
 <BaseLayout
@@ -164,312 +239,340 @@ const h2Class = 'font-display text-[clamp(2rem,4vw,3rem)] font-light text-[var(-
 >
   <BreadcrumbSchema items={breadcrumbs} />
 
-  <!-- SECTION 1: HERO (glass monolith, H1 = focus keyword; no entrance on the
-       H1 container so it renders immediately for LCP) -->
-  <section class="min-h-screen flex items-center justify-center pt-24 pb-12 px-4 bg-[var(--bg-primary)] relative">
-    <div class="absolute inset-0 bg-gradient-to-b from-transparent to-[var(--bg-secondary)] pointer-events-none" aria-hidden="true"></div>
+  <div class="bd relative overflow-hidden">
 
-    <div class="max-w-[1400px] w-full mx-auto bg-[var(--surface-faint)] border border-[var(--border-subtle)] backdrop-blur-3xl rounded-3xl p-8 md:p-16 lg:p-24 relative overflow-hidden shadow-2xl">
-      <div class="monolith-glow absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[80%] h-[80%] bg-[var(--accent-purple)] opacity-[0.04] blur-[120px] rounded-full pointer-events-none" aria-hidden="true"></div>
+    <!-- HERO: H1 = focus keyword (no entrance on the H1 so it renders at once for LCP) -->
+    <section class="bd-hero relative" aria-label="Business development">
+      <div class="bd-sky" aria-hidden="true">
+        <div class="bd-field"><span style={`box-shadow:${stars}`}></span></div>
+        <div class="bd-nebula"></div>
+        {twinkles.map((t) => (
+          <span class="bd-twinkle" style={`left:${t.left}%;top:${t.top}%;animation-duration:${t.dur}s;animation-delay:${t.delay}s`}></span>
+        ))}
+        <div class="bd-vignette"></div>
+      </div>
 
-      <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-        <div class="lg:col-span-7">
-          <span class="inline-block px-4 py-2 rounded-full border border-[var(--border-default)] bg-[var(--surface-soft)] font-mono text-xs text-[var(--text-secondary)] uppercase tracking-[0.2em] mb-8">
-            Strategic Advisory &amp; Execution
-          </span>
-          <h1 class="font-display font-light text-[clamp(2.5rem,4vw,4.5rem)] text-[var(--text-primary)] leading-[1.1] tracking-tight mb-6">
-            Web3 &amp; Crypto<br/>
-            <span class="font-bold">Business Development Agency</span>
+      <div class="relative z-10 max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-10 pt-28 lg:pt-36 pb-16 lg:pb-24 grid grid-cols-1 lg:grid-cols-[1fr_560px] gap-12 lg:gap-16 lg:items-center">
+        <div class="flex flex-col gap-6 lg:gap-7">
+          <p class="bd-glass bd-eyebrow self-start"><span class="bd-live" aria-hidden="true"></span>Strategic Advisory &amp; Execution</p>
+          <h1 class="font-display font-bold text-[clamp(2.25rem,4vw,3.5rem)] leading-[1.05] tracking-[-0.045em]">
+            <span class="block text-[var(--bd-dim)]">Web3 &amp; Crypto</span>
+            <span class="key-silver block">Business Development Agency</span>
           </h1>
-          <p class="font-display text-[clamp(1.15rem,1.8vw,1.5rem)] text-[var(--text-primary)] mb-6">
+          <p class="font-display text-[clamp(1.3rem,2vw,1.625rem)] leading-[1.32] tracking-[-0.02em] text-[var(--text-primary)]">
             The relationships that take years to build. <span class="text-[var(--text-secondary)]">We already have them.</span>
           </p>
-          <p class="font-body text-lg text-[var(--text-secondary)] max-w-xl leading-relaxed mb-10">
+          <p class="font-body text-base lg:text-lg leading-[1.65] text-[var(--bd-sub)] max-w-[34rem]">
             In Web3, who you integrate with, where you list and who backs you matters as much as what you build. We work as an extension of your team to open doors to exchanges, investors and partners through warm introductions.
           </p>
-          <div class="flex flex-col sm:flex-row gap-4">
-            <a href="/contact/" class="bg-[var(--text-primary)] text-[var(--bg-primary)] px-8 py-4 rounded-xl font-medium hover:opacity-90 transition-opacity duration-200 text-center shadow-[0_0_20px_rgba(255,255,255,0.1)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-cyan)]">
-              Discuss BD Strategy
+          <div class="mt-1">
+            <a href="/contact/" class="bd-btn">
+              Discuss BD strategy
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
             </a>
           </div>
         </div>
 
-        <div class="lg:col-span-5 hidden lg:flex justify-end relative" aria-hidden="true">
-          <!-- Decorative deal-flow dashboard (fixed dark surface, like the site's other mockups) -->
-          <div class="pipeline w-full max-w-md bg-[#050508]/80 border border-[var(--border-default)] rounded-3xl p-6 shadow-2xl backdrop-blur-xl relative overflow-hidden" data-theme-surface="midnight">
-            <div class="flex justify-between items-center mb-8 border-b border-[var(--border-subtle)] pb-4">
-              <div class="flex items-center gap-3">
-                <div class="relative w-8 h-8 rounded-full bg-gradient-to-br from-[var(--accent-purple)] to-purple-800 flex items-center justify-center">
-                  <svg class="w-4 h-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" /></svg>
-                </div>
-                <div>
-                  <div class="font-mono text-xs text-white/60 tracking-widest">NETWORK</div>
-                  <div class="font-display text-sm text-white font-medium">Deal Pipeline</div>
-                </div>
-              </div>
-              <div class="px-3 py-1 rounded-full bg-green-500/10 border border-green-500/20 text-green-400 font-mono text-xs">CONNECTED</div>
+        <div class="flex flex-col gap-5 lg:gap-[22px]" aria-hidden="true">
+          <!-- Network, desktop -->
+          <div class="bd-net hidden lg:block" style="width:560px;height:520px">
+            {linesDesktop.map((l) => (
+              <div class="bd-line" style={`left:280px;top:260px;width:${l.len}px;transform:rotate(${l.ang}deg)`}><span class="bd-pulse" style={`animation-delay:${l.delay}s`}></span></div>
+            ))}
+            <div class="bd-glass bd-core" style="left:218px;top:198px;width:124px;height:124px">
+              <span class="font-mono text-[10px] tracking-[0.16em] text-[var(--text-secondary)]">YOUR</span>
+              <span class="font-display text-lg font-bold text-[var(--text-primary)]">Project</span>
             </div>
+            {netDesktop.map((n) => (
+              <div class="bd-glass bd-node" style={`left:${n.x}px;top:${n.y}px`}>
+                <i><svg class="w-[15px] h-[15px]" {...svgProps} stroke-width="1.8"><path d={icon[n.icon]} /></svg></i>{n.label}
+              </div>
+            ))}
+          </div>
+          <!-- Network, mobile & tablet -->
+          <div class="bd-net bd-net--m lg:hidden mx-auto" style="width:358px;height:400px">
+            {linesMobile.map((l) => (
+              <div class="bd-line" style={`left:179px;top:200px;width:${l.len}px;transform:rotate(${l.ang}deg)`}><span class="bd-pulse" style={`animation-delay:${l.delay}s`}></span></div>
+            ))}
+            <div class="bd-glass bd-core" style="left:134px;top:155px;width:90px;height:90px">
+              <span class="font-mono text-[8.5px] tracking-[0.16em] text-[var(--text-secondary)]">YOUR</span>
+              <span class="font-display text-[15px] font-bold text-[var(--text-primary)]">Project</span>
+            </div>
+            {netMobile.map((n) => (
+              <div class="bd-glass bd-node bd-node--m" style={`left:${n.x}px;top:${n.y}px`}>
+                <i><svg class="w-[13px] h-[13px]" {...svgProps} stroke-width="1.8"><path d={icon[n.icon]} /></svg></i>{n.label}
+              </div>
+            ))}
+          </div>
 
-            <div class="mb-8 relative h-32 flex items-center justify-between px-2">
-              <svg class="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 300 128" preserveAspectRatio="none">
-                <path d="M40 64 C 100 20, 200 100, 260 64" fill="none" stroke="rgba(167, 139, 250, 0.2)" stroke-width="2" stroke-dasharray="4 4" />
-                <path class="pipeline-path" d="M40 64 C 100 20, 200 100, 260 64" fill="none" stroke="var(--accent-purple)" stroke-width="2" pathLength="1" />
-              </svg>
-              <div class="relative z-10 flex flex-col items-center gap-2">
-                <div class="w-12 h-12 rounded-xl bg-white/5 border border-white/15 flex items-center justify-center"><span class="text-white font-display font-bold">P</span></div>
-                <span class="font-mono text-[11px] text-white/50">PROJECT</span>
-              </div>
-              <div class="relative z-10 flex flex-col items-center gap-2 mt-12">
-                <div class="w-10 h-10 rounded-full bg-white/5 border border-white/15 flex items-center justify-center">
-                  <svg class="w-4 h-4 text-white/70" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" /></svg>
-                </div>
-                <span class="font-mono text-[11px] text-white/50">INVESTORS</span>
-              </div>
-              <div class="relative z-10 flex flex-col items-center gap-2">
-                <div class="w-14 h-14 rounded-xl bg-gradient-to-br from-[color-mix(in_srgb,var(--accent-purple)_25%,transparent)] to-transparent border border-[color-mix(in_srgb,var(--accent-purple)_45%,transparent)] flex items-center justify-center">
-                  <span class="text-[#b9a6ff] font-display font-bold text-lg">CEX</span>
-                </div>
-                <span class="font-mono text-[11px] text-[#b9a6ff]">EXCHANGE</span>
-              </div>
-            </div>
-
-            <div class="space-y-3 font-mono text-xs">
-              <div class="flex items-center gap-3 text-white/55 bg-white/5 rounded-lg p-2"><span class="w-1.5 h-1.5 rounded-full bg-blue-500"></span><span>Readiness review shared with team</span></div>
-              <div class="flex items-center gap-3 text-white/55 bg-white/5 rounded-lg p-2"><span class="w-1.5 h-1.5 rounded-full bg-yellow-500"></span><span>Warm intro sent to partner</span></div>
-              <div class="flex items-center gap-3 text-white/85 bg-[color-mix(in_srgb,var(--accent-purple)_12%,transparent)] border border-[color-mix(in_srgb,var(--accent-purple)_30%,transparent)] rounded-lg p-2"><span class="w-1.5 h-1.5 rounded-full bg-[var(--accent-purple)]"></span><span>Follow-up call booked</span></div>
-            </div>
+          <div class="bd-glass rounded-[18px] lg:rounded-[20px] p-3 lg:p-3.5 flex flex-col gap-1.5 font-mono text-[11.5px] lg:text-xs">
+            {statuses.map((s, i) => (
+              <div class={`bd-status bd-status--${i + 1} flex items-center gap-2.5 lg:gap-3 px-3 py-[9px] rounded-[10px] text-[var(--text-primary)]`}><span class={`w-1.5 h-1.5 rounded-full ${i === 2 ? 'bg-[var(--color-success)]' : 'bg-[var(--text-primary)]'}`}></span>{s}</div>
+            ))}
           </div>
         </div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- SECTION 2: DEFINITION -->
-  <section class="py-24 md:py-32 bg-[var(--bg-secondary)] relative">
-    <div class="max-w-[1200px] mx-auto px-4 md:px-8 grid grid-cols-1 lg:grid-cols-12 gap-12">
-      <div class="lg:col-span-5 reveal">
-        <p class={eyebrow}>The Basics</p>
-        <h2 class={h2Class}>What Web3 Business Development <span class="font-bold">Covers</span></h2>
+    <!-- 01 THE BASICS -->
+    <section class={wrap}>
+      <div class="reveal grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 lg:items-start">
+        <div class="lg:col-span-5 flex flex-col gap-5">
+          <p class={label}><b class={num}>01</b> The basics</p>
+          <h2 class={h2}>What Web3 business development covers</h2>
+        </div>
+        <div class="lg:col-span-7 flex flex-col gap-6 lg:gap-7">
+          <p class="font-display font-medium text-[clamp(1.3rem,2.2vw,1.75rem)] leading-[1.36] tracking-[-0.02em] text-[var(--text-primary)]">
+            Web3 business development is the work of opening the right doors for a crypto project: exchanges, investors, launchpads, market makers, ecosystem partners and enterprise customers. As a crypto business development agency, Fintech24h prepares you for those conversations, introduces you through people they trust and follows each deal through to activation.
+          </p>
+          <p class="font-body text-[15.5px] lg:text-[17px] leading-[1.65] text-[var(--text-secondary)]">
+            Crypto BD is relationship-driven. Listing teams, funds and protocols receive far more requests than they can read, and most decisions start with a trusted introduction. Being well prepared and introduced by the right person is often the difference between a meeting and silence. We work with token projects, DeFi and infrastructure protocols, gaming and NFT teams, exchanges and fintech companies, from seed stage to established protocols expanding into new markets.
+          </p>
+          <ul class="flex flex-wrap gap-2 lg:gap-2.5" aria-label="Partner types we connect you with">
+            {partnerTypes.map((p) => (
+              <li class="inline-flex items-center gap-2 lg:gap-2.5 h-9 lg:h-[38px] px-3.5 lg:px-4 rounded-full border border-[var(--border-hover)] bg-[var(--surface-soft)] font-mono text-[10.5px] lg:text-[11px] uppercase tracking-[0.08em] text-[var(--text-primary)]"><span class="w-1.5 h-1.5 rounded-full bg-[var(--text-primary)]" aria-hidden="true"></span>{p}</li>
+            ))}
+          </ul>
+        </div>
       </div>
-      <div class="lg:col-span-7 space-y-6 font-body text-lg text-[var(--text-secondary)] leading-relaxed">
-        <p class="text-[var(--text-primary)] text-xl leading-relaxed">
-          Web3 business development is the work of opening the right doors for a crypto project: exchanges, investors, launchpads, market makers, ecosystem partners and enterprise customers. As a crypto business development agency, Fintech24h prepares you for those conversations, introduces you through people they trust and follows each deal through to activation.
-        </p>
-        <p>
-          Crypto BD is relationship-driven. Listing teams, funds and protocols receive far more requests than they can read, and most decisions start with a trusted introduction. Being well prepared and introduced by the right person is often the difference between a meeting and silence.
-        </p>
-        <p>
-          We work with token projects, DeFi and infrastructure protocols, gaming and NFT teams, exchanges and fintech companies, from seed stage to established protocols expanding into new markets.
-        </p>
-      </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- SECTION 3: THE PROBLEM -->
-  <section class="py-24 md:py-32 bg-[var(--bg-primary)] relative">
-    <div class="max-w-[1400px] mx-auto px-4 md:px-8">
-      <div class="flex flex-col md:flex-row justify-between items-start md:items-end mb-16 reveal">
-        <h2 class={`${h2Class} max-w-2xl`}>Why Most Web3 BD Efforts <span class="font-bold">Stall</span></h2>
-        <p class="font-mono text-xs text-[var(--text-secondary)] uppercase tracking-[0.2em] mt-6 md:mt-0">Market Realities</p>
+    <!-- 02 WHY IT STALLS -->
+    <section class={wrap}>
+      <div class="reveal flex flex-col lg:flex-row lg:justify-between lg:items-end gap-5 lg:gap-10 mb-10 lg:mb-14">
+        <div class="flex flex-col gap-5">
+          <p class={label}><b class={num}>02</b> Market realities</p>
+          <h2 class={`${h2} max-w-2xl`}>Why most Web3 BD efforts stall</h2>
+        </div>
+        <p class="font-mono text-[11px] uppercase tracking-[0.16em] text-[var(--text-secondary)] lg:max-w-[220px] lg:text-right">Five patterns we fix first.</p>
       </div>
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-1">
-        {problems.map((item, i) => (
-          <div class={`bg-[var(--surface-soft)] p-8 md:p-10 ${i === 3 ? 'md:col-span-2' : ''}`}>
-            <div class="w-10 h-10 border border-[var(--border-default)] rounded-lg flex items-center justify-center mb-10" aria-hidden="true">
-              <span class="font-mono text-xs text-[var(--text-secondary)]">0{i + 1}</span>
+      <div class="grid grid-cols-1 lg:grid-cols-6 gap-3 lg:gap-5">
+        {problems.map((p, i) => (
+          <div class={`${tile} reveal ${problemSpan[i]} p-5 lg:p-[30px] lg:min-h-[300px] flex gap-4 lg:flex-col lg:gap-[18px]`}>
+            <div class="flex lg:items-center lg:justify-between">
+              <span class={ico} aria-hidden="true"><svg class="w-5 h-5 lg:w-[21px] lg:h-[21px]" {...svgProps}><path d={icon[p.icon]} /></svg></span>
+              <span class="hidden lg:block font-display text-[44px] font-bold leading-none text-[color-mix(in_srgb,var(--text-primary)_14%,transparent)]" aria-hidden="true">0{i + 1}</span>
             </div>
-            <h3 class="font-display text-2xl text-[var(--text-primary)] font-light mb-4">{item.title}</h3>
-            <p class="font-body text-base text-[var(--text-secondary)] leading-relaxed">{item.desc}</p>
+            <div class="flex flex-col gap-2 lg:gap-[18px] min-w-0">
+              <span class="lg:hidden font-mono text-[11px] tracking-[0.14em] text-[var(--text-secondary)]" aria-hidden="true">0{i + 1}</span>
+              <h3 class="font-display font-bold text-[19px] lg:text-[23px] leading-[1.18] text-[var(--text-primary)]">{p.title}</h3>
+              <p class="font-body text-[14.5px] lg:text-[15.5px] leading-relaxed text-[var(--text-secondary)]">{p.desc}</p>
+            </div>
           </div>
         ))}
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- SECTION 4: SERVICES -->
-  <section class="py-24 md:py-32 bg-[var(--bg-secondary)]">
-    <div class="max-w-[1400px] mx-auto px-4 md:px-8">
-      <div class="text-center mb-16 reveal">
-        <p class={eyebrow}>What We Do</p>
-        <h2 class={h2Class}>Our Crypto Business Development <span class="font-bold">Services</span></h2>
+    <!-- 03 SERVICES: bento, first card featured -->
+    <section class={wrap}>
+      <div class="reveal flex flex-col gap-5 lg:items-center lg:text-center mb-10 lg:mb-14">
+        <p class={label}><b class={num}>03</b> What we do</p>
+        <h2 class={`${h2} max-w-3xl`}>Our crypto business development services</h2>
       </div>
-      <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
-        {services.map((s) => (
-          <div class="bg-[var(--bg-primary)] border border-[var(--border-subtle)] rounded-2xl p-8 hover:border-[var(--border-default)] transition-colors duration-300">
-            <h3 class="font-display text-xl text-[var(--text-primary)] font-medium mb-4">{s.title}</h3>
-            <p class="font-body text-base text-[var(--text-secondary)] leading-relaxed">{s.desc}</p>
+      <div class="grid grid-cols-1 lg:grid-cols-4 lg:auto-rows-[260px] gap-3 lg:gap-5">
+        <div class="bd-glass reveal lg:col-span-2 lg:row-span-2 rounded-3xl lg:rounded-[28px] p-6 lg:p-10 flex flex-col gap-4 lg:gap-[22px] overflow-hidden">
+          <span class="shrink-0 w-[50px] h-[50px] lg:w-14 lg:h-14 rounded-[14px] border border-[var(--border-hover)] flex items-center justify-center text-[var(--text-primary)]" aria-hidden="true"><svg class="w-6 h-6 lg:w-[26px] lg:h-[26px]" {...svgProps}><path d={icon.bank} /></svg></span>
+          <h3 class="font-display font-bold text-[1.5625rem] lg:text-[2.125rem] leading-[1.12] tracking-[-0.02em] text-[var(--text-primary)]">{featured.title}</h3>
+          <p class="font-body text-[15.5px] lg:text-lg leading-[1.6] text-[var(--text-secondary)]">{featured.desc}</p>
+          <div class="lg:mt-auto flex flex-col gap-2">
+            <span class="hidden lg:block font-mono text-[11px] tracking-[0.14em] uppercase text-[var(--text-secondary)]">What we check first</span>
+            <ul class="flex flex-wrap gap-2">
+              {featured.checks.map((c) => (
+                <li class="inline-flex items-center h-[30px] lg:h-8 px-3 rounded-full border border-[var(--border-hover)] font-mono text-[10px] lg:text-[10.5px] uppercase tracking-[0.1em] text-[var(--text-primary)]">{c}</li>
+              ))}
+            </ul>
+          </div>
+        </div>
+        {services.map((s, i) => (
+          <div class={`${tile} reveal p-5 lg:p-[26px] flex gap-4 lg:flex-col lg:gap-3.5 ${i === 6 ? 'lg:col-span-2' : ''}`}>
+            <span class={ico} aria-hidden="true"><svg class="w-5 h-5 lg:w-[21px] lg:h-[21px]" {...svgProps}><path d={icon[s.icon]} /></svg></span>
+            <div class="flex flex-col gap-2 lg:gap-3.5 min-w-0">
+              <h3 class="font-display font-bold text-lg lg:text-xl leading-[1.2] text-[var(--text-primary)]">{s.title}</h3>
+              <p class="font-body text-[14.5px] leading-relaxed text-[var(--text-secondary)]">{s.desc}</p>
+            </div>
           </div>
         ))}
       </div>
-      <ul class="mt-12 flex flex-wrap justify-center gap-3" aria-label="Partner types we connect you with">
-        {partnerTypes.map((p) => (
-          <li class="px-4 py-2 rounded-full border border-[var(--border-default)] bg-[var(--surface-soft)] font-mono text-sm text-[var(--text-secondary)]">{p}</li>
-        ))}
-      </ul>
-    </div>
-  </section>
+    </section>
 
-  <!-- SECTION 5: EXECUTION FRAMEWORK -->
-  <section class="py-24 md:py-32 bg-[var(--bg-primary)]">
-    <div class="max-w-5xl mx-auto px-4 md:px-8">
-      <div class="text-center mb-20 reveal">
-        <p class={eyebrow}>How We Work</p>
-        <h2 class={h2Class}>The BD Execution <span class="font-bold">Framework</span></h2>
+    <!-- 04 EXECUTION FRAMEWORK: rising stairs on desktop -->
+    <section class={wrap}>
+      <div class="reveal flex flex-col lg:flex-row lg:justify-between lg:items-end gap-5 lg:gap-10 mb-10 lg:mb-[70px]">
+        <div class="flex flex-col gap-5">
+          <p class={label}><b class={num}>04</b> How we work</p>
+          <h2 class={h2}>The BD execution framework</h2>
+        </div>
+        <p class="font-body text-base lg:text-[17px] leading-relaxed text-[var(--text-secondary)] lg:max-w-[360px]">Five stages from readiness to a deal that actually delivers.</p>
       </div>
-      <ol class="border-t border-[var(--border-default)]">
-        {steps.map((item) => (
-          <li class="group border-b border-[var(--border-default)] py-10 md:py-12 flex flex-col md:flex-row gap-6 md:gap-16 hover:bg-[var(--surface-faint)] transition-colors duration-300 px-6">
-            <div class="font-mono text-sm text-[var(--text-secondary)] shrink-0 mt-1" aria-hidden="true">{item.step}</div>
-            <div class="flex-1">
-              <h3 class="font-display text-2xl md:text-3xl text-[var(--text-primary)] font-light mb-5">{item.title}</h3>
-              <p class="font-body text-[var(--text-secondary)] text-lg leading-relaxed max-w-2xl">{item.desc}</p>
+      <ol class="grid grid-cols-1 lg:grid-cols-5 gap-3 lg:gap-[18px] lg:items-start">
+        {steps.map((s, i) => (
+          <li class="bd-stair reveal flex flex-col" style={`--mt:${stairs[i]}px`}>
+            <div class={`${tile} p-5 lg:p-6 flex gap-[18px] lg:flex-col lg:gap-3.5 lg:min-h-[330px]`}>
+              <span class="shrink-0 w-[52px] lg:w-auto font-display text-[38px] lg:text-[44px] font-bold leading-none gradient-text-cyan" aria-hidden="true">{s.step}</span>
+              <div class="flex flex-col gap-2 lg:gap-3.5 min-w-0">
+                <h3 class="font-display font-bold text-[19px] lg:text-xl leading-[1.2] text-[var(--text-primary)]">{s.title}</h3>
+                <p class="font-body text-[14.5px] leading-relaxed text-[var(--text-secondary)]">{s.desc}</p>
+              </div>
             </div>
+            <div class="hidden lg:block mx-auto w-px h-[22px] bg-[var(--border-hover)]" aria-hidden="true"></div>
+            <span class="hidden lg:block mx-auto w-[9px] h-[9px] rounded-full bg-[var(--text-primary)]" aria-hidden="true"></span>
           </li>
         ))}
       </ol>
-    </div>
-  </section>
+    </section>
 
-  <!-- SECTION 6: WHAT WE CAN AND CANNOT PROMISE -->
-  <section class="py-24 md:py-32 bg-[var(--bg-secondary)]">
-    <div class="max-w-6xl mx-auto px-4 md:px-8">
-      <div class="text-center mb-16 reveal">
-        <p class={eyebrow}>Straight Talk</p>
-        <h2 class={h2Class}>What We Promise, and What <span class="font-bold">Nobody Should</span></h2>
+    <!-- 05 STRAIGHT TALK -->
+    <section class={wrap}>
+      <div class="reveal flex flex-col gap-5 lg:items-center lg:text-center mb-10 lg:mb-14">
+        <p class={label}><b class={num}>05</b> Straight talk</p>
+        <h2 class={`${h2} max-w-3xl`}>What we promise, and what nobody should</h2>
       </div>
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <div class="bg-[var(--bg-primary)] border border-[var(--border-default)] rounded-2xl p-8 md:p-10">
-          <h3 class="font-display text-xl text-[var(--text-primary)] font-medium mb-6">What we commit to</h3>
-          <ul class="space-y-4">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 lg:gap-6">
+        <div class="bd-glass reveal rounded-[22px] lg:rounded-[26px] p-6 lg:p-10 flex flex-col gap-4 lg:gap-7">
+          <div class="flex items-center gap-3 lg:gap-3.5">
+            <span class={`${ico} text-[var(--color-success)]`} aria-hidden="true"><svg class="w-5 h-5 lg:w-[22px] lg:h-[22px]" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></span>
+            <h3 class="font-display font-bold text-[22px] lg:text-[26px] leading-[1.15] text-[var(--text-primary)]">What we commit to</h3>
+          </div>
+          <ul>
             {canPromise.map((c) => (
-              <li class="flex gap-3 font-body text-base text-[var(--text-secondary)] leading-relaxed">
-                <svg class="w-5 h-5 mt-0.5 shrink-0 text-[var(--color-success)]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m5 13 4 4L19 7"/></svg>
+              <li class="flex gap-3 lg:gap-3.5 items-start py-3.5 lg:py-4 border-t border-[var(--border-default)] font-body text-[15.5px] lg:text-[17px] leading-normal text-[var(--text-primary)]">
+                <svg class="w-[17px] h-[17px] lg:w-[18px] lg:h-[18px] shrink-0 mt-[3px] text-[var(--color-success)]" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
                 <span>{c}</span>
               </li>
             ))}
           </ul>
         </div>
-        <div class="bg-[var(--bg-primary)] border border-[var(--border-default)] rounded-2xl p-8 md:p-10">
-          <h3 class="font-display text-xl text-[var(--text-primary)] font-medium mb-6">What no honest agency can promise</h3>
-          <ul class="space-y-4">
+        <div class="reveal rounded-[22px] lg:rounded-[26px] p-6 lg:p-10 border border-dashed border-[var(--border-hover)] flex flex-col gap-4 lg:gap-7">
+          <div class="flex items-center gap-3 lg:gap-3.5">
+            <span class={`${ico} text-[var(--color-danger)]`} aria-hidden="true"><svg class="w-5 h-5 lg:w-[22px] lg:h-[22px]" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></span>
+            <h3 class="font-display font-bold text-[22px] lg:text-[26px] leading-[1.15] text-[var(--text-primary)]">What no honest agency can promise</h3>
+          </div>
+          <ul>
             {cannotPromise.map((c) => (
-              <li class="flex gap-3 font-body text-base text-[var(--text-secondary)] leading-relaxed">
-                <svg class="w-5 h-5 mt-0.5 shrink-0 text-[var(--color-danger)]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M6 6l12 12M18 6 6 18"/></svg>
-                <span>{c}</span>
+              <li class="flex gap-3 lg:gap-3.5 items-start py-3.5 lg:py-4 border-t border-[var(--border-default)] font-body text-[15.5px] lg:text-[17px] leading-normal text-[var(--text-secondary)]">
+                <svg class="w-[17px] h-[17px] lg:w-[18px] lg:h-[18px] shrink-0 mt-[3px] text-[var(--color-danger)]" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+                <span class="bd-strike relative">{c}<span class="bd-strike-line" aria-hidden="true"></span></span>
               </li>
             ))}
           </ul>
         </div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- SECTION 7: LISTING READINESS CHECKLIST -->
-  <section class="py-24 md:py-32 bg-[var(--bg-primary)]">
-    <div class="max-w-5xl mx-auto px-4 md:px-8">
-      <div class="mb-14 reveal">
-        <p class={eyebrow}>Before You Apply</p>
-        <h2 class={h2Class}>Crypto Exchange Listing <span class="font-bold">Readiness Checklist</span></h2>
-        <p class="mt-6 font-body text-lg text-[var(--text-secondary)] leading-relaxed max-w-2xl">
-          Exchanges look at much more than a token. This is what we review with you before any listing introduction.
-        </p>
+    <!-- 06 READINESS CHECKLIST (tick what you have; illustration only) -->
+    <section class={wrap}>
+      <div class="reveal grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 lg:items-start" data-readiness>
+        <div class="lg:col-span-5 flex flex-col gap-5 lg:gap-6">
+          <p class={label}><b class={num}>06</b> Before you apply</p>
+          <h2 class={h2}>Crypto exchange listing readiness checklist</h2>
+          <p class="font-body text-base lg:text-lg leading-relaxed text-[var(--text-secondary)]">Exchanges look at much more than a token. This is what we review with you before any listing introduction. Tick what you already have.</p>
+          <div class="bd-glass rounded-[20px] lg:rounded-[22px] p-5 lg:p-6 flex flex-col gap-3 lg:gap-3.5">
+            <div class="flex justify-between items-baseline"><span class="font-mono text-[10.5px] lg:text-[11px] uppercase tracking-[0.14em] text-[var(--text-secondary)]">Your readiness</span><span class="font-display text-[26px] lg:text-[30px] font-bold text-[var(--text-primary)]"><span data-ready-count>2</span> / 5</span></div>
+            <div class="h-1.5 rounded-full bg-[var(--surface-strong,var(--surface-soft))] overflow-hidden"><div class="bd-bar h-full rounded-full bg-[var(--text-primary)]" data-ready-bar style="width:40%"></div></div>
+            <span class="font-body text-[13px] lg:text-[13.5px] leading-snug text-[var(--text-secondary)]">An illustration only. We run the real review together.</span>
+          </div>
+        </div>
+        <ol class="lg:col-span-7 flex flex-col gap-2.5 lg:gap-3">
+          {readiness.map((r, i) => (
+            <li>
+              <button type="button" role="checkbox" aria-checked={i < 2 ? 'true' : 'false'} data-ready-item class={`bd-chk w-full flex items-center gap-4 lg:gap-5 text-left px-[18px] py-[18px] lg:px-6 lg:py-[22px] rounded-2xl lg:rounded-[18px] border border-[var(--border-default)] bg-[var(--surface-soft)] min-h-16 ${i < 2 ? 'is-on' : ''}`}>
+                <span class="bd-box shrink-0 w-7 h-7 lg:w-[30px] lg:h-[30px] rounded-[9px] border-[1.5px] border-[var(--border-hover)] flex items-center justify-center" aria-hidden="true"><svg class="bd-tick w-[15px] h-[15px] lg:w-4 lg:h-4" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></span>
+                <span class="flex flex-col gap-1.5 flex-1 min-w-0">
+                  <span class="font-display font-bold text-[17px] lg:text-xl text-[var(--text-primary)]">{r.title}</span>
+                  <span class="font-body text-sm lg:text-[15px] leading-snug text-[var(--text-secondary)]">{r.desc}</span>
+                </span>
+                <span class="hidden lg:block font-mono text-xs text-[var(--text-secondary)]" aria-hidden="true">0{i + 1}</span>
+              </button>
+            </li>
+          ))}
+        </ol>
       </div>
-      <ol class="readiness grid grid-cols-1 md:grid-cols-2 gap-x-12 reveal">
-        {readiness.map((r, i) => (
-          <li class="flex gap-5 py-6 border-t border-[var(--border-default)]">
-            <span class="font-mono text-sm text-[var(--text-secondary)] mt-1" aria-hidden="true">0{i + 1}</span>
-            <div>
-              <h3 class="font-display text-xl text-[var(--text-primary)] font-medium mb-2">{r.title}</h3>
-              <p class="font-body text-base text-[var(--text-secondary)] leading-relaxed">{r.desc}</p>
-            </div>
-          </li>
-        ))}
-      </ol>
-    </div>
-  </section>
+    </section>
 
-  <!-- SECTION 8: MARKETS + ENGAGEMENT MODEL -->
-  <section class="py-24 md:py-32 bg-[var(--bg-secondary)]">
-    <div class="max-w-[1400px] mx-auto px-4 md:px-8">
-      <div class="text-center mb-14 reveal">
-        <p class={eyebrow}>Where We Open Doors</p>
-        <h2 class={h2Class}>Web3 BD in Asia, the Middle East, <span class="font-bold">the US &amp; Europe</span></h2>
-        <p class="mt-6 font-body text-lg text-[var(--text-secondary)] max-w-2xl mx-auto leading-relaxed">
-          If you are a Western project entering Asia or the Gulf, this is our home ground. Engagements usually run on a monthly retainer plus a success fee.
-        </p>
+    <!-- 07 MARKETS -->
+    <section class={wrap}>
+      <div class="reveal flex flex-col lg:flex-row lg:justify-between lg:items-end gap-5 lg:gap-10 mb-10 lg:mb-14">
+        <div class="flex flex-col gap-5">
+          <p class={label}><b class={num}>07</b> Where we open doors</p>
+          <h2 class={`${h2} max-w-3xl`}>Web3 BD in Asia, the Middle East, the US &amp; Europe</h2>
+        </div>
+        <p class="font-body text-base lg:text-[17px] leading-relaxed text-[var(--text-secondary)] lg:max-w-[360px]">If you are a Western project entering Asia or the Gulf, this is our home ground. Engagements usually run on a monthly retainer plus a success fee.</p>
       </div>
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 md:[&>*:last-child]:col-span-2 lg:[&>*:last-child]:col-span-1 gap-6">
+      <div class="reveal flex lg:grid lg:grid-cols-5 gap-3 lg:gap-4 overflow-x-auto lg:overflow-visible snap-x snap-mandatory scroll-pl-4 sm:scroll-pl-6 lg:scroll-pl-0 -mx-4 px-4 sm:-mx-6 sm:px-6 lg:mx-0 lg:px-0 pb-2">
         {markets.map((m) => (
-          <div class="bg-[var(--bg-primary)] border border-[var(--border-subtle)] rounded-2xl p-8">
-            <h3 class="font-display text-xl text-[var(--text-primary)] font-medium mb-3">{m.name}</h3>
-            <p class="font-body text-base text-[var(--text-secondary)] leading-relaxed mb-5">{m.desc}</p>
-            <a href={m.href} class={`font-body text-base ${linkClass}`}>Our {m.anchor}</a>
+          <div class="bd-market snap-start shrink-0 basis-[250px] lg:basis-auto flex flex-col gap-3.5 p-6 lg:p-7 rounded-2xl border border-[var(--border-default)] bg-[var(--surface-soft)]">
+            <img src={`/images/flags/${m.flag}.svg`} alt="" width="40" height="30" loading="lazy" class="w-10 h-[30px] rounded-md object-cover ring-1 ring-[var(--border-hover)]" />
+            <h3 class="font-display font-bold text-[22px] text-[var(--text-primary)]">{m.name}</h3>
+            <p class="font-body text-sm leading-relaxed text-[var(--text-secondary)]">{m.desc}</p>
+            <a href={m.href} class="mt-auto inline-flex items-start gap-2 font-body text-[13.5px] font-medium leading-snug text-[var(--text-primary)] underline decoration-[var(--border-hover)] underline-offset-4 hover:decoration-[var(--text-primary)] transition-colors duration-200 rounded-sm"><span>Our {m.anchor}</span><svg class="w-3 h-3 mt-1 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
           </div>
         ))}
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- Related program: DealMakers' Club, the same warm-introduction model. -->
-  <section class="pt-16 pb-4 bg-[var(--bg-primary)]">
-    <div class="max-w-3xl mx-auto px-4">
-      <a href="/dealmakers/" class="group flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 bg-[var(--bg-glass)] border border-[var(--border-default)] rounded-2xl backdrop-blur-md px-6 py-5 hover:border-[var(--border-hover)] transition-colors duration-300 reveal">
-        <p class="font-body text-base text-[var(--text-secondary)] leading-relaxed">
-          <span class="text-[var(--accent-cyan)] font-mono text-xs uppercase tracking-widest mr-2">Related program</span>
-          Raising capital or need warm intros to exchanges and investors? Explore <span class="text-[var(--text-primary)] font-medium">Fintech24h DealMakers&rsquo; Club</span>, our curated deal-flow network for verified founders and investors.
-        </p>
-        <span class="shrink-0 font-display text-sm font-bold text-[var(--accent-cyan)] group-hover:text-[var(--text-primary)] transition-colors">Explore &rarr;</span>
+    <!-- Related program: DealMakers' Club, the same warm-introduction model. -->
+    <section class={`${wrap} lg:pt-20`}>
+      <a href="/dealmakers/" class="bd-glass bd-banner reveal group flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 lg:gap-10 rounded-[22px] lg:rounded-3xl p-6 lg:px-9 lg:py-[30px]">
+        <span class="flex flex-col gap-2.5 max-w-[56rem]">
+          <span class="font-mono text-[10.5px] lg:text-[11px] uppercase tracking-[0.16em] text-[var(--text-secondary)]">Related program</span>
+          <span class="font-body text-base lg:text-lg leading-[1.55] text-[var(--text-secondary)]">Raising capital or need warm intros to exchanges and investors? Explore <span class="text-[var(--text-primary)] font-medium">Fintech24h DealMakers&rsquo; Club</span>, our curated deal-flow network for verified founders and investors.</span>
+        </span>
+        <span class="bd-explore shrink-0 self-start lg:self-auto inline-flex items-center gap-2.5 h-12 lg:h-[52px] px-[22px] lg:px-6 rounded-full bg-[var(--text-primary)] text-[var(--bg-primary)] font-display font-bold text-[15px]">Explore<svg class="w-[15px] h-[15px] transition-transform duration-300 group-hover:translate-x-1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
       </a>
-    </div>
-  </section>
+    </section>
 
-  <!-- SECTION 9: FAQ -->
-  <section class="py-24 md:py-32 bg-[var(--bg-primary)]">
-    <div class="max-w-3xl mx-auto px-4">
-      <div class="text-center mb-14 reveal">
-        <p class={eyebrow}>FAQ</p>
-        <h2 class={h2Class}>Web3 Business Development <span class="font-bold">Questions</span></h2>
-      </div>
-      <div class="space-y-4">
-        {faqs.map((faq) => (
-          <details class="group bg-[var(--surface-soft)] border border-[var(--border-subtle)] rounded-xl">
-            <summary class="flex justify-between items-center gap-6 p-6 cursor-pointer list-none rounded-xl">
-              <h3 class="faq-q font-display text-lg text-[var(--text-primary)] font-medium group-hover:text-[var(--accent-cyan)] transition-colors duration-200">{faq.q}</h3>
-              <span class="text-[var(--text-secondary)] group-open:rotate-45 transition-transform duration-300 text-xl shrink-0" aria-hidden="true">+</span>
-            </summary>
-            <div class="px-6 pb-6 text-[var(--text-secondary)] text-base leading-relaxed">
-              <p set:html={faq.a} />
-            </div>
-          </details>
-        ))}
-      </div>
-    </div>
-  </section>
-
-  <!-- SECTION 10: RELATED SERVICES + GUIDES -->
-  <section class="py-20 bg-[var(--bg-secondary)]">
-    <div class="max-w-[1200px] mx-auto px-4 md:px-8 grid grid-cols-1 lg:grid-cols-12 gap-12">
-      <div class="lg:col-span-7">
-        <h2 class="font-display text-2xl text-[var(--text-primary)] font-medium mb-6">Pair Business Development With</h2>
-        <div class="grid grid-cols-1 gap-3">
-          {related.map((r) => (
-            <a href={r.href} class="group block bg-[var(--bg-primary)] border border-[var(--border-subtle)] rounded-2xl p-5 hover:border-[var(--border-default)] transition-colors duration-200">
-              <span class="block font-display text-lg text-[var(--text-primary)] font-medium group-hover:text-[var(--accent-cyan)] transition-colors duration-200">{r.title}</span>
-              <span class="block font-body text-base text-[var(--text-secondary)]">{r.desc}</span>
-            </a>
+    <!-- 08 FAQ -->
+    <section class={wrap}>
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 lg:items-start">
+        <div class="reveal lg:col-span-4 flex flex-col gap-5 lg:sticky lg:top-28">
+          <p class={label}><b class={num}>08</b> FAQ</p>
+          <h2 class={h2}>Web3 business development questions</h2>
+          <p class="font-body text-base leading-relaxed text-[var(--text-secondary)]">Answers about exchange listings, investors, fees and markets.</p>
+        </div>
+        <div class="lg:col-span-8 border-t border-[var(--border-hover)]">
+          {faqs.map((faq, i) => (
+            <details class="bd-faq group border-b border-[var(--border-hover)]" open={i === 0}>
+              <summary class="flex justify-between items-center gap-4 lg:gap-6 py-4 lg:py-6 min-h-[64px] cursor-pointer list-none">
+                <h3 class="font-display font-bold text-base lg:text-xl text-[var(--text-primary)]">{faq.q}</h3>
+                <span class="bd-faq-icon w-9 h-9 lg:w-10 lg:h-10 shrink-0 rounded-full border border-[var(--border-hover)] flex items-center justify-center text-[var(--text-primary)]" aria-hidden="true"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span>
+              </summary>
+              <p class="bd-faq-a pb-5 lg:pb-6 pr-11 lg:pr-16 font-body text-[15px] lg:text-base leading-relaxed text-[var(--text-secondary)]" set:html={faq.a} />
+            </details>
           ))}
         </div>
       </div>
-      <div class="lg:col-span-5">
-        <h2 class="font-display text-2xl text-[var(--text-primary)] font-medium mb-6">Further Reading</h2>
-        <ul class="space-y-4">
-          {guides.map((g) => (
-            <li><a href={g.href} class={`font-body text-base ${linkClass}`}>{g.title}</a></li>
-          ))}
-        </ul>
+    </section>
+
+    <!-- 09 RELATED + GUIDES -->
+    <section class={`${wrap} pb-20 lg:pb-32`}>
+      <div class="reveal grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-14">
+        <div class="lg:col-span-7 flex flex-col gap-5">
+          <p class={label}><b class={num}>09</b> Pair BD with</p>
+          <ul class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 lg:gap-3.5">
+            {related.map((r) => (
+              <li>
+                <a href={r.href} class={`${tile} group h-full p-5 lg:p-[22px] flex sm:flex-col gap-3 justify-between sm:justify-start sm:min-h-[150px]`}>
+                  <span class="flex flex-col gap-2">
+                    <span class="font-display font-bold text-base lg:text-[17px] leading-[1.25] text-[var(--text-primary)]">{r.title}</span>
+                    <span class="font-body text-sm leading-snug text-[var(--text-secondary)]">{r.desc}</span>
+                  </span>
+                  <svg class="w-4 h-4 shrink-0 sm:mt-auto self-center sm:self-start text-[var(--text-primary)] transition-transform duration-300 group-hover:translate-x-1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div class="lg:col-span-5 flex flex-col gap-5">
+          <p class={label}><b class={num}>+</b> Further reading</p>
+          <ul class="border-t border-[var(--border-hover)]">
+            {guides.map((g) => (
+              <li class="border-b border-[var(--border-hover)]"><a href={g.href} class="bd-row flex justify-between items-center gap-4 py-4 font-body text-[15px] lg:text-[15.5px] leading-snug text-[var(--text-primary)] rounded-sm"><span>{g.title}</span><svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a></li>
+            ))}
+          </ul>
+        </div>
       </div>
-    </div>
-  </section>
+    </section>
+  </div>
 
   <!-- CTA SECTION (Unified FooterLeadForm) -->
   <FooterLeadForm defaultService="Business Development" />
@@ -477,44 +580,172 @@ const h2Class = 'font-display text-[clamp(2rem,4vw,3rem)] font-light text-[var(-
 </BaseLayout>
 
 <style>
-  summary::-webkit-details-marker { display: none; }
-  .faq-q { margin: 0; }
-
-  @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
-    /* Section entrances: one per section. */
-    .reveal { opacity: 0.01; transform: translateY(24px); transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), transform 0.8s cubic-bezier(0.16, 1, 0.3, 1); }
-    .reveal.revealed { opacity: 1; transform: translateY(0); }
-
-    /* Hero mockup: the deal path draws once on load. */
-    .pipeline-path { stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw-path 1.6s cubic-bezier(0.22, 1, 0.36, 1) 0.4s forwards; }
-
-    /* Ambient: the monolith glow breathes slowly. */
-    .monolith-glow { animation: glow-breathe 12s ease-in-out infinite; }
-
-    /* Readiness list: rows settle in order, max 0.4s delay. */
-    .readiness.reveal { transform: none; }
-    .readiness li { opacity: 0; transform: translateY(10px); transition: opacity 0.5s ease-out, transform 0.5s ease-out; }
-    .readiness.revealed li { opacity: 1; transform: translateY(0); }
-    .readiness.revealed li:nth-child(2) { transition-delay: 0.1s; }
-    .readiness.revealed li:nth-child(3) { transition-delay: 0.2s; }
-    .readiness.revealed li:nth-child(4) { transition-delay: 0.3s; }
-    .readiness.revealed li:nth-child(5) { transition-delay: 0.4s; }
+  /* ── Hero tokens: dark default, light remapped ── */
+  .bd-hero {
+    --bd-dim: rgba(255, 255, 255, 0.62);
+    --bd-sub: #9aa6bf;
+    --bd-line: rgba(255, 255, 255, 0.22);
+    --bd-btn-bg: linear-gradient(180deg, #ffffff, #e6ebf5);
+    --bd-btn-ink: #050810;
+    --bd-btn-shadow: inset 0 1px 0 #fff, 0 10px 30px rgba(255, 255, 255, 0.12);
+    --bd-star: 255, 255, 255;
+    background: #050810;
+    isolation: isolate;
+  }
+  :global(html[data-theme='light']) .bd-hero {
+    --bd-dim: rgba(11, 26, 46, 0.55);
+    --bd-sub: #3a4a60;
+    --bd-line: rgba(11, 26, 46, 0.25);
+    --bd-btn-bg: linear-gradient(180deg, #16263d, #0b1a2e);
+    --bd-btn-ink: #ffffff;
+    --bd-btn-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 10px 26px rgba(11, 26, 46, 0.22);
+    --bd-star: 11, 26, 46;
+    background: var(--bg-primary);
   }
 
-  @keyframes draw-path { to { stroke-dashoffset: 0; } }
-  @keyframes glow-breathe {
-    0%, 100% { opacity: 0.04; }
-    50% { opacity: 0.08; }
+  /* Galaxy */
+  .bd-sky { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: -1; }
+  .bd-field { position: absolute; left: 50%; top: 40%; width: 2400px; height: 2400px; margin: -1200px 0 0 -1200px; animation: bd-spin 420s linear infinite; will-change: transform; }
+  .bd-field span { position: absolute; left: 0; top: 0; width: 1px; height: 1px; }
+  :global(html[data-theme='light']) .bd-field, :global(html[data-theme='light']) .bd-twinkle, :global(html[data-theme='light']) .bd-vignette { display: none; }
+  .bd-nebula {
+    position: absolute; left: 12%; top: 12%; width: 76%; height: 56%; border-radius: 50%;
+    background: radial-gradient(ellipse at center, rgba(220, 230, 255, 0.09) 0%, rgba(150, 160, 210, 0.04) 40%, transparent 70%);
+    filter: blur(30px); animation: bd-nebula 40s ease-in-out infinite alternate;
   }
+  :global(html[data-theme='light']) .bd-nebula { background: radial-gradient(ellipse at center, rgba(11, 95, 192, 0.06) 0%, transparent 65%); }
+  .bd-twinkle { position: absolute; width: 2px; height: 2px; border-radius: 9px; background: rgb(var(--bd-star)); box-shadow: 0 0 6px rgb(var(--bd-star)); opacity: 0.2; animation: bd-twinkle 5s ease-in-out infinite; }
+  .bd-vignette { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 40%, transparent 40%, rgba(5, 8, 16, 0.8) 100%); }
+
+  /* Glass (same recipe in the hero and below it; remapped for the light theme) */
+  .bd {
+    --bd-glass-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.03));
+    --bd-glass-border: rgba(255, 255, 255, 0.14);
+    --bd-glass-edge: rgba(255, 255, 255, 0.22);
+    --bd-glass-shadow: 0 18px 44px rgba(0, 0, 0, 0.4);
+  }
+  :global(html[data-theme='light']) .bd {
+    --bd-glass-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.6));
+    --bd-glass-border: rgba(15, 23, 42, 0.09);
+    --bd-glass-edge: rgba(255, 255, 255, 0.95);
+    --bd-glass-shadow: 0 12px 30px rgba(11, 18, 32, 0.08);
+  }
+  .bd-glass {
+    position: relative;
+    background: var(--bd-glass-bg);
+    border: 1px solid var(--bd-glass-border);
+    box-shadow: inset 0 1px 0 var(--bd-glass-edge), var(--bd-glass-shadow);
+    backdrop-filter: blur(20px) saturate(160%);
+    -webkit-backdrop-filter: blur(20px) saturate(160%);
+  }
+
+  .bd-eyebrow {
+    display: inline-flex; align-items: center; gap: 8px; height: 30px; padding: 0 13px; border-radius: 9999px;
+    font-family: var(--font-mono); font-size: 9.5px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--text-primary); opacity: 0.9;
+  }
+  @media (min-width: 1024px) { .bd-eyebrow { height: 36px; padding: 0 18px; font-size: 11px; letter-spacing: 0.18em; gap: 10px; } }
+  .bd-live { width: 6px; height: 6px; border-radius: 9999px; background: var(--text-primary); animation: bd-ringdot 2.4s ease-out infinite; }
+
+  .bd-btn {
+    position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; gap: 10px;
+    height: 54px; padding: 0 30px; border-radius: 9999px; width: 100%;
+    background: var(--bd-btn-bg); color: var(--bd-btn-ink); box-shadow: var(--bd-btn-shadow);
+    font-family: var(--font-display); font-weight: 700; font-size: 15px;
+    transition: transform 0.3s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  @media (min-width: 640px) { .bd-btn { display: inline-flex; width: auto; height: 56px; } }
+  .bd-btn:hover { transform: translateY(-2px); color: var(--bd-btn-ink); }
+  .bd-btn:focus-visible { outline: 2px solid var(--text-primary); outline-offset: 3px; }
+  .bd-btn::after { content: ''; position: absolute; top: 0; bottom: 0; left: 0; width: 30%; background: linear-gradient(110deg, transparent, rgba(255, 255, 255, 0.85), transparent); transform: translateX(-120%); animation: bd-glint 6s ease-in-out infinite; }
+  :global(html[data-theme='light']) .bd-btn::after { background: linear-gradient(110deg, transparent, rgba(255, 255, 255, 0.25), transparent); }
+
+  /* Network */
+  .bd-net { position: relative; }
+  .bd-line { position: absolute; height: 1px; transform-origin: 0 50%; background: linear-gradient(90deg, transparent, var(--bd-line)); }
+  .bd-pulse { position: absolute; top: -1px; left: -16%; height: 3px; width: 16%; border-radius: 9px; background: linear-gradient(90deg, transparent, var(--text-primary)); opacity: 0; }
+  .bd-core { position: absolute; border-radius: 9999px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
+  .bd-node {
+    position: absolute; transform: translate(-50%, -50%); display: flex; align-items: center; gap: 10px;
+    height: 48px; padding: 0 18px 0 10px; border-radius: 9999px; white-space: nowrap;
+    font-family: var(--font-body); font-size: 13.5px; font-weight: 500; color: var(--text-primary);
+  }
+  .bd-node i { width: 30px; height: 30px; border-radius: 9999px; display: flex; align-items: center; justify-content: center; background: var(--bd-line); color: var(--text-primary); font-style: normal; }
+  .bd-node--m { height: 40px; gap: 8px; padding: 0 12px 0 7px; font-size: 11.5px; }
+  .bd-node--m i { width: 26px; height: 26px; }
+  .bd-status { opacity: 0.55; }
+
+  /* Interaction: one hover effect per component. */
+  .bd-tile { transition: transform .4s var(--ease-ui, ease-out), border-color .4s, background-color .4s; }
+  .bd-tile:hover { transform: translateY(-6px); border-color: var(--border-hover); }
+  .bd-ico { transition: transform .4s var(--ease-ui, ease-out); }
+  .bd-tile:hover .bd-ico { transform: rotate(-8deg) scale(1.08); }
+  .bd-market { transition: transform .4s var(--ease-ui, ease-out), border-color .4s; }
+  .bd-market:hover { transform: translateY(-6px); border-color: var(--border-hover); }
+  .bd-row { transition: background-color .3s; }
+  .bd-row:hover { background: var(--surface-soft); }
+  .bd-faq summary::-webkit-details-marker { display: none; }
+  .bd-faq-icon { transition: transform .35s var(--ease-ui, ease-out), background-color .35s, color .35s; }
+  .bd-faq[open] .bd-faq-icon { transform: rotate(45deg); background: var(--text-primary); color: var(--bg-primary); }
+  .bd-banner { transition: border-color .3s; }
+  .bd-banner:hover { border-color: var(--text-primary); }
+
+  /* Stairs (desktop only) */
+  @media (min-width: 1024px) { .bd-stair { margin-top: var(--mt, 0); } }
+
+  /* Checklist */
+  .bd-chk { cursor: pointer; transition: border-color .3s, background-color .3s, transform .3s cubic-bezier(.2, .7, .2, 1); }
+  .bd-chk:hover { border-color: var(--border-hover); }
+  @media (min-width: 1024px) { .bd-chk:hover { transform: translateX(4px); } }
+  .bd-chk:focus-visible { outline: 2px solid var(--text-primary); outline-offset: 2px; }
+  .bd-chk.is-on { border-color: var(--border-hover); background: var(--surface-hover, var(--surface-soft)); }
+  .bd-box { color: transparent; transition: background-color .3s, color .3s; }
+  .bd-chk.is-on .bd-box { background: var(--text-primary); color: var(--bg-primary); }
+  .bd-tick { opacity: 0; transition: opacity .3s; }
+  .bd-chk.is-on .bd-tick { opacity: 1; }
+  .bd-bar { transition: width .5s cubic-bezier(.2, .7, .2, 1); }
+
+  .bd-strike-line { position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: color-mix(in srgb, var(--color-danger) 70%, transparent); transform-origin: left; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .bd-pulse { animation: bd-run 3.8s linear infinite; }
+    .bd-core { animation: bd-ring 3s ease-out infinite; }
+    .bd-status--1 { animation: bd-st1 9s ease-in-out infinite; }
+    .bd-status--2 { animation: bd-st2 9s ease-in-out infinite; }
+    .bd-status--3 { animation: bd-st3 9s ease-in-out infinite; }
+    .bd-strike-line { animation: bd-strike 6s ease-in-out infinite; }
+    .bd-faq[open] .bd-faq-a { animation: bd-rise .5s cubic-bezier(.22, 1, .36, 1) both; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .bd-hero *, .bd-hero *::before, .bd-hero *::after { animation: none !important; }
+    .bd-status--1 { opacity: 1; }
+  }
+  /* Scroll entrances (once). Hidden only when scripting is on; 0.01 keeps nothing stuck invisible. */
+  @media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+    .bd .reveal { opacity: 0.01; transform: translateY(24px); transition: opacity .9s cubic-bezier(.22, 1, .36, 1), transform .9s cubic-bezier(.22, 1, .36, 1); }
+    .bd .reveal.revealed { opacity: 1; transform: none; }
+    .bd .bd-tile.reveal.revealed:hover { transform: translateY(-6px); }
+  }
+
+  @keyframes bd-spin { to { transform: rotate(360deg); } }
+  @keyframes bd-nebula { 0% { transform: translate(0, 0) scale(1); } 100% { transform: translate(50px, 20px) scale(1.08); } }
+  @keyframes bd-twinkle { 0%, 100% { opacity: 0.2; } 50% { opacity: 1; } }
+  @keyframes bd-glint { 0%, 70% { transform: translateX(-120%); } 100% { transform: translateX(380%); } }
+  @keyframes bd-run { 0% { left: -16%; opacity: 0; } 12% { opacity: 1; } 88% { opacity: 1; } 100% { left: 100%; opacity: 0; } }
+  @keyframes bd-ring { 0% { box-shadow: inset 0 1px 0 var(--bd-glass-edge), 0 0 0 0 rgba(var(--bd-star), 0.45); } 100% { box-shadow: inset 0 1px 0 var(--bd-glass-edge), 0 0 0 22px rgba(var(--bd-star), 0); } }
+  @keyframes bd-ringdot { 0% { box-shadow: 0 0 0 0 rgba(var(--bd-star), 0.5); } 100% { box-shadow: 0 0 0 9px rgba(var(--bd-star), 0); } }
+  @keyframes bd-st1 { 0%, 28% { opacity: 1; background: var(--bd-line); } 33%, 100% { opacity: 0.55; background: transparent; } }
+  @keyframes bd-st2 { 0%, 30% { opacity: 0.55; background: transparent; } 36%, 62% { opacity: 1; background: var(--bd-line); } 66%, 100% { opacity: 0.55; background: transparent; } }
+  @keyframes bd-st3 { 0%, 63% { opacity: 0.55; background: transparent; } 69%, 96% { opacity: 1; background: var(--bd-line); } 100% { opacity: 0.55; background: transparent; } }
+  @keyframes bd-strike { 0%, 20% { transform: scaleX(0); } 50%, 100% { transform: scaleX(1); } }
+  @keyframes bd-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
 </style>
 
 <script>
-  document.addEventListener('DOMContentLoaded', () => {
-    const items = document.querySelectorAll('.reveal');
-    if (!('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      items.forEach((el) => el.classList.add('revealed'));
-      return;
-    }
+  // Scroll entrances: each .reveal block animates once when it enters the viewport.
+  const items = document.querySelectorAll('.bd .reveal');
+  if (!('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    items.forEach((el) => el.classList.add('revealed'));
+  } else {
     const observer = new IntersectionObserver((entries) => {
       entries.forEach((entry) => {
         if (entry.isIntersecting) {
@@ -524,5 +755,23 @@ const h2Class = 'font-display text-[clamp(2rem,4vw,3rem)] font-light text-[var(-
       });
     }, { threshold: 0.12 });
     items.forEach((el) => observer.observe(el));
-  });
+  }
+
+  // Readiness checklist: tick items, progress follows. Illustration only.
+  const box = document.querySelector('[data-readiness]');
+  if (box) {
+    const rows = Array.from(box.querySelectorAll<HTMLElement>('[data-ready-item]'));
+    const countEl = box.querySelector('[data-ready-count]');
+    const barEl = box.querySelector<HTMLElement>('[data-ready-bar]');
+    const update = () => {
+      const n = rows.filter((r) => r.classList.contains('is-on')).length;
+      if (countEl) countEl.textContent = String(n);
+      if (barEl) barEl.style.width = `${n * 20}%`;
+    };
+    rows.forEach((r) => r.addEventListener('click', () => {
+      const on = r.classList.toggle('is-on');
+      r.setAttribute('aria-checked', on ? 'true' : 'false');
+      update();
+    }));
+  }
 </script>
