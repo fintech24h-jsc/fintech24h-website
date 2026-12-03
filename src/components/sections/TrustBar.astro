@@ -1,7 +1,10 @@
 ---
 // src/components/sections/TrustBar.astro
-// Fully redesigned: Large scale client logos scrolling in opposite directions.
-// Features counter-flow scrolling tracks, ambient mesh background grid, and soft glowing hover drop-shadows.
+// "Trusted by" — white liquid glass over a slow galaxy (owner-approved canvas,
+// 2026-12-03). Same content as before: 22 partner logos in two counter-flowing
+// rows, headline, and the four platform badges. "200+" is the key number
+// (silver gradient that flows + light sweep). Motion stops under
+// prefers-reduced-motion. No client JS.
 import { clients } from '../../data/clients';
 
 const platformBadges = [
@@ -11,115 +14,93 @@ const platformBadges = [
   { name: 'The Manifest', url: 'https://themanifest.com/company/fintech24hcom-blockchain-agency-more', badge: 'Listed' },
 ];
 
-// Split client list into two rows for the counter-flow effect
-const row1Clients = clients.slice(0, Math.ceil(clients.length / 2));
-const row2Clients = clients.slice(Math.ceil(clients.length / 2));
+// Two rows flowing in opposite directions. Each row's list is doubled so the
+// track can loop seamlessly with translateX(-50%).
+const half = Math.ceil(clients.length / 2);
+const row1 = clients.slice(0, half);
+const row2 = clients.slice(half);
+const loop = (arr: typeof clients) => [...arr, ...arr];
+
+// Galaxy: stars in a square field that rotates very slowly.
+const FIELD = 2400;
+const stars = Array.from({ length: 150 }, () => {
+  const x = Math.round(Math.random() * FIELD);
+  const y = Math.round(Math.random() * FIELD);
+  const a = (Math.random() * 0.45 + 0.15).toFixed(2);
+  return `${x}px ${y}px rgba(255,255,255,${a})`;
+}).join(',');
+const twinkles = Array.from({ length: 6 }, () => ({
+  left: (Math.random() * 94 + 3).toFixed(1),
+  top: (Math.random() * 80 + 6).toFixed(1),
+  dur: (Math.random() * 4 + 3).toFixed(1),
+  delay: (Math.random() * 4).toFixed(1),
+}));
 ---
 
-<section class="py-12 md:py-24 border-y border-[var(--border-subtle)] overflow-hidden bg-[var(--bg-primary)] relative" aria-label="Trusted by clients">
-  <!-- Glowing background mesh to elevate the section -->
-  <div class="absolute inset-0 pointer-events-none overflow-hidden" aria-hidden="true">
-    <div class="absolute w-[400px] h-[400px] rounded-full"
-      style="background: radial-gradient(circle, rgba(0, 200, 240, 0.03) 0%, transparent 70%); top: 50%; left: 50%; transform: translate(-50%, -50%); filter: blur(60px);">
-    </div>
-    <div class="absolute inset-0 grid-pattern" style="opacity: 0.1;"></div>
+<section class="trust relative overflow-hidden py-20 lg:py-24" aria-label="Trusted by clients">
+
+  <div class="trust-sky" aria-hidden="true">
+    <div class="trust-field"><span style={`box-shadow:${stars}`}></span></div>
+    <div class="trust-nebula"></div>
+    {twinkles.map((t) => (
+      <span class="trust-twinkle" style={`left:${t.left}%;top:${t.top}%;animation-duration:${t.dur}s;animation-delay:${t.delay}s`}></span>
+    ))}
+    <div class="trust-vignette"></div>
   </div>
 
-  <div class="relative z-10">
-    <!-- Section Header / Label -->
-    <div class="max-w-7xl mx-auto px-4 mb-16 text-center animate-fade-up">
-      <p class="font-mono text-[10px] text-[var(--accent-cyan)] uppercase tracking-[0.18em] mb-4 flex items-center justify-center gap-2">
-        <span class="w-1.5 h-1.5 rounded-full bg-[var(--accent-cyan)] animate-pulse"></span>
-        Global Partnership Network
-      </p>
-      <h2 class="font-display text-3xl sm:text-4xl lg:text-5xl font-bold text-[var(--text-primary)] mb-4 tracking-tight">
-        Trusted by <span class="bg-gradient-to-r from-[var(--accent-cyan)] to-[var(--accent-warm)] bg-clip-text text-transparent">200+ Web3 &amp; AI Brands</span>
-      </h2>
-    </div>
+  <div class="relative z-10 flex flex-col items-center text-center">
+    <p class="trust-glass trust-eyebrow">
+      <span class="trust-live" aria-hidden="true"></span>
+      Global Partnership Network
+    </p>
 
-    <!-- Row 1: Forward Marquee (Scrolling Left-to-Right) -->
-    <div class="relative overflow-hidden w-full mb-10 py-2" role="img" aria-label="Client logos row 1">
-      <div class="absolute inset-y-0 left-0 w-32 bg-gradient-to-r from-[var(--bg-primary)] to-transparent z-10 pointer-events-none"></div>
-      <div class="absolute inset-y-0 right-0 w-32 bg-gradient-to-l from-[var(--bg-primary)] to-transparent z-10 pointer-events-none"></div>
+    <h2 class="trust-h2 font-display font-bold">
+      <span class="trust-dim">Trusted by</span>
+      <span class="trust-keywrap">
+        <span class="trust-key">200+<span class="trust-sweep" aria-hidden="true"></span></span>
+        <span class="trust-underline" aria-hidden="true"></span>
+      </span>
+      <span class="trust-rest">Web3 &amp; AI Brands</span>
+    </h2>
 
-      <!-- Marquee track scrolling left-to-right -->
-      <div class="marquee-track">
-        {[...row1Clients, ...row1Clients, ...row1Clients].map((client, i) => (
-          <div
-            class="flex-shrink-0 px-3"
-          >
-            {client.logo ? (
-              <div class="logo-chip flex items-center justify-center px-7 py-5 rounded-2xl">
-                <img
-                  src={client.logo}
-                  alt={client.name}
-                  width="150"
-                  height="50"
-                  class="h-9 sm:h-10 w-auto object-contain logo-img"
-                  loading="lazy"
-                  decoding="async"
-                />
-              </div>
-            ) : (
-              <div class="logo-chip flex items-center justify-center px-7 py-5 rounded-2xl">
-                <span class="font-display font-bold text-base md:text-lg tracking-wide text-[var(--text-secondary)] uppercase whitespace-nowrap">
-                  {client.name}
-                </span>
-              </div>
-            )}
-          </div>
-        ))}
+    <div class="trust-rows">
+      <div class="trust-row" role="img" aria-label="Client logos row 1">
+        <div class="trust-track trust-track--left">
+          {loop(row1).map((client) => (
+            <div class="trust-chip trust-glass">
+              {client.logo ? (
+                <img src={client.logo} alt={client.name} width="140" height="36" loading="lazy" decoding="async" />
+              ) : (
+                <span class="trust-chip-name">{client.name}</span>
+              )}
+            </div>
+          ))}
+        </div>
+      </div>
+      <div class="trust-row" role="img" aria-label="Client logos row 2">
+        <div class="trust-track trust-track--right">
+          {loop(row2).map((client) => (
+            <div class="trust-chip trust-glass">
+              {client.logo ? (
+                <img src={client.logo} alt={client.name} width="140" height="36" loading="lazy" decoding="async" />
+              ) : (
+                <span class="trust-chip-name">{client.name}</span>
+              )}
+            </div>
+          ))}
+        </div>
       </div>
     </div>
 
-    <!-- Row 2: Reverse Marquee (Scrolling Right-to-Left) -->
-    <div class="relative overflow-hidden w-full mb-16 py-2" role="img" aria-label="Client logos row 2">
-      <div class="absolute inset-y-0 left-0 w-32 bg-gradient-to-r from-[var(--bg-primary)] to-transparent z-10 pointer-events-none"></div>
-      <div class="absolute inset-y-0 right-0 w-32 bg-gradient-to-l from-[var(--bg-primary)] to-transparent z-10 pointer-events-none"></div>
-
-      <!-- Marquee track scrolling right-to-left -->
-      <div class="marquee-track-reverse">
-        {[...row2Clients, ...row2Clients, ...row2Clients].map((client, i) => (
-          <div
-            class="flex-shrink-0 px-3"
-          >
-            {client.logo ? (
-              <div class="logo-chip flex items-center justify-center px-7 py-5 rounded-2xl">
-                <img
-                  src={client.logo}
-                  alt={client.name}
-                  width="150"
-                  height="50"
-                  class="h-9 sm:h-10 w-auto object-contain logo-img"
-                  loading="lazy"
-                  decoding="async"
-                />
-              </div>
-            ) : (
-              <div class="logo-chip flex items-center justify-center px-7 py-5 rounded-2xl">
-                <span class="font-display font-bold text-base md:text-lg tracking-wide text-[var(--text-secondary)] uppercase whitespace-nowrap">
-                  {client.name}
-                </span>
-              </div>
-            )}
-          </div>
-        ))}
-      </div>
-    </div>
-
-    <!-- Row 3: Platform badges (Static validation) -->
-    <div class="flex justify-center gap-4 md:gap-6 flex-wrap px-4 animate-fade-up">
+    <div class="trust-badges">
       {platformBadges.map((b) => (
-        <a
-          href={b.url}
-          target="_blank"
-          rel="noopener noreferrer"
-          class="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-glass)] text-xs font-body text-[var(--text-secondary)] hover:text-[var(--accent-cyan)] hover:border-[color-mix(in_srgb,var(--accent-cyan)_25%,transparent)] transition-all duration-200 group shadow-lg"
-          aria-label={`Fintech24h on ${b.name}`}
-        >
-          <span class="w-1.5 h-1.5 rounded-full bg-[var(--color-success)] group-hover:bg-[var(--accent-cyan)] transition-colors" aria-hidden="true"></span>
-          <span class="font-semibold text-[var(--text-primary)] group-hover:text-[var(--accent-cyan)] transition-colors">{b.name}</span>
-          <span class="font-mono text-[9px] text-[var(--text-muted)] uppercase tracking-wider">{b.badge}</span>
+        <a href={b.url} target="_blank" rel="noopener noreferrer" class="trust-badge trust-glass" aria-label={`Fintech24h on ${b.name}`}>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="trust-tick"><path d="M20 6 9 17l-5-5"/></svg>
+          <span class="trust-badge-txt">
+            <span class="trust-badge-name">{b.name}</span>
+            <span class="trust-badge-tag">{b.badge}</span>
+          </span>
+          <svg class="trust-arr" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg>
         </a>
       ))}
     </div>
@@ -127,59 +108,193 @@ const row2Clients = clients.slice(Math.ceil(clients.length / 2));
 </section>
 
 <style>
-  /* Each partner mark sits in its own glass chip (matches the site's card
-     system) instead of floating bare on the marquee track — full color by
-     default, since a flat 45%-opacity grayscale wash made every logo (and
-     the whole section) read as a faint, generic gray smear, especially
-     against the light theme's own pale background. */
-  .logo-chip {
-    background: var(--bg-glass);
-    border: 1px solid var(--border-default);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
-    transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.3s ease, box-shadow 0.3s ease;
+  /* ── Tokens: dark default, light remapped ── */
+  .trust {
+    --t-ink: #ffffff;
+    --t-dim: rgba(255, 255, 255, 0.62);
+    --t-cap: #8896b3;
+    --t-glass-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.03));
+    --t-glass-border: rgba(255, 255, 255, 0.14);
+    --t-glass-edge: rgba(255, 255, 255, 0.22);
+    --t-glass-shadow: 0 16px 40px rgba(0, 0, 0, 0.4);
+    --t-key: linear-gradient(90deg, #fff 0%, #fff 30%, #b9c3d8 45%, #fff 55%, #dbe7ff 70%, #fff 85%, #fff 100%);
+    --t-logo-filter: none;
+    --t-logo-op: 0.88;
+    --t-star: 255, 255, 255;
+    --t-edge: #050810;
+    background: #050810;
+    color: var(--t-ink);
+    isolation: isolate;
   }
-  .logo-chip:hover {
-    transform: translateY(-3px);
-    border-color: var(--border-hover);
-    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.18);
-  }
-
-  .logo-img {
-    filter: grayscale(0.15) opacity(0.92);
-    transition: filter 0.3s ease;
-  }
-  .logo-chip:hover .logo-img {
-    filter: grayscale(0) opacity(1);
-  }
-
-  /* These partner marks are mostly white/monochrome artwork made for the
-     dark theme's near-black chip background — on the light theme's pale
-     glass chip they all but disappear. Force them to a solid dark
-     silhouette instead (brightness(0) turns any opaque pixel black while
-     respecting the source alpha channel, so transparency is preserved). */
-  :global(html[data-theme='light']) .logo-img {
-    filter: brightness(0) saturate(100%);
-    opacity: 0.72;
-  }
-  :global(html[data-theme='light']) .logo-chip:hover .logo-img {
-    opacity: 1;
+  :global(html[data-theme='light']) .trust {
+    --t-ink: #0b1a2e;
+    --t-dim: rgba(11, 26, 46, 0.55);
+    --t-cap: #55657c;
+    --t-glass-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.6));
+    --t-glass-border: rgba(15, 23, 42, 0.09);
+    --t-glass-edge: rgba(255, 255, 255, 0.95);
+    --t-glass-shadow: 0 12px 30px rgba(11, 18, 32, 0.07);
+    --t-key: linear-gradient(90deg, #0b1a2e 0%, #0b1a2e 30%, #5d6f8a 45%, #0b1a2e 55%, #2a3f5f 70%, #0b1a2e 85%, #0b1a2e 100%);
+    --t-logo-filter: brightness(0) saturate(100%); /* white marks → solid dark silhouette */
+    --t-logo-op: 0.7;
+    --t-star: 11, 26, 46;
+    --t-edge: var(--bg-primary);
+    background: var(--bg-primary);
   }
 
-  /* Adjust scrolling speeds: faster on mobile for dynamics, slower on desktop for readability */
-  .marquee-track {
-    animation-duration: 20s;
+  /* ── Galaxy ── */
+  .trust-sky { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: -1; }
+  .trust-field {
+    position: absolute; left: 50%; top: 50%;
+    width: 2400px; height: 2400px; margin: -1200px 0 0 -1200px;
+    animation: trust-spin 420s linear infinite; will-change: transform;
   }
-  .marquee-track-reverse {
-    animation-duration: 20s;
+  .trust-field span { position: absolute; left: 0; top: 0; width: 1px; height: 1px; }
+  :global(html[data-theme='light']) .trust-field { display: none; }
+  .trust-nebula {
+    position: absolute; left: 12%; top: 18%; width: 76%; height: 62%; border-radius: 50%;
+    background: radial-gradient(ellipse at center, rgba(220, 230, 255, 0.09) 0%, rgba(150, 160, 210, 0.04) 40%, transparent 70%);
+    filter: blur(30px); animation: trust-nebula 40s ease-in-out infinite alternate;
+  }
+  :global(html[data-theme='light']) .trust-nebula { background: radial-gradient(ellipse at center, rgba(11, 95, 192, 0.06) 0%, transparent 65%); }
+  .trust-twinkle {
+    position: absolute; width: 2px; height: 2px; border-radius: 9px;
+    background: rgb(var(--t-star)); box-shadow: 0 0 6px rgb(var(--t-star));
+    opacity: 0.2; animation: trust-twinkle 5s ease-in-out infinite;
+  }
+  :global(html[data-theme='light']) .trust-twinkle { display: none; }
+  .trust-vignette { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 45%, transparent 40%, rgba(5, 8, 16, 0.8) 100%); }
+  :global(html[data-theme='light']) .trust-vignette { display: none; }
+
+  /* ── Glass ── */
+  .trust-glass {
+    position: relative;
+    background: var(--t-glass-bg);
+    border: 1px solid var(--t-glass-border);
+    box-shadow: inset 0 1px 0 var(--t-glass-edge), var(--t-glass-shadow);
+    backdrop-filter: blur(20px) saturate(160%);
+    -webkit-backdrop-filter: blur(20px) saturate(160%);
   }
 
-  @media (min-width: 768px) {
-    .marquee-track {
-      animation-duration: 45s;
-    }
-    .marquee-track-reverse {
-      animation-duration: 45s;
-    }
+  /* ── Header ── */
+  .trust-eyebrow {
+    display: inline-flex; align-items: center; gap: 8px;
+    height: 30px; padding: 0 13px; border-radius: 9999px; margin: 0;
+    font-family: var(--font-mono); font-size: 9.5px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--t-ink); opacity: 0.9;
+  }
+  @media (min-width: 640px) { .trust-eyebrow { height: 36px; padding: 0 18px; font-size: 11px; letter-spacing: 0.18em; gap: 10px; } }
+  .trust-live { width: 6px; height: 6px; border-radius: 9999px; background: var(--t-ink); animation: trust-ring 2.4s ease-out infinite; }
+
+  .trust-h2 {
+    margin: 24px 0 0; padding: 0 16px;
+    display: flex; flex-direction: column; align-items: center;
+    line-height: 1.06; letter-spacing: -0.04em; color: var(--t-ink);
+    font-size: clamp(1.9rem, 8vw, 2.4rem);
+  }
+  .trust-dim { color: var(--t-dim); font-size: 0.8em; }
+  .trust-keywrap { position: relative; display: inline-block; margin: 0.05em 0; }
+  .trust-key {
+    position: relative; display: block; overflow: hidden; padding: 0 0.04em;
+    font-size: clamp(5rem, 22vw, 5.25rem); line-height: 1; letter-spacing: -0.055em;
+    background-image: var(--t-key); background-size: 200% 100%;
+    -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent;
+    animation: trust-flow 10s linear infinite;
+  }
+  .trust-sweep {
+    position: absolute; top: 0; bottom: 0; left: 0; width: 24%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+    mix-blend-mode: overlay; opacity: 0; animation: trust-sweep 7s ease-in-out infinite;
+  }
+  .trust-underline {
+    position: absolute; left: 0.04em; right: 0.04em; bottom: 0.04em; height: 3px; border-radius: 9px;
+    background: linear-gradient(90deg, var(--t-ink), transparent);
+    transform: scaleX(0); animation: trust-underline 9s ease-in-out infinite;
+  }
+  @media (min-width: 640px) and (max-width: 1023px) {
+    .trust-h2 { font-size: 3rem; }
+    .trust-key { font-size: 7rem; }
+    .trust-chip { width: 176px; height: 80px; }
+    .trust-chip img { max-width: 120px; height: 31px; }
+  }
+  @media (min-width: 1024px) {
+    .trust-h2 { margin-top: 30px; flex-direction: row; align-items: baseline; gap: 22px; font-size: clamp(3rem, 5.3vw, 4.75rem); }
+    .trust-dim { font-size: 1em; }
+    .trust-key { font-size: 1em; }
+    .trust-keywrap { margin: 0; }
+  }
+
+  /* ── Logo rows ── */
+  .trust-rows { width: 100%; margin-top: 40px; display: flex; flex-direction: column; gap: 6px; }
+  @media (min-width: 1024px) { .trust-rows { margin-top: 64px; gap: 10px; } }
+  .trust-row {
+    overflow: hidden; padding: 6px 0;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+  }
+  @media (min-width: 1024px) {
+    .trust-row { padding: 10px 0; -webkit-mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent); mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent); }
+  }
+  .trust-track { display: flex; gap: 12px; width: max-content; }
+  .trust-track--left { animation: trust-left 40s linear infinite; }
+  .trust-track--right { animation: trust-right 40s linear infinite; }
+  .trust-row:hover .trust-track { animation-play-state: paused; }
+  @media (min-width: 1024px) {
+    .trust-track { gap: 20px; }
+    .trust-track--left, .trust-track--right { animation-duration: 60s; }
+  }
+  .trust-chip {
+    flex: 0 0 auto; width: 148px; height: 68px; border-radius: 18px;
+    display: flex; align-items: center; justify-content: center;
+    transition: transform 0.4s cubic-bezier(0.2, 0.7, 0.2, 1), border-color 0.4s;
+  }
+  .trust-chip img { max-width: 100px; height: 26px; width: auto; object-fit: contain; opacity: var(--t-logo-op); filter: var(--t-logo-filter); transition: opacity 0.4s, transform 0.4s; }
+  .trust-chip-name { font-family: var(--font-display); font-weight: 700; font-size: 14px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--t-dim); white-space: nowrap; }
+  @media (min-width: 1024px) {
+    .trust-chip { width: 210px; height: 92px; border-radius: 22px; }
+    .trust-chip img { max-width: 140px; height: 36px; }
+  }
+  .trust-chip:hover { transform: translateY(-6px); border-color: rgba(255, 255, 255, 0.34); }
+  :global(html[data-theme='light']) .trust-chip:hover { border-color: rgba(15, 23, 42, 0.22); }
+  .trust-chip:hover img { opacity: 1; transform: scale(1.06); }
+
+  /* ── Badges ── */
+  .trust-badges {
+    width: 100%; box-sizing: border-box; padding: 0 16px; margin-top: 36px; max-width: 28rem;
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px;
+  }
+  @media (min-width: 1024px) { .trust-badges { max-width: none; width: auto; margin-top: 52px; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; } }
+  .trust-badge {
+    display: flex; align-items: center; gap: 8px; min-height: 56px; padding: 8px 14px; border-radius: 18px;
+    color: var(--t-ink); box-sizing: border-box; text-align: left;
+    transition: transform 0.3s cubic-bezier(0.2, 0.7, 0.2, 1), border-color 0.3s;
+  }
+  @media (min-width: 1024px) { .trust-badge { min-height: 46px; padding: 0 18px 0 16px; gap: 10px; border-radius: 9999px; } }
+  .trust-badge:hover { transform: translateY(-3px); }
+  .trust-badge:focus-visible { outline: 2px solid var(--t-ink); outline-offset: 3px; }
+  .trust-tick { flex: 0 0 15px; color: var(--color-success); }
+  .trust-badge-txt { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+  @media (min-width: 1024px) { .trust-badge-txt { flex-direction: row; align-items: center; gap: 10px; } }
+  .trust-badge-name { font-family: var(--font-display); font-weight: 700; font-size: 14px; line-height: 1.1; }
+  @media (min-width: 1024px) { .trust-badge-name { font-size: 15px; } }
+  .trust-badge-tag { font-family: var(--font-mono); font-size: 9px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--t-cap); }
+  @media (min-width: 1024px) { .trust-badge-tag { font-size: 10px; letter-spacing: 0.12em; } }
+  .trust-arr { display: none; opacity: 0.55; transition: transform 0.3s, opacity 0.3s; }
+  @media (min-width: 1024px) { .trust-arr { display: block; } }
+  .trust-badge:hover .trust-arr { transform: translate(2px, -2px); opacity: 1; }
+
+  /* ── Keyframes ── */
+  @keyframes trust-spin { to { transform: rotate(360deg); } }
+  @keyframes trust-nebula { 0% { transform: translate(0, 0) scale(1); } 100% { transform: translate(50px, 20px) scale(1.08); } }
+  @keyframes trust-twinkle { 0%, 100% { opacity: 0.2; } 50% { opacity: 1; } }
+  @keyframes trust-flow { 0% { background-position: 0% 50%; } 100% { background-position: 200% 50%; } }
+  @keyframes trust-sweep { 0% { transform: translateX(-40%) skewX(-18deg); opacity: 0; } 12% { opacity: 1; } 42%, 100% { transform: translateX(520%) skewX(-18deg); opacity: 0; } }
+  @keyframes trust-underline { 0%, 15% { transform: scaleX(0); transform-origin: left; } 45%, 70% { transform: scaleX(1); transform-origin: left; } 85%, 100% { transform: scaleX(0); transform-origin: right; } }
+  @keyframes trust-left { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+  @keyframes trust-right { from { transform: translateX(-50%); } to { transform: translateX(0); } }
+  @keyframes trust-ring { 0% { box-shadow: 0 0 0 0 rgba(var(--t-star), 0.5); } 100% { box-shadow: 0 0 0 9px rgba(var(--t-star), 0); } }
+
+  @media (prefers-reduced-motion: reduce) {
+    .trust *, .trust *::before, .trust *::after { animation: none !important; }
+    .trust-underline { transform: scaleX(1); }
   }
 </style>
