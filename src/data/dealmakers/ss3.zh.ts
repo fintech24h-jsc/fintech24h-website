@@ -150,6 +150,7 @@ export const mediaPartners: PartnerLogo[] = [
   { name: 'CoinPedia', logoUrl: '/dealmakers/partners/coinpedia.png', websiteUrl: 'https://coinpedia.org/', confirmed: true },
   { name: 'CoinCarp', logoUrl: '/dealmakers/partners/coincarp.png', websiteUrl: 'https://www.coincarp.com/', confirmed: true },
   { name: 'Crow Investing', logoUrl: '/dealmakers/partners/crowinvesting.png', websiteUrl: 'https://crowinvesting.com/', confirmed: true },
+  { name: 'CryptoInsite', logoUrl: '/dealmakers/partners/cryptoinsite.png', websiteUrl: 'https://crypto-insite.com/en/', confirmed: true },
 ];
 
 // ─── KOL Partners ── same shape as ss3.ts; names/handles stay untranslated.
