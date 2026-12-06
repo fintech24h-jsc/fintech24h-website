@@ -22,6 +22,8 @@ interface Props {
   robots?: string;
   /** Neutral brand copy in global schema/feeds (Growth OS page targets fintech, AI and SaaS). */
   neutralBrand?: boolean;
+  /** Skip the global navbar and footer (page renders its own, e.g. /growth-os). */
+  minimal?: boolean;
 }
 
 const {
@@ -40,6 +42,7 @@ const {
   noIndex = false,
   robots,
   neutralBrand = false,
+  minimal = false,
 } = Astro.props;
 
 const siteTitle = title.includes('Fintech24h') ? title : `${title} | Fintech24h`;
@@ -63,7 +66,7 @@ const canonicalHref = canonicalUrl.href;
       const root = document.documentElement;
       let theme = 'dark';
       try {
-        if (localStorage.getItem('fintech24h-theme') === 'light') theme = 'light';
+        if (localStorage.getItem('fintech24h-theme') === 'light' && !location.pathname.startsWith('/growth-os')) theme = 'light';
       } catch {}
       root.dataset.theme = theme;
       root.style.colorScheme = theme;
@@ -165,7 +168,7 @@ const canonicalHref = canonicalUrl.href;
     Skip to main content
   </a>
 
-  <NavbarFast />
+  {!minimal && <NavbarFast />}
 
   <main id="main-content" class="relative w-full flex flex-col overflow-x-hidden shrink-0">
     <!-- overflow-x only (not overflow-hidden on both axes): clips decorative
@@ -177,7 +180,7 @@ const canonicalHref = canonicalUrl.href;
     <slot />
   </main>
 
-  <Footer />
+  {!minimal && <Footer />}
 
   <CookieBanner />
 

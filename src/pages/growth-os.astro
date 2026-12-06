@@ -156,13 +156,33 @@ const team = [
 ];
 
 const nav = [
-  ['problem', 'Problem'], ['how-it-works', 'How it works'], ['modules', 'AI modules'], ['architecture', 'Architecture'],
-  ['security', 'Security'], ['roadmap', 'Roadmap'], ['about', 'Company'], ['team', 'Team'],
+  ['how-it-works', 'How it works'], ['modules', 'AI modules'], ['architecture', 'Architecture'], ['roadmap', 'Roadmap'], ['team', 'Team'],
 ];
 ---
 
-<BaseLayout title={TITLE} description={DESCRIPTION} canonical={PAGE_URL} robots="noindex, nofollow" neutralBrand schema={schema}>
+<BaseLayout title={TITLE} description={DESCRIPTION} canonical={PAGE_URL} robots="noindex, nofollow" neutralBrand minimal schema={schema}>
   <div class="go">
+    <!-- Minimal header (this page only) -->
+    <header class="go-header">
+      <div class="go-header-in">
+        <a href="/growth-os/" class="go-brand" aria-label="Fintech24h Growth OS home">
+          <img src="/images/Logo-Fintech24h.png" alt="Fintech24h" width="63" height="44" class="go-logo" />
+          <span class="go-brand-label">Growth OS</span>
+        </a>
+        <nav class="go-hnav" aria-label="Page sections">
+          {nav.map(([id, label]) => (<a href={`#${id}`} class="go-hlink">{label}</a>))}
+        </nav>
+        <a href={MAIL} class="go-btn go-btn--primary go-btn--sm go-hcta">Request early access</a>
+        <details class="go-menu">
+          <summary aria-label="Menu"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg></summary>
+          <div class="go-menu-panel">
+            {nav.map(([id, label]) => (<a href={`#${id}`} class="go-hlink">{label}</a>))}
+            <a href={MAIL} class="go-btn go-btn--primary go-btn--block mt-2">Request early access</a>
+          </div>
+        </details>
+      </div>
+    </header>
+
     <!-- 1. HERO -->
     <section class="go-hero relative isolate overflow-hidden" aria-labelledby="go-title">
       <div class="go-grid" aria-hidden="true"></div>
@@ -214,13 +234,6 @@ const nav = [
         </figure>
       </div>
     </section>
-
-    <!-- Section chips (app-like quick nav, anchors only) -->
-    <nav class="go-chips" aria-label="On this page">
-      <ul class="mx-auto flex max-w-7xl gap-2 overflow-x-auto px-4 py-3 sm:px-6 lg:px-8">
-        {nav.map(([id, label]) => (<li class="shrink-0"><a href={`#${id}`} class="go-chip">{label}</a></li>))}
-      </ul>
-    </nav>
 
     <!-- 2. PROBLEM -->
     <section id="problem" class="go-section" aria-labelledby="problem-h">
@@ -294,7 +307,7 @@ const nav = [
       <div class="go-wrap">
         <header class="go-head" data-reveal>
           <p class="go-eyebrow">Technology &amp; architecture</p>
-          <h2 id="arch-h" class="go-h2">Built on <span class="go-key">AWS</span>, designed for GPU-accelerated AI</h2>
+          <h2 id="arch-h" class="go-h2">Designed for <span class="go-key">AWS</span> and GPU-accelerated AI</h2>
           <p class="go-sub">Target architecture for the platform. It combines managed foundation models, custom ML, vector search and an event-driven workflow layer.</p>
         </header>
 
@@ -408,7 +421,6 @@ const nav = [
           <p class="mt-5 max-w-3xl text-[1.0625rem] leading-relaxed text-[var(--text-secondary)]">
             Fintech24h Joint Stock Company was founded in 2023 in Ho Chi Minh City, Vietnam. Growth OS is built on years of hands-on campaign experience for fintech and AI companies across Southeast Asia, the Middle East and global markets. The platform turns the playbooks our team uses every day into software.
           </p>
-          <p class="mt-4 text-sm text-[var(--text-muted)]">Learn more about the agency at <a href="https://fintech24h.com/about/" class="go-link">fintech24h.com/about</a>.</p>
         </div>
       </div>
     </section>
@@ -443,13 +455,20 @@ const nav = [
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
           </a>
         </div>
-        <p class="mx-auto mt-10 max-w-2xl border-t border-[var(--border-default)] pt-6 text-sm leading-relaxed text-[var(--text-muted)]">
-          Fintech24h Growth OS is a product of Fintech24h Joint Stock Company.<br />
-          1014 Pham Van Dong Street, Hiep Binh, Ho Chi Minh City, Vietnam.<br />
-          Contact: <a href="mailto:phat@fintech24h.com" class="go-link">phat@fintech24h.com</a>
-        </p>
       </div>
     </section>
+
+
+    <footer class="go-footer">
+      <div class="go-wrap">
+        <p class="text-sm leading-relaxed text-[var(--text-secondary)]">
+          Fintech24h Growth OS is a product of Fintech24h Joint Stock Company.
+          1014 Pham Van Dong Street, Hiep Binh, Ho Chi Minh City, Vietnam.
+          Contact: <a href="mailto:phat@fintech24h.com" class="go-link">phat@fintech24h.com</a>
+        </p>
+        <p class="mt-3 text-xs text-[var(--text-muted)]">&copy; {new Date().getFullYear()} Fintech24h Joint Stock Company</p>
+      </div>
+    </footer>
 
     <!-- Mobile action bar (app-like). Hidden on desktop. -->
     <div class="go-dock" role="complementary" aria-label="Quick action">
@@ -459,12 +478,42 @@ const nav = [
 </BaseLayout>
 
 <style is:global>
+  /* Black and white palette, scoped to this page (always dark). */
   .go {
-    --go-line: color-mix(in srgb, var(--accent-cyan) 38%, transparent);
-    --go-surface: color-mix(in srgb, var(--bg-glass) 100%, transparent);
-    --go-planned: var(--accent-warm);
+    --bg-primary: #000; --bg-secondary: #0b0b0b; --bg-tertiary: #121212; --bg-glass: rgba(14, 14, 14, 0.78); --bg-glass-light: rgba(255, 255, 255, 0.04);
+    --accent-cyan: #ffffff; --accent-cyan-glow: rgba(255, 255, 255, 0.07); --accent-purple-glow: rgba(255, 255, 255, 0.05);
+    --accent-warm: #a8a8a8;
+    --text-primary: #f5f5f5; --text-secondary: #b8b8b8; --text-muted: #8c8c8c; --text-inverted: #000;
+    --border-default: rgba(255, 255, 255, 0.1); --border-hover: rgba(255, 255, 255, 0.22); --border-accent: rgba(255, 255, 255, 0.3);
+    --gradient-hero-bg: radial-gradient(ellipse 80% 60% at 50% -10%, rgba(255, 255, 255, 0.1), transparent 60%);
+    --go-line: rgba(255, 255, 255, 0.35);
+    --go-planned: #a8a8a8;
+    background: #000; color: var(--text-primary); color-scheme: dark;
     padding-bottom: 5.5rem;
   }
+  .go-badge--planned { border-style: dashed; }
+  .go-btn--sm { padding: 0.55rem 1rem; font-size: 0.8125rem; }
+
+  .go-header { position: fixed; top: 0; left: 0; right: 0; z-index: 50; background: rgba(0, 0, 0, 0.8); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); border-bottom: 1px solid var(--border-default); }
+  .go-header-in { display: flex; align-items: center; gap: 1rem; max-width: 80rem; margin: 0 auto; padding: 0.6rem 1rem; }
+  @media (min-width: 640px) { .go-header-in { padding-inline: 1.5rem; } }
+  @media (min-width: 1024px) { .go-header-in { padding-inline: 2rem; } }
+  .go-brand { display: inline-flex; align-items: center; gap: 0.75rem; margin-right: auto; }
+  .go-logo { height: 40px; width: auto; }
+  .go-brand-label { padding-left: 0.75rem; border-left: 1px solid var(--border-hover); font: 500 0.75rem/1 var(--font-mono, monospace); letter-spacing: 0.14em; text-transform: uppercase; color: var(--text-secondary); }
+  .go-hnav { display: none; gap: 0.25rem; }
+  .go-hlink { display: block; padding: 0.5rem 0.8rem; border-radius: 0.5rem; font-size: 0.875rem; color: var(--text-secondary); transition: color .2s, background-color .2s; }
+  .go-hlink:hover { color: var(--text-primary); background: var(--bg-glass-light); }
+  .go-hlink:focus-visible, .go-menu summary:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+  .go-header .go-hcta { display: none; }
+  .go-menu { position: relative; }
+  .go-menu summary { display: flex; align-items: center; justify-content: center; width: 2.5rem; height: 2.5rem; border-radius: 0.5rem; border: 1px solid var(--border-default); list-style: none; cursor: pointer; color: var(--text-primary); }
+  .go-menu summary::-webkit-details-marker { display: none; }
+  .go-menu-panel { position: absolute; right: 0; top: calc(100% + 0.6rem); width: min(18rem, calc(100vw - 2rem)); display: grid; gap: 0.15rem; padding: 0.6rem; border-radius: 1rem; background: #0b0b0b; border: 1px solid var(--border-hover); }
+  @media (min-width: 1024px) { .go-hnav { display: flex; } .go-header .go-hcta { display: inline-flex; } .go-menu { display: none; } }
+
+  .go-footer { padding: 2.5rem 0; border-top: 1px solid var(--border-default); }
+  .go-footer .go-wrap { text-align: center; max-width: 52rem; }
   .go-wrap { max-width: 80rem; margin: 0 auto; padding: 0 1rem; }
   @media (min-width: 640px) { .go-wrap { padding: 0 1.5rem; } }
   @media (min-width: 1024px) { .go-wrap { padding: 0 2rem; } }
@@ -493,7 +542,7 @@ const nav = [
   .go-btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; padding: 0.85rem 1.5rem; border-radius: 0.75rem; font-family: var(--font-display, sans-serif); font-weight: 700; font-size: 0.9375rem; transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease; }
   .go-btn:focus-visible, .go-chip:focus-visible, .go-link:focus-visible { outline: 2px solid var(--accent-cyan); outline-offset: 3px; }
   .go-btn--primary { color: var(--text-inverted); background: var(--accent-cyan); box-shadow: 0 0 0 0 transparent; }
-  .go-btn--primary:hover { transform: translateY(-2px); box-shadow: 0 8px 28px color-mix(in srgb, var(--accent-cyan) 38%, transparent); }
+  .go-btn--primary:hover { transform: translateY(-2px); box-shadow: 0 8px 28px rgba(255, 255, 255, 0.22); }
   .go-btn--ghost { color: var(--text-primary); border: 1px solid var(--border-hover); background: var(--bg-glass-light); }
   .go-btn--ghost:hover { border-color: var(--border-accent); }
   .go-btn--block { width: 100%; }

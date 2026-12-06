@@ -809,3 +809,7 @@ curl -sL https://fintech24h.com/blog | grep -o '<h2 class="font-display[^>]*>[^<
 - **Đã làm:** `BaseLayout.astro` thêm prop `neutralBrand` (schema Organization mô tả trung tính, bỏ link RSS autodiscovery); `Footer.astro` đổi tagline và ẩn cột link dịch vụ/thị trường khi path bắt đầu `/growth-os`; `growth-os.astro` bật `neutralBrand`; `_headers` bỏ dòng `/growth-os/` trùng (tránh header X-Robots-Tag lặp). Các trang khác không đổi.
 - **Trạng thái:** build xanh, commit + push main.
 - **Việc còn lại:** navbar (mega menu có "kol marketing") vẫn dùng chung toàn site, chưa ẩn trên /growth-os.
+
+### 2026-12-06 (4) — /growth-os: header/footer riêng tối giản + trắng đen
+- **Đã làm:** `BaseLayout.astro` thêm prop `minimal` (bỏ NavbarFast + Footer; trang tự render), và không áp theme sáng ở `/growth-os`. `growth-os.astro`: header riêng (logo → /growth-os/, nhãn "Growth OS", anchor links, nút Request early access, menu `<details>` trên mobile), footer pháp lý riêng, bỏ chips nav, bỏ câu "Learn more about the agency", heading kiến trúc "Designed for AWS and GPU-accelerated AI", bảng màu trắng đen (biến CSS scope `.go`; badge Planned = viền nét đứt xám). `Footer.astro` hoàn lại như cũ (chỉ giữ © Joint Stock Company). Các trang khác giữ header/footer cũ.
+- **Trạng thái:** build xanh, HTML không còn KOL/crypto/blockchain/Web3/token/DeFi/NFT/on-chain/TGE; commit + push main.
