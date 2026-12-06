@@ -2,6 +2,7 @@
 # Cloudflare would otherwise issue a temporary 307 for the slashless variant.
 # Keep each historic form to one permanent, single-hop canonical URL.
 /about /about/ 301
+/growth-os /growth-os/ 301
 /careers /careers/ 301
 /careers/content-social-media-specialist /careers/content-social-media-specialist/ 301
 /careers/community-partnership-specialist /careers/community-partnership-specialist/ 301

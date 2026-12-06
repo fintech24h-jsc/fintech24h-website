@@ -38,6 +38,8 @@ export default defineConfig({
       filter: (page) => !page.includes('/wp-admin')
         && !page.includes('/wp-json')
         && !page.includes('/case-studies')
+        // Private product page for cloud/AI program reviewers: noindex, never in the sitemap.
+        && !page.includes('/growth-os')
         && page !== 'https://fintech24h.com/blog/'
         && page !== 'https://fintech24h.com/dealmakers/',
       // Priority & changefreq per URL type — helps Google prioritize crawl budget

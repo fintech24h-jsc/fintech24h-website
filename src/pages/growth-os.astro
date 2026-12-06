@@ -1,0 +1,601 @@
+---
+// src/pages/growth-os.astro
+// Fintech24h Growth OS: product overview page for cloud/AI program reviewers
+// (AWS Activate, NVIDIA Inception). Rules from the owner:
+//  - Product is IN DEVELOPMENT. Every feature carries a status badge. Nothing is
+//    presented as live. No invented numbers, customers, logos, ROI or KPIs.
+//  - NOINDEX on purpose: meta robots "noindex, nofollow" (BaseLayout `robots`
+//    prop), X-Robots-Tag in public/_headers, excluded from the sitemap, NOT in
+//    the main navigation and NOT blocked in robots.txt (reviewers' crawlers must
+//    be able to fetch it). No captcha, no login wall.
+//  - All content is plain static HTML. The scroll reveal is progressive: the
+//    script marks below-the-fold blocks as pending only after it runs, so with
+//    JS off or failing nothing is ever hidden.
+//  - Copy: no em-dashes (owner rule).
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const PAGE_URL = 'https://fintech24h.com/growth-os/';
+const MAIL = 'mailto:phat@fintech24h.com?subject=Growth%20OS%20early%20access';
+const TITLE = 'Fintech24h Growth OS – AI Marketing Operations Platform';
+const DESCRIPTION =
+  'Fintech24h Growth OS is an AI-powered marketing operations platform in development for fintech, AI and SaaS companies: AI strategy recommendations, influencer matching, budget allocation and automated execution, built on AWS.';
+
+const schema = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'Organization',
+      '@id': 'https://fintech24h.com/#legal-entity',
+      name: 'Fintech24h',
+      legalName: 'Fintech24h Joint Stock Company',
+      foundingDate: '2023',
+      url: 'https://fintech24h.com',
+      email: 'phat@fintech24h.com',
+      address: {
+        '@type': 'PostalAddress',
+        streetAddress: '1014 Pham Van Dong Street, Hiep Binh',
+        addressLocality: 'Ho Chi Minh City',
+        addressCountry: 'VN',
+      },
+    },
+    {
+      '@type': 'SoftwareApplication',
+      '@id': `${PAGE_URL}#software`,
+      name: 'Fintech24h Growth OS',
+      applicationCategory: 'BusinessApplication',
+      operatingSystem: 'Web',
+      description:
+        'AI-powered marketing operations platform (in development, private beta coming soon) that recommends a marketing mix and automates campaign execution for fintech, AI and SaaS companies.',
+      url: PAGE_URL,
+      publisher: { '@id': 'https://fintech24h.com/#legal-entity' },
+    },
+  ],
+};
+
+// 24px stroke icons.
+const icon: Record<string, string> = {
+  target: 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18 M12 8a4 4 0 1 0 0 8a4 4 0 1 0 0-8 M12 12h.01',
+  users: 'M9 11a4 4 0 1 0 0-8a4 4 0 1 0 0 8 M2 21c1-4 4-6 7-6s6 2 7 6 M16 3.5a4 4 0 0 1 0 7 M18 15c2 .7 3.5 2.6 4 6',
+  coins: 'M12 3a8 4 0 1 0 0 8a8 4 0 1 0 0-8 M4 7v5c0 2.2 3.6 4 8 4s8-1.800 8-4V7 M4 12v5c0 2.2 3.6 4 8 4s8-1.800 8-4v-5',
+  doc: 'M6 3h9l4 4v14H6z M14 3v5h5 M9 13h7 M9 17h7',
+  flow: 'M4 5h6v5H4z M14 14h6v5h-6z M10 7.500h4a2 2 0 0 1 2 2V14',
+  folder: 'M3 6h6l2 2h10v11H3z',
+  pulse: 'M3 12h4l2-6 4 12 2-6h6',
+  report: 'M4 20V10 M10 20V4 M16 20v-8 M22 20H2',
+  book: 'M4 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H4z M20 4h-4a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h6z',
+  lock: 'M6 11h12v9H6z M8 11V8a4 4 0 0 1 8 0v3',
+  shield: 'M12 3l8 3v6c0 4.500-3.400 8-8 9-4.600-1-8-4.500-8-9V6z',
+  key: 'M8 15a4 4 0 1 1 3.500-6H21v3h-3v3h-3v-3h-3.500A4 4 0 0 1 8 15z',
+  hand: 'M9 12V5a1.500 1.500 0 0 1 3 0v6 M12 11V4a1.500 1.500 0 0 1 3 0v7 M15 11V6a1.500 1.500 0 0 1 3 0v8c0 4-3 7-7 7-3 0-5-2-6.500-5L3 13a1.500 1.500 0 0 1 2.500-1.500L8 14',
+};
+
+const painPoints = [
+  { t: 'Manual influencer selection', d: 'Creators are picked from spreadsheets, screenshots and personal memory, with little structured view of audience fit or engagement quality.', i: 'users' },
+  { t: 'Scattered client resources', d: 'Assets, contracts, influencer lists and media contacts live across chats, drives and inboxes, so every new campaign starts by searching.', i: 'folder' },
+  { t: 'Guess-based budget allocation', d: 'Spend across channels and markets is often split by habit or gut feeling instead of a model that can be questioned and adjusted.', i: 'coins' },
+  { t: 'Slow manual reporting', d: 'Performance data is collected by hand from many platforms and turned into decks late, after the moment to adjust has passed.', i: 'report' },
+];
+
+const steps = [
+  { n: '01', t: 'Client inputs', d: 'Goals, company stage (launch, growth, scale), target markets, budget and audience data.' },
+  { n: '02', t: 'AI analysis', d: 'Models and LLMs analyze the inputs against market, audience and campaign knowledge.' },
+  { n: '03', t: 'Strategy recommendation', d: 'A suggested marketing mix across influencer, PR, community and events, with reasoning a human can review.' },
+  { n: '04', t: 'Automated execution', d: 'Phased rollouts, task assignment and deliverable tracking run through a workflow engine.' },
+  { n: '05', t: 'Reporting & optimization', d: 'Results are summarized for the client and fed back to refine the next recommendation.' },
+];
+
+type Status = 'In development' | 'Planned';
+const modules: { t: string; d: string; s: Status; i: string; tag: string }[] = [
+  { t: 'AI Strategy Engine', tag: 'LLM', i: 'target', s: 'In development', d: 'LLM-based recommendation of the marketing mix (influencer, PR, community, events) from client goals, company stage (launch, growth, scale), target markets and budget.' },
+  { t: 'Influencer Matching', tag: 'ML', i: 'users', s: 'In development', d: 'ML-based scoring of influencers by audience fit, market, engagement quality and past campaign data, plus detection of suspicious or fake engagement.' },
+  { t: 'Budget Optimizer', tag: 'ML', i: 'coins', s: 'Planned', d: 'Models that suggest how budget is distributed across channels and markets, and rebalance the split based on campaign performance.' },
+  { t: 'Brief & Content Generator', tag: 'LLM', i: 'doc', s: 'In development', d: 'Generates campaign briefs, influencer briefs, PR drafts and social content variants in multiple languages, always with a human approval step.' },
+  { t: 'Campaign Automation', tag: 'Workflow', i: 'flow', s: 'In development', d: 'A workflow engine that schedules phased rollouts (awareness, education and trust, conversion), assigns tasks and tracks deliverables.' },
+  { t: 'Client Resource Management', tag: 'Platform', i: 'folder', s: 'In development', d: 'A centralized workspace for client assets, contracts, influencer lists, media contacts and campaign history, with role-based access.' },
+  { t: 'Sentiment Intelligence', tag: 'NLP', i: 'pulse', s: 'Planned', d: 'NLP sentiment analysis on social channels, with alerts when audience sentiment around a brand or campaign shifts.' },
+  { t: 'Automated Reporting', tag: 'LLM', i: 'report', s: 'Planned', d: 'AI summarizes campaign performance into client-ready reports that a team member reviews before sending.' },
+  { t: 'Knowledge Base (RAG)', tag: 'RAG', i: 'book', s: 'In development', d: "Retrieval-augmented generation over Fintech24h's campaign playbooks and market knowledge, so AI recommendations are grounded in real experience." },
+];
+
+type Chip = { n: string; note?: string; planned?: boolean };
+const layers: { id: string; label: string; sub: string; chips: Chip[] }[] = [
+  { id: 'l1', label: 'Experience', sub: 'Frontend', chips: [{ n: 'Astro / Next.js dashboard' }, { n: 'Client portal (Phase 2)' }, { n: 'Ops console' }] },
+  { id: 'l2', label: 'Application', sub: 'API layer', chips: [{ n: 'API layer' }, { n: 'Amazon EC2', note: 'app services' }, { n: 'AWS Lambda', note: 'automation workers' }] },
+  { id: 'l3', label: 'Orchestration', sub: 'Jobs & events', chips: [{ n: 'Amazon SQS', note: 'job queue' }, { n: 'Amazon EventBridge', note: 'workflow events' }] },
+  { id: 'l4', label: 'AI / ML', sub: 'Intelligence', chips: [{ n: 'Amazon Bedrock', note: 'foundation models / LLMs' }, { n: 'Amazon SageMaker', note: 'influencer scoring & budget models' }, { n: 'Amazon OpenSearch Service', note: 'vector search for RAG' }, { n: 'Embeddings', note: 'knowledge retrieval' }, { n: 'NVIDIA NIM / Triton', note: 'GPU inference for self-hosted models', planned: true }] },
+  { id: 'l5', label: 'Data', sub: 'Storage', chips: [{ n: 'Amazon RDS for PostgreSQL', note: 'core data' }, { n: 'Amazon S3', note: 'assets & reports' }] },
+];
+const crossCutting: Chip[] = [
+  { n: 'Amazon CloudWatch', note: 'monitoring' },
+  { n: 'AWS IAM', note: 'access control' },
+  { n: 'AWS KMS', note: 'encryption keys' },
+];
+
+const techGroups = [
+  { t: 'AI / ML', items: [
+    { n: 'Amazon Bedrock', d: 'Foundation models and LLMs for strategy, briefs, content and report summaries.' },
+    { n: 'Amazon SageMaker', d: 'Training and hosting of custom ML models for influencer scoring and budget optimization.' },
+    { n: 'Amazon OpenSearch Service', d: 'Vector search and embeddings that power RAG over campaign knowledge.' },
+  ] },
+  { t: 'NVIDIA technology (planned)', items: [
+    { n: 'NVIDIA NIM and Triton Inference Server', d: 'Self-hosted LLM inference on GPUs.', planned: true },
+    { n: 'GPU fine-tuning of open models', d: "Fine-tuning open models on Fintech24h's campaign playbooks.", planned: true },
+    { n: 'Embeddings and vector search for RAG', d: 'GPU-accelerated embeddings and retrieval over campaign knowledge.', planned: true },
+    { n: 'ML models for scoring and optimization', d: 'Influencer scoring and budget optimization models.', planned: true },
+  ] },
+  { t: 'Application', items: [
+    { n: 'Amazon EC2 and AWS Lambda', d: 'Application services and automation workers.' },
+    { n: 'Amazon SQS and EventBridge', d: 'Job queue and workflow events for campaign automation.' },
+    { n: 'Amazon RDS for PostgreSQL', d: 'Relational store for clients, campaigns, tasks and influencer records.' },
+    { n: 'Amazon S3', d: 'Storage for client assets and generated reports.' },
+    { n: 'Amazon CloudWatch', d: 'Monitoring, logs and alarms.' },
+    { n: 'AWS IAM and KMS', d: 'Access control and encryption key management.' },
+  ] },
+  { t: 'Frontend', items: [
+    { n: 'Astro / Next.js dashboard', d: 'Operations dashboard and, later, the client portal.' },
+    { n: 'API layer', d: 'Typed interface between the dashboard, workers and AI services.' },
+  ] },
+];
+
+const security = [
+  { t: 'Client data isolation', d: 'Each client workspace is designed as a separate data boundary, so one client\'s assets and history are never mixed into another\'s.', i: 'shield' },
+  { t: 'Encryption at rest and in transit', d: 'Data is designed to be encrypted in storage with managed keys (AWS KMS) and protected in transit with TLS.', i: 'lock' },
+  { t: 'Role-based access', d: 'Permissions follow roles such as strategist, account manager and client viewer, enforced through AWS IAM and application roles.', i: 'key' },
+  { t: 'Human-in-the-loop', d: 'AI-generated briefs, drafts and reports pass a human approval step before anything is sent or published.', i: 'hand' },
+];
+
+const phases = [
+  { p: 'Phase 1', t: 'Internal pilot', d: "Growth OS manages Fintech24h's own client operations: recommendations, campaign workflows and reporting used by our team first.", s: 'In progress' },
+  { p: 'Phase 2', t: 'Client portal', d: 'Clients log in to see recommendations, campaigns and reports in one place.', s: 'Planned' },
+  { p: 'Phase 3', t: 'Self-serve SaaS', d: 'A self-serve product for tech companies and partner agencies.', s: 'Planned' },
+];
+
+const team = [
+  { n: 'Phat Vo', r: 'Co-Founder & CPO', e: 'phat@fintech24h.com' },
+  { n: 'Gemi Global', r: 'Global Business Development', e: 'gemi@fintech24h.com' },
+];
+
+const nav = [
+  ['problem', 'Problem'], ['how-it-works', 'How it works'], ['modules', 'AI modules'], ['architecture', 'Architecture'],
+  ['security', 'Security'], ['roadmap', 'Roadmap'], ['about', 'Company'], ['team', 'Team'],
+];
+---
+
+<BaseLayout title={TITLE} description={DESCRIPTION} canonical={PAGE_URL} robots="noindex, nofollow" schema={schema}>
+  <div class="go">
+    <!-- 1. HERO -->
+    <section class="go-hero relative isolate overflow-hidden" aria-labelledby="go-title">
+      <div class="go-grid" aria-hidden="true"></div>
+      <div class="go-glow go-glow--a" aria-hidden="true"></div>
+      <div class="go-glow go-glow--b" aria-hidden="true"></div>
+
+      <div class="relative z-10 mx-auto grid max-w-7xl items-center gap-12 px-4 pb-16 pt-28 sm:px-6 md:pb-24 md:pt-36 lg:grid-cols-[1.15fr_0.85fr] lg:gap-10 lg:px-8">
+        <div>
+          <p class="go-badge go-badge--lg"><span class="go-dot" aria-hidden="true"></span>In development · Private beta</p>
+          <h1 id="go-title" class="mt-6 font-display text-[clamp(2.1rem,5.4vw,4rem)] font-bold leading-[1.06] tracking-[-0.03em] text-[var(--text-primary)]">
+            <span class="go-key">Fintech24h Growth OS:</span> AI-Powered Marketing Operations for Fintech, AI &amp; SaaS Companies
+          </h1>
+          <p class="mt-6 max-w-2xl text-[1.0625rem] leading-relaxed text-[var(--text-secondary)] md:text-lg">
+            Growth OS analyzes a client's goals, markets, budget and audience data, uses AI to recommend a suitable marketing mix, and automates execution from the first brief to the final report.
+          </p>
+          <div class="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
+            <a href={MAIL} class="go-btn go-btn--primary">Request early access
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+            </a>
+            <a href="#how-it-works" class="go-btn go-btn--ghost">See how it works</a>
+          </div>
+          <p class="mt-5 max-w-xl text-sm text-[var(--text-muted)]">
+            Product under active development. Not generally available. Features below are labeled by status.
+          </p>
+        </div>
+
+        <!-- Concept illustration (decorative, not a live interface) -->
+        <figure class="go-concept mx-auto w-full max-w-md" aria-label="Concept illustration of the Growth OS modules">
+          <svg viewBox="0 0 380 340" role="img" aria-labelledby="go-concept-t" class="h-auto w-full">
+            <title id="go-concept-t">Concept illustration: Growth OS core connected to Strategy, Influencer Matching, Budget, Content and Reporting modules</title>
+            <g class="go-svg-line" fill="none" stroke-width="1.5">
+              <path d="M190 170 L190 52" /><path d="M190 170 L322 98" /><path d="M190 170 L322 246" /><path d="M190 170 L190 290" /><path d="M190 170 L58 246" /><path d="M190 170 L58 98" />
+            </g>
+            <circle cx="190" cy="170" r="52" class="go-svg-core-ring" fill="none" stroke-width="1.5" stroke-dasharray="3 6" />
+            <circle cx="190" cy="170" r="38" class="go-svg-core" />
+            <text x="190" y="166" text-anchor="middle" class="go-svg-core-t">Growth</text>
+            <text x="190" y="184" text-anchor="middle" class="go-svg-core-t">OS</text>
+            {[
+              { x: 190, y: 40, l: 'Strategy' }, { x: 322, y: 98, l: 'Influencers' }, { x: 322, y: 246, l: 'Budget' },
+              { x: 190, y: 302, l: 'Reports' }, { x: 58, y: 246, l: 'Content' }, { x: 58, y: 98, l: 'Workflow' },
+            ].map((n) => (
+              <g>
+                <rect x={n.x - 46} y={n.y - 17} width="92" height="34" rx="17" class="go-svg-node" />
+                <text x={n.x} y={n.y + 5} text-anchor="middle" class="go-svg-label">{n.l}</text>
+              </g>
+            ))}
+          </svg>
+          <figcaption class="mt-2 text-center text-xs text-[var(--text-muted)]">Product concept. Not a live interface.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- Section chips (app-like quick nav, anchors only) -->
+    <nav class="go-chips" aria-label="On this page">
+      <ul class="mx-auto flex max-w-7xl gap-2 overflow-x-auto px-4 py-3 sm:px-6 lg:px-8">
+        {nav.map(([id, label]) => (<li class="shrink-0"><a href={`#${id}`} class="go-chip">{label}</a></li>))}
+      </ul>
+    </nav>
+
+    <!-- 2. PROBLEM -->
+    <section id="problem" class="go-section" aria-labelledby="problem-h">
+      <div class="go-wrap">
+        <header class="go-head" data-reveal>
+          <p class="go-eyebrow">The problem</p>
+          <h2 id="problem-h" class="go-h2">Marketing for tech companies is <span class="go-key">fragmented</span></h2>
+          <p class="go-sub">Teams run campaigns across many channels, markets and tools, and most of the coordination is still manual.</p>
+        </header>
+        <ul class="grid gap-4 sm:grid-cols-2">
+          {painPoints.map((p) => (
+            <li class="go-card" data-reveal>
+              <span class="go-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d={icon[p.i]} /></svg></span>
+              <h3 class="mt-4 font-display text-lg font-bold text-[var(--text-primary)]">{p.t}</h3>
+              <p class="mt-2 text-[0.9375rem] leading-relaxed text-[var(--text-secondary)]">{p.d}</p>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+
+    <!-- 3. HOW IT WORKS -->
+    <section id="how-it-works" class="go-section go-section--alt" aria-labelledby="how-h">
+      <div class="go-wrap">
+        <header class="go-head" data-reveal>
+          <p class="go-eyebrow">How it works</p>
+          <h2 id="how-h" class="go-h2">From client inputs to <span class="go-key">optimized campaigns</span></h2>
+          <p class="go-sub">One loop in five steps. Humans review the recommendation before execution starts.</p>
+        </header>
+        <ol class="go-flow" data-reveal>
+          {steps.map((s, i) => (
+            <li class="go-step">
+              <span class="go-step-n" aria-hidden="true">{s.n}</span>
+              <div class="go-step-body">
+                <h3 class="font-display text-base font-bold text-[var(--text-primary)] md:text-lg"><span class="sr-only">Step {i + 1}: </span>{s.t}</h3>
+                <p class="mt-1.5 text-[0.9375rem] leading-relaxed text-[var(--text-secondary)]">{s.d}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+        <p class="go-loop" data-reveal><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15-6.700L21 8 M21 3v5h-5 M21 12a9 9 0 0 1-15 6.700L3 16 M3 21v-5h5" /></svg> Reporting results feed back into the next AI analysis.</p>
+      </div>
+    </section>
+
+    <!-- 4. AI MODULES -->
+    <section id="modules" class="go-section" aria-labelledby="mod-h">
+      <div class="go-wrap">
+        <header class="go-head" data-reveal>
+          <p class="go-eyebrow">AI modules</p>
+          <h2 id="mod-h" class="go-h2">Nine modules, one <span class="go-key">operating system</span></h2>
+          <p class="go-sub">Each module is labeled with its current status. Statuses reflect today's plan and may change as development progresses.</p>
+        </header>
+        <ul class="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+          {modules.map((m) => (
+            <li class="go-card go-card--module" data-reveal>
+              <div class="flex items-start justify-between gap-3">
+                <span class="go-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d={icon[m.i]} /></svg></span>
+                <span class={`go-badge ${m.s === 'Planned' ? 'go-badge--planned' : ''}`}>{m.s}</span>
+              </div>
+              <p class="go-tag mt-4">{m.tag}</p>
+              <h3 class="mt-1 font-display text-lg font-bold leading-snug text-[var(--text-primary)]">{m.t}</h3>
+              <p class="mt-2 text-[0.9375rem] leading-relaxed text-[var(--text-secondary)]">{m.d}</p>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+
+    <!-- 5. TECHNOLOGY & ARCHITECTURE -->
+    <section id="architecture" class="go-section go-section--alt" aria-labelledby="arch-h">
+      <div class="go-wrap">
+        <header class="go-head" data-reveal>
+          <p class="go-eyebrow">Technology &amp; architecture</p>
+          <h2 id="arch-h" class="go-h2">Built on <span class="go-key">AWS</span>, designed for GPU-accelerated AI</h2>
+          <p class="go-sub">Target architecture for the platform. It combines managed foundation models, custom ML, vector search and an event-driven workflow layer.</p>
+        </header>
+
+        <div class="go-arch" role="group" aria-label="Growth OS architecture, top layer to bottom layer" data-reveal>
+          {layers.map((l, i) => (
+            <>
+              <div class={`go-layer ${l.id === 'l4' ? 'go-layer--ai' : ''}`}>
+                <div class="go-layer-label">
+                  <p class="font-display text-sm font-bold text-[var(--text-primary)]">{l.label}</p>
+                  <p class="text-xs text-[var(--text-muted)]">{l.sub}</p>
+                </div>
+                <ul class="go-layer-chips">
+                  {l.chips.map((c) => (
+                    <li class={`go-chipbox ${c.planned ? 'go-chipbox--planned' : ''}`}>
+                      <span class="font-display text-[0.8125rem] font-bold text-[var(--text-primary)]">{c.n}</span>
+                      {c.note && <span class="block text-xs text-[var(--text-secondary)]">{c.note}</span>}
+                      {c.planned && <span class="go-badge go-badge--planned mt-1.5">Planned</span>}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              {i < layers.length - 1 && (
+                <div class="go-arrow" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6" /></svg>
+                </div>
+              )}
+            </>
+          ))}
+          <div class="go-layer go-layer--cross">
+            <div class="go-layer-label">
+              <p class="font-display text-sm font-bold text-[var(--text-primary)]">Across all layers</p>
+              <p class="text-xs text-[var(--text-muted)]">Operations &amp; security</p>
+            </div>
+            <ul class="go-layer-chips">
+              {crossCutting.map((c) => (
+                <li class="go-chipbox"><span class="font-display text-[0.8125rem] font-bold text-[var(--text-primary)]">{c.n}</span><span class="block text-xs text-[var(--text-secondary)]">{c.note}</span></li>
+              ))}
+            </ul>
+          </div>
+        </div>
+
+        <div class="mt-12 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+          {techGroups.map((g) => (
+            <section class="go-card" data-reveal aria-label={`${g.t} technology`}>
+              <h3 class="font-display text-lg font-bold text-[var(--text-primary)]">{g.t}</h3>
+              <ul class="mt-4 space-y-4">
+                {g.items.map((it) => (
+                  <li>
+                    <p class="flex flex-wrap items-center gap-2 font-display text-[0.9375rem] font-bold text-[var(--text-primary)]">{it.n}
+                      {it.planned && <span class="go-badge go-badge--planned">Planned</span>}
+                    </p>
+                    <p class="mt-1 text-sm leading-relaxed text-[var(--text-secondary)]">{it.d}</p>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. SECURITY -->
+    <section id="security" class="go-section" aria-labelledby="sec-h">
+      <div class="go-wrap">
+        <header class="go-head" data-reveal>
+          <p class="go-eyebrow">Data security &amp; privacy</p>
+          <h2 id="sec-h" class="go-h2">Client data is <span class="go-key">protected by design</span></h2>
+          <p class="go-sub">Marketing operations involve contracts, budgets and strategy. These are the principles the platform is being built around.</p>
+        </header>
+        <ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {security.map((s) => (
+            <li class="go-card" data-reveal>
+              <span class="go-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d={icon[s.i]} /></svg></span>
+              <h3 class="mt-4 font-display text-lg font-bold leading-snug text-[var(--text-primary)]">{s.t}</h3>
+              <p class="mt-2 text-[0.9375rem] leading-relaxed text-[var(--text-secondary)]">{s.d}</p>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+
+    <!-- 7. ROADMAP -->
+    <section id="roadmap" class="go-section go-section--alt" aria-labelledby="road-h">
+      <div class="go-wrap">
+        <header class="go-head" data-reveal>
+          <p class="go-eyebrow">Roadmap</p>
+          <h2 id="road-h" class="go-h2">Three phases, <span class="go-key">starting with our own team</span></h2>
+          <p class="go-sub">We prove Growth OS on our own operations before opening it to clients and, later, to the wider market.</p>
+        </header>
+        <ol class="go-road">
+          {phases.map((p) => (
+            <li class="go-card go-phase" data-reveal>
+              <div class="flex items-center justify-between gap-3">
+                <p class="go-tag">{p.p}</p>
+                <span class={`go-badge ${p.s === 'Planned' ? 'go-badge--planned' : ''}`}>{p.s}</span>
+              </div>
+              <h3 class="mt-3 font-display text-xl font-bold text-[var(--text-primary)]">{p.t}</h3>
+              <p class="mt-2 text-[0.9375rem] leading-relaxed text-[var(--text-secondary)]">{p.d}</p>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+
+    <!-- 8. ABOUT -->
+    <section id="about" class="go-section" aria-labelledby="about-h">
+      <div class="go-wrap">
+        <div class="go-card go-about" data-reveal>
+          <p class="go-eyebrow">About the company</p>
+          <h2 id="about-h" class="go-h2 !mt-3 text-left">Built by <span class="go-key">Fintech24h Joint Stock Company</span></h2>
+          <p class="mt-5 max-w-3xl text-[1.0625rem] leading-relaxed text-[var(--text-secondary)]">
+            Fintech24h Joint Stock Company was founded in 2023 in Ho Chi Minh City, Vietnam. Growth OS is built on years of hands-on campaign experience for fintech and AI companies across Southeast Asia, the Middle East and global markets. The platform turns the playbooks our team uses every day into software.
+          </p>
+          <p class="mt-4 text-sm text-[var(--text-muted)]">Learn more about the agency at <a href="https://fintech24h.com/about/" class="go-link">fintech24h.com/about</a>.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- TEAM -->
+    <section id="team" class="go-section go-section--alt" aria-labelledby="team-h">
+      <div class="go-wrap">
+        <header class="go-head" data-reveal>
+          <p class="go-eyebrow">Team</p>
+          <h2 id="team-h" class="go-h2">The people <span class="go-key">behind Growth OS</span></h2>
+        </header>
+        <ul class="mx-auto grid max-w-3xl gap-4 sm:grid-cols-2">
+          {team.map((m) => (
+            <li class="go-card" data-reveal>
+              <h3 class="font-display text-xl font-bold text-[var(--text-primary)]">{m.n}</h3>
+              <p class="mt-1 text-[0.9375rem] text-[var(--text-secondary)]">{m.r}</p>
+              <p class="mt-4 text-sm"><a href={`mailto:${m.e}`} class="go-link">{m.e}</a></p>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+
+    <!-- 9. FINAL CTA -->
+    <section class="go-section go-cta" aria-labelledby="cta-h">
+      <div class="go-wrap text-center" data-reveal>
+        <p class="go-badge go-badge--lg mx-auto"><span class="go-dot" aria-hidden="true"></span>In development · Private beta coming soon</p>
+        <h2 id="cta-h" class="go-h2 mx-auto mt-6 max-w-3xl">Be among the first to <span class="go-key">try Growth OS</span></h2>
+        <p class="go-sub mx-auto">Tell us about your project and we will reach out when private beta places open.</p>
+        <div class="mt-8 flex justify-center">
+          <a href={MAIL} class="go-btn go-btn--primary">Request early access
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+          </a>
+        </div>
+        <p class="mx-auto mt-10 max-w-2xl border-t border-[var(--border-default)] pt-6 text-sm leading-relaxed text-[var(--text-muted)]">
+          Fintech24h Growth OS is a product of Fintech24h Joint Stock Company.<br />
+          1014 Pham Van Dong Street, Hiep Binh, Ho Chi Minh City, Vietnam.<br />
+          Contact: <a href="mailto:phat@fintech24h.com" class="go-link">phat@fintech24h.com</a>
+        </p>
+      </div>
+    </section>
+
+    <!-- Mobile action bar (app-like). Hidden on desktop. -->
+    <div class="go-dock" role="complementary" aria-label="Quick action">
+      <a href={MAIL} class="go-btn go-btn--primary go-btn--block">Request early access</a>
+    </div>
+  </div>
+</BaseLayout>
+
+<style is:global>
+  .go {
+    --go-line: color-mix(in srgb, var(--accent-cyan) 38%, transparent);
+    --go-surface: color-mix(in srgb, var(--bg-glass) 100%, transparent);
+    --go-planned: var(--accent-warm);
+    padding-bottom: 5.5rem;
+  }
+  .go-wrap { max-width: 80rem; margin: 0 auto; padding: 0 1rem; }
+  @media (min-width: 640px) { .go-wrap { padding: 0 1.5rem; } }
+  @media (min-width: 1024px) { .go-wrap { padding: 0 2rem; } }
+
+  .go-section { padding: 4.5rem 0; }
+  @media (min-width: 768px) { .go-section { padding: 7rem 0; } }
+  .go-section--alt { background: color-mix(in srgb, var(--bg-secondary) 55%, transparent); border-block: 1px solid var(--border-subtle); }
+  .go [id] { scroll-margin-top: 7.5rem; }
+
+  /* Headings */
+  .go-head { max-width: 46rem; margin: 0 auto 2.75rem; text-align: center; }
+  .go-eyebrow { font: 500 0.75rem/1.5 var(--font-mono, 'JetBrains Mono', monospace); letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent-cyan); }
+  .go-h2 { margin-top: 0.9rem; font-family: var(--font-display, 'Space Grotesk', sans-serif); font-weight: 700; font-size: clamp(1.6rem, 3.2vw, 2.5rem); line-height: 1.15; letter-spacing: -0.02em; color: var(--text-primary); }
+  .go-sub { margin-top: 1rem; max-width: 40rem; font-size: 1.0625rem; line-height: 1.7; color: var(--text-secondary); }
+  .go-head .go-sub { margin-inline: auto; }
+  .go-key { color: var(--accent-cyan); }
+
+  /* Badges: cyan = in development, coral = planned (secondary accent only) */
+  .go-badge { display: inline-flex; align-items: center; gap: 0.45rem; align-self: flex-start; white-space: nowrap; padding: 0.25rem 0.65rem; border-radius: 9999px; font: 500 0.6875rem/1.4 var(--font-mono, monospace); letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent-cyan); background: color-mix(in srgb, var(--accent-cyan) 10%, transparent); border: 1px solid color-mix(in srgb, var(--accent-cyan) 32%, transparent); }
+  .go-badge--planned { color: var(--go-planned); background: color-mix(in srgb, var(--go-planned) 10%, transparent); border-color: color-mix(in srgb, var(--go-planned) 38%, transparent); }
+  .go-badge--lg { padding: 0.4rem 0.9rem; font-size: 0.75rem; }
+  .go-dot { width: 0.4rem; height: 0.4rem; border-radius: 9999px; background: currentColor; }
+  .go-tag { font: 500 0.6875rem/1.4 var(--font-mono, monospace); letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-muted); }
+
+  /* Buttons */
+  .go-btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; padding: 0.85rem 1.5rem; border-radius: 0.75rem; font-family: var(--font-display, sans-serif); font-weight: 700; font-size: 0.9375rem; transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease; }
+  .go-btn:focus-visible, .go-chip:focus-visible, .go-link:focus-visible { outline: 2px solid var(--accent-cyan); outline-offset: 3px; }
+  .go-btn--primary { color: var(--text-inverted); background: var(--accent-cyan); box-shadow: 0 0 0 0 transparent; }
+  .go-btn--primary:hover { transform: translateY(-2px); box-shadow: 0 8px 28px color-mix(in srgb, var(--accent-cyan) 38%, transparent); }
+  .go-btn--ghost { color: var(--text-primary); border: 1px solid var(--border-hover); background: var(--bg-glass-light); }
+  .go-btn--ghost:hover { border-color: var(--border-accent); }
+  .go-btn--block { width: 100%; }
+  .go-link { color: var(--accent-cyan); text-decoration: underline; text-underline-offset: 4px; }
+
+  /* Hero */
+  .go-hero { background: var(--gradient-hero-bg, none); }
+  .go-grid { position: absolute; inset: 0; z-index: -1; background-image: linear-gradient(var(--border-default) 1px, transparent 1px), linear-gradient(90deg, var(--border-default) 1px, transparent 1px); background-size: 56px 56px; -webkit-mask-image: radial-gradient(ellipse 70% 70% at 50% 30%, #000 20%, transparent 75%); mask-image: radial-gradient(ellipse 70% 70% at 50% 30%, #000 20%, transparent 75%); opacity: 0.7; }
+  .go-glow { position: absolute; z-index: -1; border-radius: 9999px; filter: blur(80px); pointer-events: none; }
+  .go-glow--a { width: 28rem; height: 28rem; top: -8rem; right: -6rem; background: var(--accent-cyan-glow); }
+  .go-glow--b { width: 22rem; height: 22rem; bottom: -6rem; left: -6rem; background: var(--accent-purple-glow); opacity: 0.6; }
+
+  .go-svg-line { stroke: var(--go-line); }
+  .go-svg-core-ring { stroke: var(--accent-cyan); opacity: 0.5; transform-origin: 190px 170px; }
+  .go-svg-core { fill: color-mix(in srgb, var(--accent-cyan) 16%, var(--bg-secondary)); stroke: var(--accent-cyan); stroke-width: 1.5; }
+  .go-svg-core-t { font: 700 14px var(--font-display, sans-serif); fill: var(--text-primary); }
+  .go-svg-node { fill: var(--bg-secondary); stroke: var(--border-hover); stroke-width: 1; }
+  .go-svg-label { font: 500 13px var(--font-body, sans-serif); fill: var(--text-primary); }
+  @media (prefers-reduced-motion: no-preference) {
+    .go-svg-core-ring { animation: go-spin 36s linear infinite; }
+  }
+  @keyframes go-spin { to { transform: rotate(360deg); } }
+
+  /* Chips nav */
+  .go-chips { background: color-mix(in srgb, var(--bg-primary) 82%, transparent); border-block: 1px solid var(--border-default); }
+  .go-chips ul { scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .go-chips ul::-webkit-scrollbar { display: none; }
+  @media (min-width: 1024px) { .go-chips ul { justify-content: center; } }
+  .go-chip { display: inline-block; padding: 0.45rem 0.95rem; border-radius: 9999px; font: 500 0.8125rem/1.4 var(--font-body, sans-serif); color: var(--text-secondary); border: 1px solid var(--border-default); transition: color .2s, border-color .2s, background-color .2s; }
+  .go-chip:hover { color: var(--text-primary); border-color: var(--border-accent); background: var(--accent-cyan-glow); }
+
+  /* Cards */
+  .go-card { position: relative; padding: 1.5rem; border-radius: 1rem; background: var(--bg-glass); border: 1px solid var(--border-default); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); transition: border-color .3s ease, transform .3s ease, box-shadow .3s ease; }
+  .go-card:hover { border-color: var(--border-hover); transform: translateY(-3px); box-shadow: 0 10px 32px rgba(0, 0, 0, 0.22); }
+  .go-card--module:hover { border-color: var(--border-accent); }
+  .go-ico { display: inline-flex; align-items: center; justify-content: center; width: 2.75rem; height: 2.75rem; border-radius: 0.75rem; color: var(--accent-cyan); background: var(--accent-cyan-glow); border: 1px solid var(--border-accent); }
+
+  /* Flow */
+  .go-flow { display: grid; gap: 0; position: relative; margin: 0; padding: 0; list-style: none; }
+  .go-step { position: relative; display: grid; grid-template-columns: 3rem 1fr; gap: 1rem; padding-bottom: 1.75rem; }
+  .go-step:last-child { padding-bottom: 0; }
+  .go-step::before { content: ''; position: absolute; left: 1.5rem; top: 3rem; bottom: 0; width: 1px; transform: translateX(-0.5px); background: linear-gradient(var(--go-line), var(--border-default)); }
+  .go-step:last-child::before { display: none; }
+  .go-step-n { display: flex; align-items: center; justify-content: center; width: 3rem; height: 3rem; border-radius: 9999px; font: 500 0.8125rem/1 var(--font-mono, monospace); color: var(--accent-cyan); background: var(--bg-secondary); border: 1px solid var(--border-accent); }
+  .go-step-body { padding-top: 0.2rem; }
+  @media (min-width: 1100px) {
+    .go-flow { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1rem; }
+    .go-step { grid-template-columns: 1fr; gap: 1rem; padding: 0; }
+    .go-step::before { left: 3.5rem; right: -1rem; top: 1.5rem; bottom: auto; width: auto; height: 1px; transform: none; background: linear-gradient(90deg, var(--go-line), var(--border-default)); }
+    .go-step-body { padding: 1.1rem 1rem; border-radius: 1rem; background: var(--bg-glass); border: 1px solid var(--border-default); }
+  }
+  .go-loop { display: flex; align-items: center; justify-content: center; gap: 0.5rem; margin-top: 2.25rem; font-size: 0.875rem; color: var(--text-muted); }
+
+  /* Architecture */
+  .go-arch { display: grid; gap: 0.25rem; max-width: 62rem; margin: 0 auto; }
+  .go-layer { display: grid; gap: 1rem; padding: 1.1rem; border-radius: 1rem; background: var(--bg-glass); border: 1px solid var(--border-default); }
+  .go-layer--ai { border-color: var(--border-accent); background: linear-gradient(135deg, var(--accent-cyan-glow), var(--bg-glass) 60%); }
+  .go-layer--cross { margin-top: 0.75rem; border-style: dashed; border-color: var(--border-hover); background: transparent; }
+  @media (min-width: 768px) { .go-layer { grid-template-columns: 10rem 1fr; align-items: center; padding: 1.25rem 1.5rem; } }
+  .go-layer-chips { display: flex; flex-wrap: wrap; gap: 0.6rem; margin: 0; padding: 0; list-style: none; }
+  .go-chipbox { display: flex; flex-direction: column; align-items: flex-start; padding: 0.6rem 0.85rem; border-radius: 0.65rem; background: var(--bg-secondary); border: 1px solid var(--border-default); }
+  .go-chipbox--planned { border-style: dashed; border-color: color-mix(in srgb, var(--go-planned) 45%, transparent); }
+  .go-arrow { display: flex; justify-content: center; color: var(--accent-cyan); opacity: 0.7; }
+
+  /* Roadmap */
+  .go-road { display: grid; gap: 1rem; margin: 0; padding: 0; list-style: none; }
+  @media (min-width: 900px) { .go-road { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  .go-phase { border-top: 2px solid var(--accent-cyan); }
+  .go-phase:nth-child(n+2) { border-top-color: color-mix(in srgb, var(--go-planned) 70%, transparent); }
+
+  .go-about { padding: 2rem 1.5rem; }
+  @media (min-width: 768px) { .go-about { padding: 3rem; } }
+  .go-cta { background: radial-gradient(ellipse 70% 80% at 50% 100%, var(--accent-cyan-glow), transparent 70%); }
+
+  /* Mobile dock */
+  .go-dock { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; padding: 0.75rem 1rem calc(0.75rem + env(safe-area-inset-bottom)); background: color-mix(in srgb, var(--bg-primary) 88%, transparent); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); border-top: 1px solid var(--border-default); }
+  @media (min-width: 768px) { .go-dock { display: none; } .go { padding-bottom: 0; } }
+
+  /* Scroll reveal: only applied after JS marks a block as pending, so with JS off nothing is hidden. */
+  @media (prefers-reduced-motion: no-preference) {
+    .go [data-reveal].go-pending { opacity: 0; transform: translateY(22px); transition: opacity .8s cubic-bezier(.22, 1, .36, 1), transform .8s cubic-bezier(.22, 1, .36, 1); }
+    .go [data-reveal].go-pending.go-in { opacity: 1; transform: none; }
+  }
+</style>
+
+<script>
+  // Progressive scroll reveal. Only blocks below the fold are hidden, and only
+  // after this script runs, so content is never invisible if JS fails.
+  const els = Array.from(document.querySelectorAll<HTMLElement>('.go [data-reveal]'));
+  if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const vh = window.innerHeight;
+    const pending = els.filter((el) => el.getBoundingClientRect().top > vh * 0.92);
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => {
+        if (e.isIntersecting) {
+          const el = e.target as HTMLElement;
+          el.style.transitionDelay = '0.04s';
+          el.classList.add('go-in');
+          io.unobserve(el);
+        }
+      });
+    }, { threshold: 0.08, rootMargin: '0px 0px -4% 0px' });
+    pending.forEach((el) => { el.classList.add('go-pending'); io.observe(el); });
+  }
+</script>

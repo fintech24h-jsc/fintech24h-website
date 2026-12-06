@@ -18,6 +18,8 @@ interface Props {
   ogType?: 'website' | 'article';
   schema?: object;
   noIndex?: boolean;
+  /** Full robots meta override (e.g. 'noindex, nofollow' for the private Growth OS page). */
+  robots?: string;
 }
 
 const {
@@ -34,6 +36,7 @@ const {
   ogType = 'website',
   schema,
   noIndex = false,
+  robots,
 } = Astro.props;
 
 const siteTitle = title.includes('Fintech24h') ? title : `${title} | Fintech24h`;
@@ -70,8 +73,9 @@ const canonicalHref = canonicalUrl.href;
   <title>{siteTitle}</title>
   <meta name="description" content={description} />
   <link rel="canonical" href={canonicalHref} />
-  {noIndex && <meta name="robots" content="noindex, follow" />}
-  {!noIndex && <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />}
+  {robots && <meta name="robots" content={robots} />}
+  {!robots && noIndex && <meta name="robots" content="noindex, follow" />}
+  {!robots && !noIndex && <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />}
 
   <!-- Open Graph -->
   <OpenGraph title={siteTitle} description={description} url={canonicalHref} image={ogImage} type={ogType} />

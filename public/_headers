@@ -30,6 +30,13 @@
   X-Robots-Tag: noindex, nofollow
 /map-test.html
   X-Robots-Tag: noindex, nofollow
+# Growth OS product page for AWS/NVIDIA reviewers: noindex but NOT blocked in robots.txt.
+/growth-os
+  X-Robots-Tag: noindex, nofollow
+/growth-os/
+  X-Robots-Tag: noindex, nofollow
+/growth-os/*
+  X-Robots-Tag: noindex, nofollow
 
 # Cache static assets from Astro (CSS/JS with hashes) for 1 year
 /_assets/*
