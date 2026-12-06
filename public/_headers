@@ -33,8 +33,6 @@
 # Growth OS product page for AWS/NVIDIA reviewers: noindex but NOT blocked in robots.txt.
 /growth-os
   X-Robots-Tag: noindex, nofollow
-/growth-os/
-  X-Robots-Tag: noindex, nofollow
 /growth-os/*
   X-Robots-Tag: noindex, nofollow
 

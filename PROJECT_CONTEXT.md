@@ -804,3 +804,8 @@ curl -sL https://fintech24h.com/blog | grep -o '<h2 class="font-display[^>]*>[^<
 - **Vì sao:** lúc đó `/growth-os` trên live trả 404 vì phiên trước chưa commit/deploy; chủ dự án yêu cầu khớp hồ sơ NVIDIA Inception.
 - **Trạng thái:** build xanh; commit + push main (xem verify live bên dưới nếu có).
 - **Việc còn lại:** phần layout dùng chung (schema Organization trong BaseLayout, RSS title, nav/footer) vẫn nhắc Blockchain/Web3/KOL vì là toàn site, chưa đổi theo yêu cầu "trên trang này".
+
+### 2026-12-06 (3) — /growth-os: bỏ chữ Blockchain/Web3/KOL ở phần layout dùng chung (chỉ trên trang này)
+- **Đã làm:** `BaseLayout.astro` thêm prop `neutralBrand` (schema Organization mô tả trung tính, bỏ link RSS autodiscovery); `Footer.astro` đổi tagline và ẩn cột link dịch vụ/thị trường khi path bắt đầu `/growth-os`; `growth-os.astro` bật `neutralBrand`; `_headers` bỏ dòng `/growth-os/` trùng (tránh header X-Robots-Tag lặp). Các trang khác không đổi.
+- **Trạng thái:** build xanh, commit + push main.
+- **Việc còn lại:** navbar (mega menu có "kol marketing") vẫn dùng chung toàn site, chưa ẩn trên /growth-os.
