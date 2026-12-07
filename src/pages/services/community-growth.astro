@@ -3,6 +3,9 @@
 // Focus keyword: "crypto community management agency". Variants covered in
 // H2/H3/FAQ: Web3 community management, Telegram & Discord community
 // management, ambassador program, NFT/DeFi community. No case-study numbers.
+// Redesign 2026-12-07 (owner-approved canvas): white liquid glass over a slow
+// galaxy hero with an illustrative live chat room; below it the KOL/PR/BD page
+// language (numbered gradient labels, SVG icons, glass tiles, calm motion).
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import BreadcrumbSchema from '../../components/seo/BreadcrumbSchema.astro';
 import { buildServiceSchema, buildFaqSchema } from '../../lib/serviceSchema';
@@ -19,12 +22,47 @@ const breadcrumbs = [
 const linkClass =
   'text-[var(--accent-cyan)] underline decoration-[color-mix(in_srgb,var(--accent-cyan)_40%,transparent)] underline-offset-4 hover:decoration-[var(--accent-cyan)] transition-colors duration-200 rounded-sm';
 
-// Hero channel cards (replaced the old member-count stat cards).
+// Stroke icons (24px viewBox).
+const icon: Record<string, string> = {
+  send: 'M22 2L11 13 M22 2l-7 20-4-9-9-4z',
+  chat: 'M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z',
+  spark: 'M12 3v4 M12 17v4 M3 12h4 M17 12h4 M5.6 5.6l2.8 2.8 M15.6 15.6l2.8 2.8 M5.6 18.4l2.8-2.8 M15.6 8.4l2.8-2.8',
+  shield: 'M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z M9 12l2 2 4-4',
+  users: 'M9 11a4 4 0 1 0 0-8a4 4 0 1 0 0 8 M2 21c1-4 4-6 7-6s6 2 7 6 M16 3.5a4 4 0 0 1 0 7 M18 15c2 .7 3.5 2.6 4 6',
+  star: 'M12 2l3 6 6.5.9-4.7 4.6 1.1 6.5L12 17l-5.9 3 1.1-6.5L2.5 8.9 9 8z',
+  mic: 'M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3z M6 11a6 6 0 0 0 12 0 M12 17v4',
+  alert: 'M12 3l10 18H2z M12 10v5 M12 18h.01',
+  globe: 'M12 2a10 10 0 1 0 0 20a10 10 0 1 0 0-20 M2 12h20 M12 2c3 3 3 17 0 20 M12 2c-3 3-3 17 0 20',
+  chart: 'M3 3v18h18 M7 15l4-5 3 3 5-7',
+  book: 'M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z M4 19V5',
+  loop: 'M17 2l4 4-4 4 M3 11V9a3 3 0 0 1 3-3h15 M7 22l-4-4 4-4 M21 13v2a3 3 0 0 1-3 3H3',
+  rocket: 'M5 15c-1 1-2 4-2 6 2 0 5-1 6-2 M9 15l-3-3c2-6 7-10 15-10 0 8-4 13-10 15z M15 9h.01',
+  layers: 'M12 3l9 5-9 5-9-5z M3 13l9 5 9-5',
+  palette: 'M12 3a9 9 0 1 0 0 18c1 0 2-.8 2-2 0-.6-.3-1-.6-1.4-.3-.4-.4-.9-.4-1.2 0-.8.7-1.4 1.5-1.4H17a4 4 0 0 0 4-4c0-4.4-4-8-9-8z M7.5 11h.01 M10 7.5h.01 M14 7.5h.01',
+  bank: 'M3 10l9-6 9 6 M5 10v8 M9.5 10v8 M14.5 10v8 M19 10v8 M3 21h18',
+  app: 'M7 3h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z M11 18h2',
+  msg: 'M21 12a8 8 0 0 1-12 7l-6 2 2-6a8 8 0 1 1 16-3z',
+  repeat: 'M17 2l4 4-4 4 M3 11V9a3 3 0 0 1 3-3h15 M7 22l-4-4 4-4 M21 13v2a3 3 0 0 1-3 3H3',
+  clock: 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18 M12 7v5l3 2',
+  pulse: 'M3 12h4l3-8 4 16 3-8h4'
+};
+
+// Hero channel cards.
 const channels = [
   { label: 'Telegram', note: 'Groups, channels & bots', icon: 'send' },
   { label: 'Discord', note: 'Servers, roles & governance', icon: 'chat' },
   { label: 'Quests & X', note: 'Campaigns, AMAs & Spaces', icon: 'spark' }
 ];
+
+// Illustrative room in the hero (decorative; says so on screen).
+const room = [
+  { av: 'M', who: 'Member', role: '', text: 'How do I verify my wallet?' },
+  { av: 'Mod', who: 'Moderator', role: 'Team', text: 'Pinned guide in #start-here. We will never DM you first.' },
+  { av: 'A', who: 'Ambassador', role: 'Role', text: 'Translated the guide for our local group.' },
+  { av: 'Mod', who: 'Moderator', role: 'Team', text: 'Thank you. AMA starts at 14:00 in Stage.' }
+];
+
+const workWith = ['Token projects', 'DeFi protocols', 'NFT & GameFi', 'Exchanges & wallets', 'Fintech in Web3'];
 
 const chat = [
   { text: 'We have thousands of members but nobody talks except bots saying "GM".', isUser: false },
@@ -37,96 +75,69 @@ const chat = [
 
 const services = [
   {
+    icon: 'send', big: true,
     title: 'Telegram community management',
+    tags: ['Anti-spam bots', 'Pinned FAQs', 'Welcome flows'],
     desc: 'Group and announcement channel setup, anti-spam bots, pinned FAQs, welcome flows and daily moderation, with a tone that matches your brand.'
   },
   {
+    icon: 'chat', big: true,
     title: 'Discord server setup & management',
+    tags: ['Roles & permissions', 'Verification gates', 'Ticket support'],
     desc: 'Channel architecture, role and permission design, verification gates, ticket support, governance channels and bot integrations that scale with the project.'
   },
-  {
-    title: 'Moderation & support playbooks',
-    desc: 'Written rules, escalation paths and answer libraries, with moderation shifts planned around the time zones your members actually live in.'
-  },
-  {
-    title: 'Ambassador programs',
-    desc: 'We find your most helpful members, give them clear roles and rewards, and run regular check-ins so advocates create content, translate and welcome newcomers.'
-  },
-  {
-    title: 'Quests & growth campaigns',
-    desc: 'Campaigns on Zealy, Galxe, QuestN or TaskOn that reward learning, product use and referrals, designed with Sybil filters so rewards reach real people.'
-  },
-  {
-    title: 'AMAs, X Spaces & community events',
-    desc: 'Founder AMAs, partner Spaces, trivia nights and launch-day watch parties that give members a reason to show up and stay.'
-  },
-  {
-    title: 'Scam, impersonation & FUD defense',
-    desc: 'Admin impersonation checks, fake-link filters, clear "we will never DM you" messaging and a prepared response for rumors, exploits and market drops.'
-  },
-  {
-    title: 'Multilingual communities',
-    desc: 'Local-language groups for Vietnam, Indonesia, Thailand and other markets, moderated by native speakers who understand local crypto culture.'
-  },
-  {
-    title: 'Community analytics & reporting',
-    desc: 'Regular reports on active participants, recurring questions, sentiment and ambassador output, so you see what the community is telling you.'
-  }
+  { icon: 'book', title: 'Moderation & support playbooks', desc: 'Written rules, escalation paths and answer libraries, with shifts planned around the time zones your members live in.' },
+  { icon: 'users', title: 'Ambassador programs', desc: 'We find your most helpful members, give them clear roles and rewards, and run regular check-ins.' },
+  { icon: 'star', title: 'Quests & growth campaigns', desc: 'Campaigns on Zealy, Galxe, QuestN or TaskOn that reward learning, product use and referrals, with Sybil filters.' },
+  { icon: 'mic', title: 'AMAs, X Spaces & community events', desc: 'Founder AMAs, partner Spaces, trivia nights and launch-day watch parties that give members a reason to show up.' },
+  { icon: 'alert', wide: true, title: 'Scam, impersonation & FUD defense', desc: 'Admin impersonation checks, fake-link filters, clear "we will never DM you" messaging and a prepared response for rumors, exploits and market drops.' },
+  { icon: 'globe', title: 'Multilingual communities', desc: 'Local-language groups for Vietnam, Indonesia, Thailand and other markets, moderated by native speakers.' },
+  { icon: 'chart', title: 'Community analytics & reporting', desc: 'Regular reports on active participants, recurring questions, sentiment and ambassador output.' }
 ];
 
 const funnel = [
+  { level: 'LVL 1', icon: 'loop', title: 'Viral Loop Design', desc: 'Quests on Zealy or Galxe that ask members to invite friends, create content and use the product to earn roles, not just click buttons.' },
+  { level: 'LVL 2', icon: 'shield', title: 'Sybil Defense', desc: 'We filter bots and low-quality airdrop hunters with on-chain reputation, account-age gates, verification flows and behavior checks.' },
+  { level: 'LVL 3', icon: 'mic', title: 'Proactive Moderation', desc: 'Moderators who start conversations, answer technical questions and flag the members who keep helping others.' },
+  { level: 'LVL 4', icon: 'users', title: 'Advocate Activation', desc: 'Your strongest members join a private ambassador program and carry the project into their own networks.' }
+];
+
+const platforms = [
   {
-    level: 'LVL 1',
-    title: 'Viral Loop Design',
-    desc: 'Quests on Zealy or Galxe that ask members to invite friends, create content and use the product to earn roles, not just click buttons.',
-    bar: 'from-[var(--accent-cyan)] to-[var(--accent-cyan)]',
-    badge: 'bg-[color-mix(in_srgb,var(--accent-cyan)_10%,transparent)] border-[color-mix(in_srgb,var(--accent-cyan)_30%,transparent)] text-[var(--accent-cyan)]'
+    name: 'Telegram', icon: 'send',
+    rows: [
+      { aspect: 'Best for', text: 'Fast announcements, price-sensitive communities and markets where Telegram is the default chat app' },
+      { aspect: 'Structure', text: 'One main group plus announcement channel and local-language groups' },
+      { aspect: 'Moderation', text: 'Bots for spam, captcha and link filters; heavy impersonation risk' },
+      { aspect: 'Engagement', text: 'Quick AMAs, polls, launch-day chat' }
+    ]
   },
   {
-    level: 'LVL 2',
-    title: 'Sybil Defense',
-    desc: 'We filter bots and low-quality airdrop hunters with on-chain reputation, account-age gates, verification flows and behavior checks.',
-    bar: 'from-[var(--accent-cyan)] to-[var(--accent-purple)]',
-    badge: 'bg-[color-mix(in_srgb,var(--accent-purple)_10%,transparent)] border-[color-mix(in_srgb,var(--accent-purple)_30%,transparent)] text-[var(--accent-purple)]'
-  },
-  {
-    level: 'LVL 3',
-    title: 'Proactive Moderation',
-    desc: 'Moderators who start conversations, answer technical questions and flag the members who keep helping others.',
-    bar: 'from-[var(--accent-purple)] to-[var(--accent-cyan)]',
-    badge: 'bg-[color-mix(in_srgb,var(--accent-cyan)_10%,transparent)] border-[color-mix(in_srgb,var(--accent-cyan)_30%,transparent)] text-[var(--accent-cyan)]'
-  },
-  {
-    level: 'LVL 4',
-    title: 'Advocate Activation',
-    desc: 'Your strongest members join a private ambassador program and carry the project into their own networks.',
-    bar: 'from-[var(--accent-purple)] to-[var(--accent-purple)]',
-    badge: 'bg-[color-mix(in_srgb,var(--accent-purple)_10%,transparent)] border-[color-mix(in_srgb,var(--accent-purple)_30%,transparent)] text-[var(--accent-purple)]'
+    name: 'Discord', icon: 'chat',
+    rows: [
+      { aspect: 'Best for', text: 'Long-term builder and holder communities, support tickets and governance discussion' },
+      { aspect: 'Structure', text: 'Many topic channels, roles and gated areas inside one server' },
+      { aspect: 'Moderation', text: 'Fine-grained permissions, AutoMod and verification bots' },
+      { aspect: 'Engagement', text: 'Events, Stage channels, quests and role progression' }
+    ]
   }
 ];
 
-const platformRows = [
-  { aspect: 'Best for', telegram: 'Fast announcements, price-sensitive communities and markets where Telegram is the default chat app', discord: 'Long-term builder and holder communities, support tickets and governance discussion' },
-  { aspect: 'Structure', telegram: 'One main group plus announcement channel and local-language groups', discord: 'Many topic channels, roles and gated areas inside one server' },
-  { aspect: 'Moderation', telegram: 'Bots for spam, captcha and link filters; heavy impersonation risk', discord: 'Fine-grained permissions, AutoMod and verification bots' },
-  { aspect: 'Engagement', telegram: 'Quick AMAs, polls, launch-day chat', discord: 'Events, Stage channels, quests and role progression' }
-];
-
 const projectTypes = [
-  { title: 'Token launch & airdrops', desc: 'Pre-launch waitlists, Sybil-filtered quests and a launch-day moderation plan, so the community survives the moment the token goes live.' },
-  { title: 'DeFi & infrastructure protocols', desc: 'Technical support, documentation answers and governance channels for users who move real value and ask hard questions.' },
-  { title: 'NFT & GameFi communities', desc: 'Lore, events, holder roles and creator programs for communities that come for culture and stay for each other.' },
-  { title: 'Exchanges & wallets', desc: 'High-volume support, strict scam defense and clear escalation to your official support team.' },
-  { title: 'Fintech apps moving into Web3', desc: 'Education-first onboarding that teaches existing users about wallets and on-chain rewards without drowning them in jargon.' }
+  { icon: 'rocket', title: 'Token launch & airdrops', desc: 'Pre-launch waitlists, Sybil-filtered quests and a launch-day moderation plan, so the community survives the moment the token goes live.' },
+  { icon: 'layers', title: 'DeFi & infrastructure protocols', desc: 'Technical support, documentation answers and governance channels for users who move real value and ask hard questions.' },
+  { icon: 'palette', title: 'NFT & GameFi communities', desc: 'Lore, events, holder roles and creator programs for communities that come for culture and stay for each other.' },
+  { icon: 'bank', title: 'Exchanges & wallets', desc: 'High-volume support, strict scam defense and clear escalation to your official support team.' },
+  { icon: 'app', title: 'Fintech apps moving into Web3', desc: 'Education-first onboarding that teaches existing users about wallets and on-chain rewards without drowning them in jargon.' }
 ];
 
 const measures = [
-  { title: 'Active participants', desc: 'Members who post, react or join events, instead of total member count.' },
-  { title: 'Conversation quality', desc: 'Questions about the product and ecosystem, not only price and "wen" messages.' },
-  { title: 'Newcomer retention', desc: 'Whether new members are still around after their first weeks.' },
-  { title: 'Support response', desc: 'How quickly and how well questions are answered, and what keeps coming up.' },
-  { title: 'Sentiment', desc: 'The mood of the community over time, with early warning on emerging FUD.' },
-  { title: 'Ambassador output', desc: 'Content, translations and welcomes produced by your advocates.' }
+  { icon: 'pulse', title: 'Active participants', desc: 'Members who post, react or join events, instead of total member count.' },
+  { icon: 'msg', title: 'Conversation quality', desc: 'Questions about the product and ecosystem, not only price and "wen" messages.' },
+  { icon: 'repeat', title: 'Newcomer retention', desc: 'Whether new members are still around after their first weeks.' },
+  { icon: 'clock', title: 'Support response', desc: 'How quickly and how well questions are answered, and what keeps coming up.' },
+  { icon: 'chart', title: 'Sentiment', desc: 'The mood of the community over time, with early warning on emerging FUD.' },
+  { icon: 'star', title: 'Ambassador output', desc: 'Content, translations and welcomes produced by your advocates.' }
 ];
 
 const groundRules = [
@@ -137,11 +148,11 @@ const groundRules = [
 ];
 
 const markets = [
-  { name: 'Vietnam', href: '/blockchain-marketing-agency-vietnam/', anchor: 'blockchain marketing agency in Vietnam', desc: 'Vietnamese Telegram and Facebook communities run by our Ho Chi Minh City team.' },
-  { name: 'Singapore & Southeast Asia', href: '/blockchain-marketing-agency-singapore/', anchor: 'blockchain marketing agency in Singapore', desc: 'Regional communities, including Indonesian and Thai groups moderated in the local language.' },
-  { name: 'Dubai & UAE', href: '/blockchain-marketing-agency-dubai/', anchor: 'blockchain marketing agency in Dubai', desc: 'X and Telegram communities for projects building in the Gulf crypto scene.' },
-  { name: 'United States', href: '/blockchain-marketing-agency-usa/', anchor: 'blockchain marketing agency for the USA', desc: 'X and Discord communities moderated across US time zones, with clear rules for financial talk.' },
-  { name: 'Europe', href: '/blockchain-marketing-agency-europe/', anchor: 'blockchain marketing agency for Europe', desc: 'English-first communities for European audiences, moderated across European time zones.' }
+  { name: 'Vietnam', flag: 'vn', href: '/blockchain-marketing-agency-vietnam/', anchor: 'blockchain marketing agency in Vietnam', desc: 'Vietnamese Telegram and Facebook communities run by our Ho Chi Minh City team.' },
+  { name: 'Singapore & SEA', flag: 'sg', href: '/blockchain-marketing-agency-singapore/', anchor: 'blockchain marketing agency in Singapore', desc: 'Regional communities, including Indonesian and Thai groups moderated in the local language.' },
+  { name: 'Dubai & UAE', flag: 'ae', href: '/blockchain-marketing-agency-dubai/', anchor: 'blockchain marketing agency in Dubai', desc: 'X and Telegram communities for projects building in the Gulf crypto scene.' },
+  { name: 'United States', flag: 'us', href: '/blockchain-marketing-agency-usa/', anchor: 'blockchain marketing agency for the USA', desc: 'X and Discord communities moderated across US time zones, with clear rules for financial talk.' },
+  { name: 'Europe', flag: 'eu', href: '/blockchain-marketing-agency-europe/', anchor: 'blockchain marketing agency for Europe', desc: 'English-first communities for European audiences, moderated across European time zones.' }
 ];
 
 const related = [
@@ -224,8 +235,29 @@ const faqSchema = buildFaqSchema(faqs);
 
 const combinedSchema = [serviceSchema, faqSchema];
 
-const eyebrowCyan = 'inline-flex items-center gap-2 px-3 py-1 rounded-full border border-[color-mix(in_srgb,var(--accent-cyan)_20%,transparent)] bg-[color-mix(in_srgb,var(--accent-cyan)_5%,transparent)] mb-4';
-const h2Class = 'font-display text-3xl md:text-5xl font-black text-[var(--text-primary)]';
+// Galaxy for the hero (rotating star field, dark theme only).
+const FIELD = 2400;
+const stars = Array.from({ length: 140 }, () => {
+  const x = Math.round(Math.random() * FIELD);
+  const y = Math.round(Math.random() * FIELD);
+  const a = (Math.random() * 0.45 + 0.15).toFixed(2);
+  return `${x}px ${y}px rgba(255,255,255,${a})`;
+}).join(',');
+const twinkles = Array.from({ length: 6 }, () => ({
+  left: (Math.random() * 94 + 3).toFixed(1),
+  top: (Math.random() * 70 + 6).toFixed(1),
+  dur: (Math.random() * 4 + 3).toFixed(1),
+  delay: (Math.random() * 4).toFixed(1)
+}));
+
+const slug = (s: string) => s.toLowerCase().replace(/\s+/g, '-');
+const label = 'flex items-center gap-3 font-mono text-[11px] lg:text-xs uppercase tracking-[0.14em] text-[var(--text-secondary)] after:content-[""] after:h-px after:w-10 lg:after:w-16 after:bg-[var(--border-hover)]';
+const num = 'gradient-text-cyan font-bold text-[13px] lg:text-sm';
+const h2 = 'font-display font-bold text-[var(--text-primary)] text-[clamp(1.9rem,4vw,3.25rem)] leading-[1.06] tracking-[-0.035em]';
+const tile = 'cg-tile rounded-2xl border border-[var(--border-default)] bg-[var(--surface-soft)]';
+const ico = 'cg-ico shrink-0 w-10 h-10 lg:w-[46px] lg:h-[46px] rounded-xl lg:rounded-[14px] border border-[var(--border-hover)] flex items-center justify-center text-[var(--text-primary)]';
+const wrap = 'max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-0 pt-20 lg:pt-32';
+const svgProps = { fill: 'none', stroke: 'currentColor', 'stroke-width': '1.6', 'stroke-linecap': 'round', 'stroke-linejoin': 'round', viewBox: '0 0 24 24' };
 ---
 
 <BaseLayout
@@ -235,462 +267,511 @@ const h2Class = 'font-display text-3xl md:text-5xl font-black text-[var(--text-p
 >
   <BreadcrumbSchema items={breadcrumbs} />
 
-  <!-- SECTION 1: HERO (H1 = focus keyword) -->
-  <section class="relative min-h-[100vh] flex flex-col justify-center pt-32 pb-24 px-4 overflow-hidden bg-[var(--bg-primary)]">
-    <div class="absolute inset-0 pointer-events-none overflow-hidden" aria-hidden="true">
-      <div class="bg-orb bg-orb-cyan  w-[700px] h-[700px] absolute -top-40 -right-40 opacity-15"></div>
-      <div class="bg-orb bg-orb-purple w-[600px] h-[600px] absolute bottom-0 -left-40 opacity-12"></div>
-      <div class="grid-pattern absolute inset-0 opacity-20"></div>
-    </div>
+  <div class="cg relative overflow-hidden">
 
-    <div class="relative z-10 max-w-5xl mx-auto w-full text-center">
-      <div class="inline-flex items-center justify-center gap-2 mb-8 px-4 py-2 rounded-full border border-[color-mix(in_srgb,var(--accent-cyan)_25%,transparent)] bg-[color-mix(in_srgb,var(--accent-cyan)_5%,transparent)] backdrop-blur-md reveal">
-        <span class="w-2.5 h-2.5 rounded-full bg-[#57F287] shadow-[0_0_8px_rgba(87,242,135,0.8)] animate-pulse" aria-hidden="true"></span>
-        <span class="font-mono text-sm text-[var(--accent-cyan)] font-bold tracking-widest uppercase">LFG // Online</span>
-      </div>
-
-      <h1 class="font-display font-black max-w-5xl mx-auto reveal">
-        <span class="block text-[clamp(2.5rem,6vw,5rem)] leading-[1.05] tracking-tight text-[var(--text-primary)] mb-2">
-          Crypto &amp; Web3
-        </span>
-        <span class="block text-[clamp(2.5rem,6vw,5rem)] leading-[1.05] tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-[var(--accent-cyan)] to-[var(--accent-purple)]" style="filter: drop-shadow(0 0 18px rgba(0,200,240,0.3));">
-          Community Management Agency
-        </span>
-      </h1>
-
-      <div class="max-w-2xl mx-auto mt-8 mb-12 p-6 bg-[var(--bg-glass)] backdrop-blur-md rounded-2xl border border-[var(--border-default)] shadow-2xl reveal text-left relative overflow-hidden">
-        <div class="absolute left-0 top-0 bottom-0 w-1 bg-gradient-to-b from-[var(--accent-cyan)] to-[var(--accent-purple)] rounded-l-full" aria-hidden="true"></div>
-        <p class="font-display text-lg md:text-xl font-bold text-[var(--text-primary)] pl-2 mb-2">
-          A community that grows your project, not just a group that gets bigger.
-        </p>
-        <p class="font-body text-base text-[var(--text-secondary)] leading-[1.75] pl-2">
-          We run Telegram and Discord communities for crypto, DeFi, NFT and fintech projects: moderation, support, quests, AMAs and ambassador programs, with Sybil defense built in from day one.
-        </p>
-      </div>
-
-      <div class="flex justify-center reveal">
-        <a
-          href="/contact/"
-          class="relative inline-flex items-center gap-3 px-8 py-4 rounded-xl font-bold text-base text-[var(--bg-primary)] bg-gradient-to-r from-[var(--accent-cyan)] to-[var(--accent-purple)] shadow-[0_8px_28px_rgba(0,200,240,0.35)] hover:shadow-[0_8px_36px_rgba(0,200,240,0.5)] hover:-translate-y-1 transition-all duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-cyan)]"
-        >
-          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
-          Scale Your Community
-        </a>
-      </div>
-
-      <ul class="mt-16 grid grid-cols-1 sm:grid-cols-3 gap-4 reveal" aria-label="Channels we manage">
-        {channels.map((c) => (
-          <li class="channel-card">
-            <span class="channel-icon" aria-hidden="true">
-              {c.icon === 'send' && (
-                <svg class="w-5 h-5 text-[var(--accent-cyan)]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M22 2 11 13M22 2l-7 20-4-9-9-4 20-7Z"/></svg>
-              )}
-              {c.icon === 'chat' && (
-                <svg class="w-5 h-5 text-[var(--accent-cyan)]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-              )}
-              {c.icon === 'spark' && (
-                <svg class="w-5 h-5 text-[var(--accent-cyan)]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M5.6 18.4l2.8-2.8M15.6 8.4l2.8-2.8"/></svg>
-              )}
-            </span>
-            <span class="channel-label">{c.label}</span>
-            <span class="channel-note">{c.note}</span>
-          </li>
+    <!-- HERO (H1 = focus keyword; no entrance on the H1 so it renders at once for LCP) -->
+    <section class="cg-hero relative" aria-label="Community management">
+      <div class="cg-sky" aria-hidden="true">
+        <div class="cg-field"><span style={`box-shadow:${stars}`}></span></div>
+        <div class="cg-nebula"></div>
+        {twinkles.map((t) => (
+          <span class="cg-twinkle" style={`left:${t.left}%;top:${t.top}%;animation-duration:${t.dur}s;animation-delay:${t.delay}s`}></span>
         ))}
-      </ul>
-    </div>
+        <div class="cg-vignette"></div>
+      </div>
 
-    <div class="absolute bottom-0 left-0 w-full pointer-events-none text-[var(--bg-secondary)]" aria-hidden="true">
-      <svg viewBox="0 0 1440 80" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-full block" preserveAspectRatio="none">
-        <path d="M0,40 C360,80 1080,0 1440,40 L1440,80 L0,80 Z" fill="currentColor"/>
-      </svg>
-    </div>
-  </section>
+      <div class="relative z-10 max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-10 pt-28 lg:pt-36 pb-16 lg:pb-24 flex flex-col gap-12 lg:gap-14">
+        <div class="grid grid-cols-1 lg:grid-cols-[1fr_560px] gap-12 lg:gap-16 lg:items-center">
+          <div class="flex flex-col gap-6 lg:gap-[26px]">
+            <p class="cg-glass cg-eyebrow self-start"><span class="cg-live" aria-hidden="true"></span>LFG // Online</p>
+            <h1 class="font-display font-bold text-[clamp(2.25rem,3.9vw,3.5rem)] leading-[1.05] tracking-[-0.045em]">
+              <span class="block text-[var(--cg-dim)]">Crypto &amp; Web3</span>
+              <span class="key-silver block">Community Management Agency</span>
+            </h1>
+            <div class="cg-glass rounded-[20px] lg:rounded-[22px] p-5 lg:px-[26px] lg:py-6 flex flex-col gap-2.5 lg:gap-3">
+              <p class="font-display text-[19px] lg:text-[22px] leading-[1.3] tracking-[-0.02em] text-[var(--text-primary)]">A community that grows your project, not just a group that gets bigger.</p>
+              <p class="font-body text-[15px] lg:text-base leading-[1.65] text-[var(--cg-sub)]">We run Telegram and Discord communities for crypto, DeFi, NFT and fintech projects: moderation, support, quests, AMAs and ambassador programs, with Sybil defense built in from day one.</p>
+            </div>
+            <div>
+              <a href="/contact/" class="cg-btn">
+                Scale your community
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+              </a>
+            </div>
+          </div>
 
-  <!-- SECTION 2: DEFINITION -->
-  <section class="py-24 bg-[var(--bg-secondary)] relative z-10">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
-      <div class="lg:col-span-5 reveal">
-        <div class={eyebrowCyan}>
-          <span class="w-1.5 h-1.5 rounded-full bg-[var(--accent-cyan)]" aria-hidden="true"></span>
-          <span class="text-xs font-mono font-medium text-[var(--accent-cyan)] uppercase tracking-widest">The Basics</span>
+          <!-- Illustrative live room (decorative) -->
+          <div class="cg-glass cg-room rounded-[22px] lg:rounded-[26px] overflow-hidden" aria-hidden="true">
+            <div class="flex items-center justify-between px-[18px] lg:px-[22px] py-3.5 lg:py-4 border-b border-[var(--border-default)]">
+              <span class="font-mono text-[12.5px] lg:text-[13px] text-[var(--text-primary)]"><span class="text-[var(--text-secondary)]">#</span> general</span>
+              <span class="flex items-center gap-2 font-mono text-[9px] lg:text-[10px] tracking-[0.12em] text-[var(--text-secondary)]"><span class="cg-dot"></span>LIVE · ILLUSTRATIVE</span>
+            </div>
+            <div class="p-[18px] lg:p-[22px] flex flex-col gap-3.5 lg:gap-4 min-h-[320px] lg:min-h-[340px]">
+              {room.map((m, i) => (
+                <div class={`cg-msg cg-msg--${i + 1} flex gap-2.5 lg:gap-3 items-start`}>
+                  <span class="cg-av">{m.av}</span>
+                  <span class="flex flex-col gap-[5px]">
+                    <span class="font-mono text-[10.5px] lg:text-[11px] text-[var(--text-secondary)]">{m.who}{m.role && <span class="cg-role">{m.role}</span>}</span>
+                    <span class="cg-bub">{m.text}</span>
+                  </span>
+                </div>
+              ))}
+            </div>
+            <div class="mx-[18px] lg:mx-[22px] mb-[18px] lg:mb-[22px] h-[42px] lg:h-11 rounded-full border border-[var(--border-hover)] bg-[var(--surface-soft)] flex items-center px-4 lg:px-[18px] gap-2">
+              <span class="text-[13px] text-[var(--text-secondary)]">Message #general</span>
+              <span class="ml-auto flex gap-1"><span class="cg-type"></span><span class="cg-type" style="animation-delay:.2s"></span><span class="cg-type" style="animation-delay:.4s"></span></span>
+            </div>
+          </div>
         </div>
-        <h2 class={h2Class}>What Crypto Community Management Covers</h2>
-      </div>
-      <div class="lg:col-span-7 space-y-5 font-body text-lg text-[var(--text-secondary)] leading-relaxed">
-        <p class="text-[var(--text-primary)] text-xl">
-          Crypto community management is the daily work of turning a Telegram group or Discord server into a place people want to return to. As a Web3 community management agency, Fintech24h moderates, answers questions, runs events and quests, and builds ambassador programs, so your members learn the product, trust the team and invite others.
-        </p>
-        <p>
-          A crypto community is not a fan page. It is your support desk, your feedback loop, your first line of defense against scams and FUD, and often the place where investors decide whether a project is alive. That is why the work needs real people who understand both the technology and the culture.
-        </p>
-        <p>
-          We work with token projects, DeFi protocols, NFT and GameFi teams, exchanges, wallets and fintech companies moving into Web3, from the first week of a new server to communities that need a reset after a hard market.
-        </p>
-      </div>
-    </div>
-  </section>
 
-  <!-- SECTION 3: THE PROBLEM (chat bubbles type in once, in order) -->
-  <section class="py-20 bg-[var(--bg-primary)] relative z-10 border-t border-[var(--border-subtle)]">
-    <div class="max-w-4xl mx-auto px-4">
-      <div class="text-center mb-16 reveal">
-        <div class={eyebrowCyan}>
-          <span class="w-1.5 h-1.5 rounded-full bg-[var(--accent-cyan)]" aria-hidden="true"></span>
-          <span class="text-xs font-mono font-medium text-[var(--accent-cyan)] uppercase tracking-widest">Real Conversations</span>
+        <ul class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-4" aria-label="Channels we manage">
+          {channels.map((c) => (
+            <li class="cg-glass cg-chan flex items-center gap-3.5 lg:gap-4 px-[18px] py-4 lg:px-6 lg:py-5 rounded-[18px] lg:rounded-[20px]">
+              <span class={ico} aria-hidden="true"><svg class="w-5 h-5 lg:w-[21px] lg:h-[21px]" {...svgProps} stroke-width="1.7"><path d={icon[c.icon]} /></svg></span>
+              <span class="flex flex-col gap-1">
+                <span class="font-display font-bold text-lg lg:text-xl text-[var(--text-primary)]">{c.label}</span>
+                <span class="font-body text-[13.5px] lg:text-sm text-[var(--text-secondary)]">{c.note}</span>
+              </span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+
+    <!-- 01 THE BASICS -->
+    <section class={wrap}>
+      <div class="reveal grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 lg:items-start">
+        <div class="lg:col-span-5 flex flex-col gap-5 lg:gap-[26px]">
+          <p class={label}><b class={num}>01</b> The basics</p>
+          <h2 class={h2}>What crypto community management covers</h2>
+          <ul class="flex flex-wrap gap-2 lg:gap-2.5" aria-label="Who we work with">
+            {workWith.map((w) => (
+              <li class="inline-flex items-center gap-2 lg:gap-2.5 h-9 lg:h-[38px] px-3.5 lg:px-4 rounded-full border border-[var(--border-hover)] bg-[var(--surface-soft)] font-mono text-[10.5px] lg:text-[11px] uppercase tracking-[0.08em] text-[var(--text-primary)]"><span class="w-1.5 h-1.5 rounded-full bg-[var(--text-primary)]" aria-hidden="true"></span>{w}</li>
+            ))}
+          </ul>
         </div>
-        <h2 class={h2Class}>Why Most Crypto Communities Die</h2>
+        <div class="lg:col-span-7 flex flex-col gap-6 lg:gap-[26px]">
+          <p class="font-display font-medium text-[clamp(1.25rem,2.2vw,1.75rem)] leading-[1.36] tracking-[-0.02em] text-[var(--text-primary)]">
+            Crypto community management is the daily work of turning a Telegram group or Discord server into a place people want to return to. As a Web3 community management agency, Fintech24h moderates, answers questions, runs events and quests, and builds ambassador programs, so your members learn the product, trust the team and invite others.
+          </p>
+          <p class="font-body text-[15.5px] lg:text-[17px] leading-[1.65] text-[var(--text-secondary)]">
+            A crypto community is not a fan page. It is your support desk, your feedback loop, your first line of defense against scams and FUD, and often the place where investors decide whether a project is alive. That is why the work needs real people who understand both the technology and the culture. We work with token projects, DeFi protocols, NFT and GameFi teams, exchanges, wallets and fintech companies moving into Web3, from the first week of a new server to communities that need a reset after a hard market.
+          </p>
+        </div>
       </div>
+    </section>
 
-      <div class="chat-thread flex flex-col gap-5 reveal">
+    <!-- 02 WHY COMMUNITIES DIE -->
+    <section class={wrap}>
+      <div class="reveal flex flex-col gap-5 lg:items-center lg:text-center mb-10 lg:mb-14">
+        <p class={label}><b class={num}>02</b> Real conversations</p>
+        <h2 class={h2}>Why most crypto communities die</h2>
+      </div>
+      <div class="cg-thread max-w-[880px] mx-auto flex flex-col gap-3.5 lg:gap-[18px]">
         {chat.map((msg) => (
-          <div class={`chat-msg flex ${msg.isUser ? 'justify-end' : 'justify-start'}`}>
+          <div class={`reveal flex ${msg.isUser ? 'justify-end' : 'justify-start'}`}>
             {msg.isUser ? (
-              <div class="max-w-[85%] md:max-w-[70%] p-5 rounded-2xl rounded-tr-sm border border-[color-mix(in_srgb,var(--accent-cyan)_25%,transparent)] bg-gradient-to-br from-[color-mix(in_srgb,var(--accent-cyan)_12%,transparent)] to-[color-mix(in_srgb,var(--accent-purple)_10%,transparent)] backdrop-blur-md shadow-[0_4px_20px_rgba(0,200,240,0.08)]">
-                <span class="block text-xs font-mono text-[var(--accent-cyan)] mb-1.5 tracking-wider">Fintech24h</span>
-                <p class="font-body text-base leading-relaxed text-[var(--text-primary)]">{msg.text}</p>
+              <div class="cg-glass max-w-[88%] lg:max-w-[640px] px-[18px] py-4 lg:px-[26px] lg:py-[22px] rounded-[20px_6px_20px_20px] lg:rounded-[22px_6px_22px_22px]">
+                <span class="block mb-[7px] lg:mb-2 font-mono text-[10.5px] lg:text-[11px] uppercase tracking-[0.14em] text-[var(--text-primary)]">Fintech24h</span>
+                <p class="font-body text-[15px] lg:text-[17px] leading-[1.6] text-[var(--text-primary)]">{msg.text}</p>
               </div>
             ) : (
-              <div class="max-w-[85%] md:max-w-[70%] p-5 rounded-2xl rounded-tl-sm border border-[var(--border-default)] bg-[var(--bg-secondary)]">
-                <span class="block text-xs font-mono text-[var(--text-muted)] mb-1.5 tracking-wider">Client</span>
-                <p class="font-body text-base leading-relaxed text-[var(--text-secondary)]">{msg.text}</p>
+              <div class="max-w-[88%] lg:max-w-[640px] px-[18px] py-4 lg:px-[26px] lg:py-[22px] rounded-[6px_20px_20px_20px] lg:rounded-[6px_22px_22px_22px] border border-[var(--border-default)] bg-[var(--surface-soft)]">
+                <span class="block mb-[7px] lg:mb-2 font-mono text-[10.5px] lg:text-[11px] uppercase tracking-[0.14em] text-[var(--text-secondary)]">Client</span>
+                <p class="font-body text-[15px] lg:text-[17px] leading-[1.6] text-[var(--text-secondary)]">{msg.text}</p>
               </div>
             )}
           </div>
         ))}
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- SECTION 4: SERVICES -->
-  <section class="py-24 bg-[var(--bg-secondary)] relative z-10 border-t border-[var(--border-subtle)]">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="text-center mb-16 reveal">
-        <div class={eyebrowCyan}>
-          <span class="w-1.5 h-1.5 rounded-full bg-[var(--accent-cyan)]" aria-hidden="true"></span>
-          <span class="text-xs font-mono font-medium text-[var(--accent-cyan)] uppercase tracking-widest">What We Run</span>
+    <!-- 03 SERVICES (bento) -->
+    <section class={wrap}>
+      <div class="reveal flex flex-col lg:flex-row lg:justify-between lg:items-end gap-5 lg:gap-10 mb-10 lg:mb-14">
+        <div class="flex flex-col gap-5">
+          <p class={label}><b class={num}>03</b> What we run</p>
+          <h2 class={h2}>Our community management services</h2>
         </div>
-        <h2 class={h2Class}>Our Community Management Services</h2>
-        <p class="mt-6 font-body text-lg text-[var(--text-secondary)] leading-relaxed max-w-2xl mx-auto">
-          Take the full program or only the parts your team cannot cover in-house.
-        </p>
+        <p class="font-body text-base lg:text-[17px] leading-relaxed text-[var(--text-secondary)] lg:max-w-[360px]">Take the full program or only the parts your team cannot cover in-house.</p>
       </div>
-
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-        {services.map((item) => (
-          <div class="relative bg-[var(--bg-glass)] rounded-2xl p-6 md:p-7 border border-[var(--border-default)] hover:border-[color-mix(in_srgb,var(--accent-cyan)_25%,transparent)] transition-colors duration-300">
-            <h3 class="font-display text-lg font-bold text-[var(--text-primary)] mb-3">{item.title}</h3>
-            <p class="font-body text-base text-[var(--text-secondary)] leading-relaxed">{item.desc}</p>
-          </div>
-        ))}
-      </div>
-    </div>
-  </section>
-
-  <!-- SECTION 5: GROWTH FUNNEL (gamified levels; bars fill once) -->
-  <section class="py-24 bg-[var(--bg-primary)] relative z-10">
-    <div class="absolute inset-0 pointer-events-none" aria-hidden="true">
-      <div class="bg-orb bg-orb-purple w-[500px] h-[500px] absolute top-20 right-0 opacity-10"></div>
-      <div class="grid-pattern absolute inset-0 opacity-15"></div>
-    </div>
-
-    <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="text-center mb-20 reveal">
-        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-[color-mix(in_srgb,var(--accent-purple)_20%,transparent)] bg-[color-mix(in_srgb,var(--accent-purple)_5%,transparent)] mb-4">
-          <span class="w-1.5 h-1.5 rounded-full bg-[var(--accent-purple)]" aria-hidden="true"></span>
-          <span class="text-xs font-mono font-medium text-[var(--accent-purple)] uppercase tracking-widest">Growth Framework</span>
-        </div>
-        <h2 class={h2Class}>The Web3 Community Growth Funnel</h2>
-      </div>
-
-      <div class="funnel grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 reveal">
-        {funnel.map((item) => (
-          <div class="relative bg-[var(--bg-glass)] rounded-2xl p-6 border border-[var(--border-default)] hover:border-[color-mix(in_srgb,var(--accent-cyan)_25%,transparent)] hover:-translate-y-1 transition-all duration-300 overflow-hidden group">
-            <div class={`funnel-bar absolute top-0 left-0 w-full h-[2px] bg-gradient-to-r ${item.bar}`} aria-hidden="true"></div>
-            <div class="absolute inset-0 bg-gradient-to-br from-[color-mix(in_srgb,var(--accent-cyan)_3%,transparent)] to-[color-mix(in_srgb,var(--accent-purple)_3%,transparent)] opacity-0 group-hover:opacity-100 transition-opacity duration-300 rounded-2xl pointer-events-none" aria-hidden="true"></div>
-            <div class={`w-12 h-12 rounded-xl flex items-center justify-center font-black text-xs mb-6 border ${item.badge}`} aria-hidden="true">
-              {item.level}
+      <div class="grid grid-cols-1 lg:grid-cols-4 lg:auto-rows-[minmax(270px,auto)] gap-3 lg:gap-5">
+        {services.map((s) => (
+          s.big ? (
+            <div class="cg-glass reveal lg:col-span-2 rounded-[22px] lg:rounded-[26px] p-6 lg:p-9 flex flex-col gap-4 overflow-hidden">
+              <span class="shrink-0 w-[50px] h-[50px] lg:w-[52px] lg:h-[52px] rounded-[14px] border border-[var(--border-hover)] flex items-center justify-center text-[var(--text-primary)]" aria-hidden="true"><svg class="w-6 h-6" {...svgProps} stroke-width="1.5"><path d={icon[s.icon]} /></svg></span>
+              <h3 class="font-display font-bold text-[1.3125rem] lg:text-[1.75rem] leading-[1.15] text-[var(--text-primary)]">{s.title}</h3>
+              <p class="font-body text-[14.5px] lg:text-[16.5px] leading-[1.6] text-[var(--text-secondary)]">{s.desc}</p>
+              <ul class="lg:mt-auto flex flex-wrap gap-2">
+                {s.tags.map((t) => (
+                  <li class="inline-flex items-center h-7 lg:h-[30px] px-3 rounded-full border border-[var(--border-hover)] font-mono text-[9.5px] lg:text-[10px] uppercase tracking-[0.1em] text-[var(--text-primary)]">{t}</li>
+                ))}
+              </ul>
             </div>
-            <h3 class="font-display text-xl font-bold text-[var(--text-primary)] mb-3">{item.title}</h3>
-            <p class="text-[var(--text-secondary)] font-body text-base leading-relaxed">{item.desc}</p>
-          </div>
-        ))}
-      </div>
-    </div>
-  </section>
-
-  <!-- SECTION 6: TELEGRAM VS DISCORD -->
-  <section class="py-24 bg-[var(--bg-secondary)] relative z-10 border-t border-[var(--border-subtle)]">
-    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="text-center mb-12 reveal">
-        <div class={eyebrowCyan}>
-          <span class="w-1.5 h-1.5 rounded-full bg-[var(--accent-cyan)]" aria-hidden="true"></span>
-          <span class="text-xs font-mono font-medium text-[var(--accent-cyan)] uppercase tracking-widest">Choosing Channels</span>
-        </div>
-        <h2 class={h2Class}>Telegram or Discord for Your Crypto Community?</h2>
-        <p class="mt-6 font-body text-lg text-[var(--text-secondary)] leading-relaxed max-w-2xl mx-auto">
-          Most projects need both, used for different jobs. This is how we usually split them.
-        </p>
-      </div>
-
-      <div class="overflow-x-auto rounded-2xl border border-[var(--border-default)] bg-[var(--bg-glass)]">
-        <table class="w-full min-w-[560px] text-left font-body text-base">
-          <caption class="sr-only">Telegram compared with Discord for crypto community management</caption>
-          <thead>
-            <tr class="border-b border-[var(--border-default)]">
-              <th scope="col" class="p-5 font-mono text-xs uppercase tracking-widest text-[var(--text-muted)] w-1/5"><span class="sr-only">Aspect</span></th>
-              <th scope="col" class="p-5 font-display text-lg font-bold text-[var(--text-primary)]">Telegram</th>
-              <th scope="col" class="p-5 font-display text-lg font-bold text-[var(--text-primary)]">Discord</th>
-            </tr>
-          </thead>
-          <tbody>
-            {platformRows.map((row) => (
-              <tr class="border-b border-[var(--border-subtle)] last:border-b-0 align-top">
-                <th scope="row" class="p-5 font-mono text-xs uppercase tracking-widest text-[var(--accent-cyan)]">{row.aspect}</th>
-                <td class="p-5 text-[var(--text-secondary)] leading-relaxed">{row.telegram}</td>
-                <td class="p-5 text-[var(--text-secondary)] leading-relaxed">{row.discord}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    </div>
-  </section>
-
-  <!-- SECTION 7: BY PROJECT TYPE -->
-  <section class="py-24 bg-[var(--bg-primary)] relative z-10">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="text-center mb-16 reveal">
-        <div class={eyebrowCyan}>
-          <span class="w-1.5 h-1.5 rounded-full bg-[var(--accent-cyan)]" aria-hidden="true"></span>
-          <span class="text-xs font-mono font-medium text-[var(--accent-cyan)] uppercase tracking-widest">Who It Is For</span>
-        </div>
-        <h2 class={h2Class}>Community Management by Project Type</h2>
-      </div>
-      <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-5 gap-4">
-        {projectTypes.map((item) => (
-          <div class="bg-[var(--bg-glass)] rounded-2xl p-6 border border-[var(--border-default)]">
-            <h3 class="font-display text-lg font-bold text-[var(--text-primary)] mb-3">{item.title}</h3>
-            <p class="font-body text-base text-[var(--text-secondary)] leading-relaxed">{item.desc}</p>
-          </div>
-        ))}
-      </div>
-    </div>
-  </section>
-
-  <!-- SECTION 8: HEALTH METRICS + GROUND RULES -->
-  <section class="py-24 bg-[var(--bg-secondary)] relative z-10 border-t border-[var(--border-subtle)]">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-12">
-      <div class="lg:col-span-7">
-        <div class="mb-10 reveal">
-          <div class={eyebrowCyan}>
-            <span class="w-1.5 h-1.5 rounded-full bg-[var(--accent-cyan)]" aria-hidden="true"></span>
-            <span class="text-xs font-mono font-medium text-[var(--accent-cyan)] uppercase tracking-widest">Reporting</span>
-          </div>
-          <h2 class={h2Class}>How We Measure Community Health</h2>
-          <p class="mt-6 font-body text-lg text-[var(--text-secondary)] leading-relaxed">
-            Member count is the easiest number in crypto to fake. We report on the signals that show a community is alive.
-          </p>
-        </div>
-        <dl class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          {measures.map((m) => (
-            <div class="bg-[var(--bg-glass)] rounded-xl p-5 border border-[var(--border-default)]">
-              <dt class="font-display text-base font-bold text-[var(--text-primary)] mb-1">{m.title}</dt>
-              <dd class="font-body text-base text-[var(--text-secondary)] leading-relaxed">{m.desc}</dd>
+          ) : (
+            <div class={`${tile} reveal ${s.wide ? 'lg:col-span-2' : ''} p-5 lg:p-[26px] flex gap-4 lg:flex-col lg:gap-3.5`}>
+              <span class={ico} aria-hidden="true"><svg class="w-5 h-5 lg:w-[21px] lg:h-[21px]" {...svgProps}><path d={icon[s.icon]} /></svg></span>
+              <div class="flex flex-col gap-2 lg:gap-3.5 min-w-0">
+                <h3 class="font-display font-bold text-lg lg:text-xl leading-[1.2] text-[var(--text-primary)]">{s.title}</h3>
+                <p class="font-body text-[14.5px] leading-relaxed text-[var(--text-secondary)]">{s.desc}</p>
+              </div>
             </div>
-          ))}
-        </dl>
+          )
+        ))}
       </div>
-      <aside class="lg:col-span-5 self-start relative bg-[var(--bg-glass)] backdrop-blur-md rounded-2xl border border-[color-mix(in_srgb,var(--accent-cyan)_25%,transparent)] p-8 overflow-hidden">
-        <div class="absolute left-0 top-0 bottom-0 w-1 bg-gradient-to-b from-[var(--accent-cyan)] to-[var(--accent-purple)]" aria-hidden="true"></div>
-        <h3 class="font-display text-2xl font-bold text-[var(--text-primary)] mb-6">Our Ground Rules</h3>
-        <ul class="space-y-4">
-          {groundRules.map((rule) => (
-            <li class="flex gap-3 font-body text-base text-[var(--text-secondary)] leading-relaxed">
-              <svg class="w-5 h-5 mt-0.5 shrink-0 text-[var(--color-success)]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m5 13 4 4L19 7"/></svg>
-              <span>{rule}</span>
+    </section>
+
+    <!-- 04 GROWTH FUNNEL -->
+    <section class={wrap}>
+      <div class="reveal flex flex-col gap-5 lg:items-center lg:text-center mb-10 lg:mb-[70px]">
+        <p class={label}><b class={num}>04</b> Growth framework</p>
+        <h2 class={h2}>The Web3 community growth funnel</h2>
+      </div>
+      <div class="cg-funnel reveal relative">
+        <div class="hidden lg:block absolute left-7 right-7 top-[27px] h-0.5 bg-[var(--border-default)]" aria-hidden="true"><div class="cg-xp absolute left-0 top-0 h-0.5 w-full bg-[var(--text-primary)]"></div></div>
+        <div class="lg:hidden absolute left-[7px] top-2.5 bottom-2.5 w-0.5 bg-[var(--border-default)]" aria-hidden="true"><div class="cg-xp-v w-0.5 h-full bg-[var(--text-primary)]"></div></div>
+        <ol class="relative grid grid-cols-1 lg:grid-cols-4 gap-3.5 lg:gap-5">
+          {funnel.map((f, i) => (
+            <li class="relative pl-[30px] lg:pl-0 flex flex-col lg:gap-6">
+              <span class="lg:hidden absolute left-0 top-6 w-4 h-4 rounded-full bg-[var(--bg-primary)] border-2 border-[var(--text-primary)]" aria-hidden="true"></span>
+              <span class={`cg-node cg-node--${i + 1} hidden lg:flex w-14 h-14 rounded-full border border-[var(--border-hover)] items-center justify-center font-mono text-[11px] tracking-[0.08em] font-medium`} aria-hidden="true">{f.level}</span>
+              <div class={`${tile} p-[22px] lg:p-7 lg:min-h-[270px] flex flex-col gap-2.5 lg:gap-3.5`}>
+                <div class="flex items-center gap-3.5"><span class={ico} aria-hidden="true"><svg class="w-5 h-5 lg:w-[21px] lg:h-[21px]" {...svgProps}><path d={icon[f.icon]} /></svg></span><span class="lg:hidden font-mono text-[11px] tracking-[0.14em] text-[var(--text-secondary)]">{f.level}</span></div>
+                <h3 class="font-display font-bold text-xl lg:text-[22px] leading-[1.2] text-[var(--text-primary)]">{f.title}</h3>
+                <p class="font-body text-[14.5px] lg:text-[15px] leading-relaxed text-[var(--text-secondary)]">{f.desc}</p>
+              </div>
             </li>
           ))}
-        </ul>
-      </aside>
-    </div>
-  </section>
-
-  <!-- Related program: DealMakers' Club, a curated community run the same way. -->
-  <section class="pt-16 pb-4 bg-[var(--bg-primary)] border-t border-[var(--border-subtle)]">
-    <div class="max-w-4xl mx-auto px-4">
-      <a href="/dealmakers/" class="group flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 bg-[var(--bg-glass)] border border-[var(--border-default)] rounded-2xl backdrop-blur-md px-6 py-5 hover:border-[color-mix(in_srgb,var(--accent-cyan)_25%,transparent)] transition-colors duration-300 reveal">
-        <p class="font-body text-base text-[var(--text-secondary)] leading-relaxed">
-          <span class="text-[var(--accent-cyan)] font-mono text-xs uppercase tracking-widest mr-2">Related program</span>
-          Want to see this playbook running live? Check out <span class="text-[var(--text-primary)] font-medium">Fintech24h DealMakers&rsquo; Club</span>, our own curated, moderated community for Web3 and fintech decision-makers.
-        </p>
-        <span class="shrink-0 font-display text-sm font-bold text-[var(--accent-cyan)] group-hover:text-[var(--text-primary)] transition-colors">Explore &rarr;</span>
-      </a>
-    </div>
-  </section>
-
-  <!-- SECTION 9: MARKETS -->
-  <section class="py-20 bg-[var(--bg-primary)] relative z-10">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="text-center mb-12 reveal">
-        <h2 class={h2Class}>Community Management Across Asia, the Middle East, the US &amp; Europe</h2>
-        <p class="mt-6 font-body text-lg text-[var(--text-secondary)] leading-relaxed max-w-2xl mx-auto">
-          Global English communities run from Ho Chi Minh City, with native-speaking moderators for the markets where local groups matter.
-        </p>
+        </ol>
       </div>
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 md:[&>*:last-child]:col-span-2 lg:[&>*:last-child]:col-span-1 gap-4">
-        {markets.map((m) => (
-          <div class="bg-[var(--bg-glass)] rounded-2xl p-6 border border-[var(--border-default)]">
-            <h3 class="font-display text-lg font-bold text-[var(--text-primary)] mb-2">{m.name}</h3>
-            <p class="font-body text-base text-[var(--text-secondary)] leading-relaxed mb-4">{m.desc}</p>
-            <a href={m.href} class={`font-body text-base ${linkClass}`}>Our {m.anchor}</a>
+    </section>
+
+    <!-- 05 TELEGRAM VS DISCORD (a real table, styled as two glass panels on desktop) -->
+    <section class={wrap}>
+      <div class="reveal flex flex-col gap-5 lg:items-center lg:text-center mb-10 lg:mb-14">
+        <p class={label}><b class={num}>05</b> Choosing channels</p>
+        <h2 class={`${h2} max-w-3xl`}>Telegram or Discord for your crypto community?</h2>
+        <p class="font-body text-base lg:text-lg leading-relaxed text-[var(--text-secondary)] max-w-[34rem]">Most projects need both, used for different jobs. This is how we usually split them.</p>
+      </div>
+      <div class="reveal grid grid-cols-1 lg:grid-cols-2 gap-3.5 lg:gap-6">
+        {platforms.map((p) => (
+          <div class="cg-glass rounded-[22px] lg:rounded-[26px] p-6 lg:p-9 flex flex-col">
+            <div class="flex items-center gap-3 lg:gap-3.5 pb-3.5 lg:pb-5"><span class={`${ico} text-[var(--text-primary)]`} aria-hidden="true"><svg class="w-5 h-5 lg:w-[22px] lg:h-[22px]" {...svgProps} stroke-width="1.7"><path d={icon[p.icon]} /></svg></span><h3 class="font-display font-bold text-2xl lg:text-[28px] text-[var(--text-primary)]">{p.name}</h3></div>
+            <dl>
+              {p.rows.map((r) => (
+                <div class="py-3.5 lg:py-[18px] border-t border-[var(--border-default)] flex flex-col gap-1.5 lg:gap-2">
+                  <dt class="font-mono text-[10.5px] lg:text-[11px] uppercase tracking-[0.16em] text-[var(--text-secondary)]">{r.aspect}</dt>
+                  <dd class="font-body text-[15px] lg:text-base leading-[1.55] text-[var(--text-primary)]">{r.text}</dd>
+                </div>
+              ))}
+            </dl>
           </div>
         ))}
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- SECTION 10: FAQ (Discord channel style; channel list jumps to answers) -->
-  <section class="py-20 bg-[var(--bg-secondary)] border-t border-[var(--border-subtle)]">
-    <div class="max-w-5xl mx-auto px-4 flex flex-col md:flex-row gap-10">
-      <div class="w-full md:w-1/3 md:sticky md:top-28 self-start reveal">
-        <p class="font-mono text-base font-bold text-[var(--text-secondary)] mb-2"><span class="text-[var(--accent-cyan)]" aria-hidden="true">#</span> faq-channel</p>
-        <h2 class="font-display text-2xl md:text-3xl font-black text-[var(--text-primary)] mb-6">Crypto Community Management FAQ</h2>
-        <nav aria-label="FAQ topics" class="space-y-1 border-l-2 border-[var(--border-default)] pl-3">
-          {faqs.map((faq, i) => (
-            <a href={`#faq-${i + 1}`} class="block py-1.5 px-3 rounded-lg text-sm text-[var(--text-secondary)] hover:text-[var(--accent-cyan)] hover:bg-[color-mix(in_srgb,var(--accent-cyan)_8%,transparent)] transition-colors duration-200">
-              <span class="font-mono text-[var(--text-muted)] mr-1" aria-hidden="true">#</span>{faq.topic.toLowerCase().replace(/\s+/g, '-')}
-            </a>
-          ))}
-        </nav>
+    <!-- 06 BY PROJECT TYPE -->
+    <section class={wrap}>
+      <div class="reveal flex flex-col gap-5 lg:items-center lg:text-center mb-10 lg:mb-14">
+        <p class={label}><b class={num}>06</b> Who it is for</p>
+        <h2 class={h2}>Community management by project type</h2>
       </div>
-
-      <div class="w-full md:w-2/3 space-y-3">
-        {faqs.map((faq, i) => (
-          <details id={`faq-${i + 1}`} class="bg-[var(--bg-primary)] rounded-xl border border-[var(--border-default)] group scroll-mt-28">
-            <summary class="flex justify-between items-center p-5 cursor-pointer list-none rounded-xl">
-              <h3 class="faq-q flex items-start gap-2 font-display text-base md:text-lg font-bold text-[var(--text-primary)] group-hover:text-[var(--accent-cyan)] transition-colors duration-200">
-                <span class="text-[var(--text-muted)] font-mono" aria-hidden="true">Q:</span>
-                <span>{faq.q}</span>
-              </h3>
-              <svg class="w-4 h-4 text-[var(--accent-cyan)] shrink-0 ml-3 transition-transform duration-300 group-open:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m6 9 6 6 6-6"/></svg>
-            </summary>
-            <div class="px-5 pb-5 text-[var(--text-secondary)] text-base leading-relaxed border-t border-[var(--border-subtle)] pt-3">
-              <span class="text-[var(--color-success)] font-bold font-mono" aria-hidden="true">A:</span> <span set:html={faq.a} />
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-3 lg:gap-4">
+        {projectTypes.map((t) => (
+          <div class={`${tile} reveal p-5 lg:p-[26px] flex gap-4 lg:flex-col lg:gap-3.5 lg:min-h-[280px]`}>
+            <span class={ico} aria-hidden="true"><svg class="w-5 h-5 lg:w-[21px] lg:h-[21px]" {...svgProps}><path d={icon[t.icon]} /></svg></span>
+            <div class="flex flex-col gap-2 lg:gap-3.5 min-w-0">
+              <h3 class="font-display font-bold text-lg lg:text-xl leading-[1.2] text-[var(--text-primary)]">{t.title}</h3>
+              <p class="font-body text-[14.5px] leading-relaxed text-[var(--text-secondary)]">{t.desc}</p>
             </div>
-          </details>
+          </div>
         ))}
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- SECTION 11: RELATED SERVICES + GUIDES -->
-  <section class="py-20 bg-[var(--bg-primary)] border-t border-[var(--border-subtle)]">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-12">
-      <div class="lg:col-span-7">
-        <h2 class="font-display text-2xl font-bold text-[var(--text-primary)] mb-6">Pair Community Management With</h2>
-        <div class="grid grid-cols-1 gap-3">
-          {related.map((r) => (
-            <a href={r.href} class="group block bg-[var(--bg-glass)] rounded-xl p-5 border border-[var(--border-default)] hover:border-[color-mix(in_srgb,var(--accent-cyan)_30%,transparent)] transition-colors duration-200">
-              <span class="block font-display text-lg font-bold text-[var(--text-primary)] group-hover:text-[var(--accent-cyan)] transition-colors duration-200">{r.title}</span>
-              <span class="block font-body text-base text-[var(--text-secondary)]">{r.desc}</span>
-            </a>
+    <!-- 07 MEASUREMENT + GROUND RULES -->
+    <section class={wrap}>
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-14 lg:items-start">
+        <div class="lg:col-span-7 flex flex-col gap-9 lg:gap-11">
+          <div class="reveal flex flex-col gap-5">
+            <p class={label}><b class={num}>07</b> Reporting</p>
+            <h2 class={h2}>How we measure community health</h2>
+            <p class="font-body text-base lg:text-lg leading-relaxed text-[var(--text-secondary)] max-w-[34rem]">Member count is the easiest number in crypto to fake. We report on the signals that show a community is alive.</p>
+          </div>
+          <dl class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 lg:gap-4">
+            {measures.map((m) => (
+              <div class={`${tile} reveal px-[18px] py-4 lg:px-[22px] lg:py-5 flex gap-3.5 lg:gap-4 items-start`}>
+                <span class="cg-ico shrink-0 w-[38px] h-[38px] lg:w-10 lg:h-10 rounded-xl border border-[var(--border-hover)] flex items-center justify-center text-[var(--text-primary)]" aria-hidden="true"><svg class="w-[17px] h-[17px] lg:w-[18px] lg:h-[18px]" {...svgProps}><path d={icon[m.icon]} /></svg></span>
+                <div class="flex flex-col gap-1">
+                  <dt class="font-display font-bold text-base lg:text-[17px] text-[var(--text-primary)]">{m.title}</dt>
+                  <dd class="font-body text-[13.5px] lg:text-sm leading-snug text-[var(--text-secondary)]">{m.desc}</dd>
+                </div>
+              </div>
+            ))}
+          </dl>
+        </div>
+        <aside class="cg-glass reveal lg:col-span-5 rounded-3xl lg:rounded-[28px] p-6 lg:p-10 flex flex-col" aria-labelledby="ground-rules">
+          <span class="font-mono text-[10.5px] lg:text-[11px] uppercase tracking-[0.16em] text-[var(--text-secondary)]">Standards</span>
+          <h3 id="ground-rules" class="font-display font-bold text-[1.75rem] lg:text-[2rem] leading-[1.1] text-[var(--text-primary)] mt-1.5 mb-4 lg:mb-[22px]">Our ground rules</h3>
+          <ul>
+            {groundRules.map((rule) => (
+              <li class="flex gap-3 lg:gap-3.5 items-start py-3.5 lg:py-[17px] border-t border-[var(--border-default)] font-body text-[15.5px] lg:text-[16.5px] leading-normal text-[var(--text-primary)]">
+                <svg class="w-[17px] h-[17px] lg:w-[18px] lg:h-[18px] shrink-0 mt-[3px] text-[var(--color-success)]" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+                <span>{rule}</span>
+              </li>
+            ))}
+          </ul>
+        </aside>
+      </div>
+    </section>
+
+    <!-- Related program: DealMakers' Club, a curated community run the same way. -->
+    <section class={`${wrap} lg:pt-20`}>
+      <a href="/dealmakers/" class="cg-glass cg-banner reveal group flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 lg:gap-10 rounded-[22px] lg:rounded-3xl p-6 lg:px-9 lg:py-[30px]">
+        <span class="flex flex-col gap-2.5 max-w-[56rem]">
+          <span class="font-mono text-[10.5px] lg:text-[11px] uppercase tracking-[0.16em] text-[var(--text-secondary)]">Related program</span>
+          <span class="font-body text-base lg:text-lg leading-[1.55] text-[var(--text-secondary)]">Want to see this playbook running live? Check out <span class="text-[var(--text-primary)] font-medium">Fintech24h DealMakers&rsquo; Club</span>, our own curated, moderated community for Web3 and fintech decision-makers.</span>
+        </span>
+        <span class="shrink-0 self-start lg:self-auto inline-flex items-center gap-2.5 h-12 lg:h-[52px] px-[22px] lg:px-6 rounded-full bg-[var(--text-primary)] text-[var(--bg-primary)] font-display font-bold text-[15px]">Explore<svg class="w-[15px] h-[15px] transition-transform duration-300 group-hover:translate-x-1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+      </a>
+    </section>
+
+    <!-- 08 MARKETS -->
+    <section class={wrap}>
+      <div class="reveal flex flex-col lg:flex-row lg:justify-between lg:items-end gap-5 lg:gap-10 mb-10 lg:mb-14">
+        <div class="flex flex-col gap-5">
+          <p class={label}><b class={num}>08</b> The regional pages</p>
+          <h2 class={`${h2} max-w-3xl`}>Community management across Asia, the Middle East, the US &amp; Europe</h2>
+        </div>
+        <p class="font-body text-base lg:text-[17px] leading-relaxed text-[var(--text-secondary)] lg:max-w-[340px]">Global English communities run from Ho Chi Minh City, with native-speaking moderators for the markets where local groups matter.</p>
+      </div>
+      <div class="reveal flex lg:grid lg:grid-cols-5 gap-3 lg:gap-4 overflow-x-auto lg:overflow-visible snap-x snap-mandatory scroll-pl-4 sm:scroll-pl-6 lg:scroll-pl-0 -mx-4 px-4 sm:-mx-6 sm:px-6 lg:mx-0 lg:px-0 pb-2">
+        {markets.map((m) => (
+          <div class="cg-market snap-start shrink-0 basis-[250px] lg:basis-auto flex flex-col gap-3.5 p-6 lg:p-7 rounded-2xl border border-[var(--border-default)] bg-[var(--surface-soft)]">
+            <img src={`/images/flags/${m.flag}.svg`} alt="" width="40" height="30" loading="lazy" class="w-10 h-[30px] rounded-md object-cover ring-1 ring-[var(--border-hover)]" />
+            <h3 class="font-display font-bold text-[21px] text-[var(--text-primary)]">{m.name}</h3>
+            <p class="font-body text-sm leading-relaxed text-[var(--text-secondary)]">{m.desc}</p>
+            <a href={m.href} class="mt-auto inline-flex items-start gap-2 font-body text-[13.5px] font-medium leading-snug text-[var(--text-primary)] underline decoration-[var(--border-hover)] underline-offset-4 hover:decoration-[var(--text-primary)] transition-colors duration-200 rounded-sm"><span>Our {m.anchor}</span><svg class="w-3 h-3 mt-1 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <!-- 09 FAQ (Discord channel style; the topic list opens the matching answer) -->
+    <section class={wrap}>
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 lg:items-start">
+        <div class="reveal lg:col-span-4 flex flex-col gap-5 lg:sticky lg:top-28">
+          <p class="font-mono text-sm lg:text-[15px] font-medium text-[var(--text-secondary)]"><span class="text-[var(--text-primary)]" aria-hidden="true">#</span> faq-channel</p>
+          <h2 class="font-display font-bold text-[var(--text-primary)] text-[clamp(1.9rem,3vw,2.5rem)] leading-[1.06] tracking-[-0.035em]">Crypto community management FAQ</h2>
+          <nav aria-label="FAQ topics" class="cg-glass rounded-[18px] p-2.5 flex lg:flex-col gap-1 overflow-x-auto lg:overflow-visible">
+            {faqs.map((faq, i) => (
+              <a href={`#faq-${i + 1}`} data-faq-topic={i + 1} class="cg-topic shrink-0 block px-3.5 py-2 lg:py-[9px] rounded-[10px] font-mono text-[12px] lg:text-[13px] whitespace-nowrap text-[var(--text-secondary)]">
+                <span class="text-[var(--text-primary)]" aria-hidden="true">#</span> {slug(faq.topic)}
+              </a>
+            ))}
+          </nav>
+        </div>
+        <div class="lg:col-span-8 flex flex-col gap-2.5">
+          {faqs.map((faq, i) => (
+            <details id={`faq-${i + 1}`} class="cg-faq group rounded-2xl border border-[var(--border-default)] bg-[var(--surface-soft)] scroll-mt-28" open={i === 0}>
+              <summary class="flex items-center gap-3.5 lg:gap-5 px-[18px] py-4 lg:px-6 lg:py-5 min-h-[64px] cursor-pointer list-none rounded-2xl">
+                <span class="font-mono text-[13px] lg:text-sm text-[var(--text-secondary)]" aria-hidden="true">Q:</span>
+                <h3 class="flex-1 font-display font-bold text-base lg:text-[19px] leading-[1.3] text-[var(--text-primary)]">{faq.q}</h3>
+                <span class="cg-faq-icon w-[34px] h-[34px] lg:w-[38px] lg:h-[38px] shrink-0 rounded-full border border-[var(--border-hover)] flex items-center justify-center text-[var(--text-primary)]" aria-hidden="true"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span>
+              </summary>
+              <p class="cg-faq-a px-[18px] pb-5 pt-3 lg:px-6 lg:pb-6 lg:pr-16 border-t border-[var(--border-default)] font-body text-[15px] lg:text-base leading-[1.7] text-[var(--text-secondary)]"><span class="font-mono font-medium text-[var(--color-success)]" aria-hidden="true">A:</span> <span set:html={faq.a} /></p>
+            </details>
           ))}
         </div>
       </div>
-      <div class="lg:col-span-5">
-        <h2 class="font-display text-2xl font-bold text-[var(--text-primary)] mb-6">Further Reading</h2>
-        <ul class="space-y-4">
-          {guides.map((g) => (
-            <li><a href={g.href} class={`font-body text-base ${linkClass}`}>{g.title}</a></li>
-          ))}
-        </ul>
+    </section>
+
+    <!-- 10 RELATED + GUIDES -->
+    <section class={`${wrap} pb-20 lg:pb-32`}>
+      <div class="reveal grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-14">
+        <div class="lg:col-span-7 flex flex-col gap-5">
+          <p class={label}><b class={num}>09</b> Pair community management with</p>
+          <ul class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 lg:gap-3.5">
+            {related.map((r) => (
+              <li>
+                <a href={r.href} class={`${tile} group h-full p-5 lg:p-[22px] flex sm:flex-col gap-3 justify-between sm:justify-start sm:min-h-[150px]`}>
+                  <span class="flex flex-col gap-2">
+                    <span class="font-display font-bold text-base lg:text-[17px] leading-[1.25] text-[var(--text-primary)]">{r.title}</span>
+                    <span class="font-body text-sm leading-snug text-[var(--text-secondary)]">{r.desc}</span>
+                  </span>
+                  <svg class="w-4 h-4 shrink-0 sm:mt-auto self-center sm:self-start text-[var(--text-primary)] transition-transform duration-300 group-hover:translate-x-1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div class="lg:col-span-5 flex flex-col gap-5">
+          <p class={label}><b class={num}>+</b> Further reading</p>
+          <ul class="border-t border-[var(--border-hover)]">
+            {guides.map((g) => (
+              <li class="border-b border-[var(--border-hover)]"><a href={g.href} class="cg-row flex justify-between items-center gap-4 py-4 font-body text-[15px] lg:text-[15.5px] leading-snug text-[var(--text-primary)] rounded-sm"><span>{g.title}</span><svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a></li>
+            ))}
+          </ul>
+        </div>
       </div>
-    </div>
-  </section>
+    </section>
+  </div>
 
   <FooterLeadForm defaultService="Community Growth" />
 
 </BaseLayout>
 
 <style>
-  summary::-webkit-details-marker { display: none; }
-  .faq-q { margin: 0; }
-
-  /* Hero channel cards: theme tokens only, so light mode works. */
-  .channel-card {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 0.4rem;
-    padding: 1.25rem 1rem;
-    border-radius: 1rem;
-    border: 1px solid var(--border-default);
-    background: var(--bg-glass);
-    backdrop-filter: blur(12px);
-    transition: border-color 0.3s ease-out, transform 0.3s ease-out;
+  /* ── Tokens ── */
+  .cg-hero {
+    --cg-dim: rgba(255, 255, 255, 0.62);
+    --cg-sub: #9aa6bf;
+    --cg-btn-bg: linear-gradient(180deg, #ffffff, #e6ebf5);
+    --cg-btn-ink: #050810;
+    --cg-btn-shadow: inset 0 1px 0 #fff, 0 10px 30px rgba(255, 255, 255, 0.12);
+    --cg-star: 255, 255, 255;
+    background: #050810;
+    isolation: isolate;
   }
-  .channel-card:hover {
-    border-color: color-mix(in srgb, var(--accent-cyan) 25%, transparent);
-    transform: translateY(-4px);
+  :global(html[data-theme='light']) .cg-hero {
+    --cg-dim: rgba(11, 26, 46, 0.55);
+    --cg-sub: #3a4a60;
+    --cg-btn-bg: linear-gradient(180deg, #16263d, #0b1a2e);
+    --cg-btn-ink: #ffffff;
+    --cg-btn-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 10px 26px rgba(11, 26, 46, 0.22);
+    --cg-star: 11, 26, 46;
+    background: var(--bg-primary);
   }
-  .channel-icon {
-    width: 2.5rem;
-    height: 2.5rem;
-    border-radius: 0.75rem;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: color-mix(in srgb, var(--accent-cyan) 8%, transparent);
-    border: 1px solid color-mix(in srgb, var(--accent-cyan) 15%, transparent);
+  .cg {
+    --cg-glass-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.03));
+    --cg-glass-border: rgba(255, 255, 255, 0.14);
+    --cg-glass-edge: rgba(255, 255, 255, 0.22);
+    --cg-glass-shadow: 0 18px 44px rgba(0, 0, 0, 0.4);
   }
-  .channel-label {
-    font-family: var(--font-display);
-    font-size: 1.25rem;
-    font-weight: 800;
-    background: linear-gradient(135deg, var(--accent-cyan), var(--accent-purple));
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
-    line-height: 1.2;
+  :global(html[data-theme='light']) .cg {
+    --cg-glass-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.6));
+    --cg-glass-border: rgba(15, 23, 42, 0.09);
+    --cg-glass-edge: rgba(255, 255, 255, 0.95);
+    --cg-glass-shadow: 0 12px 30px rgba(11, 18, 32, 0.08);
   }
-  .channel-note {
-    font-family: var(--font-body);
-    font-size: 0.875rem;
-    color: var(--text-secondary);
-    text-align: center;
+  .cg-glass {
+    position: relative;
+    background: var(--cg-glass-bg);
+    border: 1px solid var(--cg-glass-border);
+    box-shadow: inset 0 1px 0 var(--cg-glass-edge), var(--cg-glass-shadow);
+    backdrop-filter: blur(20px) saturate(160%);
+    -webkit-backdrop-filter: blur(20px) saturate(160%);
   }
 
-  /* Entrance: one per section. Hidden only when JS can reveal it; 0.01 (not 0)
-     keeps the hero H1 eligible as LCP. */
-  @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
-    .reveal { opacity: 0.01; transform: translateY(20px); transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1), transform 0.6s cubic-bezier(0.22, 1, 0.36, 1); }
-    .reveal.revealed { opacity: 1; transform: translateY(0); }
+  /* ── Galaxy ── */
+  .cg-sky { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: -1; }
+  .cg-field { position: absolute; left: 50%; top: 40%; width: 2400px; height: 2400px; margin: -1200px 0 0 -1200px; animation: cg-spin 420s linear infinite; will-change: transform; }
+  .cg-field span { position: absolute; left: 0; top: 0; width: 1px; height: 1px; }
+  :global(html[data-theme='light']) .cg-field, :global(html[data-theme='light']) .cg-twinkle, :global(html[data-theme='light']) .cg-vignette { display: none; }
+  .cg-nebula { position: absolute; left: 12%; top: 12%; width: 76%; height: 56%; border-radius: 50%; background: radial-gradient(ellipse at center, rgba(220, 230, 255, 0.09) 0%, rgba(150, 160, 210, 0.04) 40%, transparent 70%); filter: blur(30px); animation: cg-nebula 40s ease-in-out infinite alternate; }
+  :global(html[data-theme='light']) .cg-nebula { background: radial-gradient(ellipse at center, rgba(11, 95, 192, 0.06) 0%, transparent 65%); }
+  .cg-twinkle { position: absolute; width: 2px; height: 2px; border-radius: 9px; background: rgb(var(--cg-star)); box-shadow: 0 0 6px rgb(var(--cg-star)); opacity: 0.2; animation: cg-twinkle 5s ease-in-out infinite; }
+  .cg-vignette { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 40%, transparent 40%, rgba(5, 8, 16, 0.8) 100%); }
 
-    /* The chat thread is the problem section's single entrance: bubbles
-       arrive in order like messages, last one at 0.45s. */
-    .chat-thread.reveal { transform: none; }
-    .chat-thread .chat-msg { opacity: 0; transform: translateY(12px); transition: opacity 0.5s ease-out, transform 0.5s ease-out; }
-    .chat-thread.revealed .chat-msg { opacity: 1; transform: translateY(0); }
-    .chat-thread.revealed .chat-msg:nth-child(2) { transition-delay: 0.09s; }
-    .chat-thread.revealed .chat-msg:nth-child(3) { transition-delay: 0.18s; }
-    .chat-thread.revealed .chat-msg:nth-child(4) { transition-delay: 0.27s; }
-    .chat-thread.revealed .chat-msg:nth-child(5) { transition-delay: 0.36s; }
-    .chat-thread.revealed .chat-msg:nth-child(6) { transition-delay: 0.45s; }
-
-    /* Funnel: level bars fill left to right once, as part of the same entrance. */
-    .funnel.reveal { transform: none; }
-    .funnel .funnel-bar { transform: scaleX(0); transform-origin: left; transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.2s; }
-    .funnel.revealed .funnel-bar { transform: scaleX(1); }
+  /* ── Hero ── */
+  .cg-eyebrow { display: inline-flex; align-items: center; gap: 8px; height: 30px; padding: 0 13px; border-radius: 9999px; font-family: var(--font-mono); font-size: 9.5px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--text-primary); }
+  @media (min-width: 1024px) { .cg-eyebrow { height: 36px; padding: 0 18px; font-size: 11px; letter-spacing: 0.18em; gap: 10px; } }
+  .cg-live, .cg-dot { width: 7px; height: 7px; border-radius: 9999px; background: var(--color-success); }
+  .cg-dot { width: 6px; height: 6px; }
+  .cg-btn {
+    position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; gap: 10px;
+    height: 54px; padding: 0 30px; width: 100%; border-radius: 9999px;
+    background: var(--cg-btn-bg); color: var(--cg-btn-ink); box-shadow: var(--cg-btn-shadow);
+    font-family: var(--font-display); font-weight: 700; font-size: 15px;
+    transition: transform 0.3s cubic-bezier(0.2, 0.7, 0.2, 1);
   }
+  @media (min-width: 640px) { .cg-btn { display: inline-flex; width: auto; height: 56px; } }
+  .cg-btn:hover { transform: translateY(-2px); color: var(--cg-btn-ink); }
+  .cg-btn:focus-visible { outline: 2px solid var(--text-primary); outline-offset: 3px; }
+  .cg-btn::after { content: ''; position: absolute; top: 0; bottom: 0; left: 0; width: 30%; background: linear-gradient(110deg, transparent, rgba(255, 255, 255, 0.85), transparent); transform: translateX(-120%); animation: cg-glint 6s ease-in-out infinite; }
+  :global(html[data-theme='light']) .cg-btn::after { background: linear-gradient(110deg, transparent, rgba(255, 255, 255, 0.25), transparent); }
+  .cg-chan { transition: transform .4s cubic-bezier(.2, .7, .2, 1), border-color .3s; }
+  .cg-chan:hover { transform: translateY(-4px); border-color: var(--text-secondary); }
+
+  .cg-msg { opacity: 1; }
+  .cg-av { flex: 0 0 32px; width: 32px; height: 32px; border-radius: 9999px; border: 1px solid var(--border-hover); background: var(--surface-soft); display: flex; align-items: center; justify-content: center; font-family: var(--font-display); font-weight: 700; font-size: 12px; color: var(--text-primary); }
+  @media (min-width: 1024px) { .cg-av { flex-basis: 34px; width: 34px; height: 34px; font-size: 13px; } }
+  .cg-bub { border-radius: 4px 16px 16px 16px; padding: 10px 13px; font-family: var(--font-body); font-size: 13.5px; line-height: 1.5; color: var(--text-primary); background: var(--surface-soft); border: 1px solid var(--border-default); }
+  @media (min-width: 1024px) { .cg-bub { padding: 11px 14px; font-size: 14px; } }
+  .cg-role { display: inline-block; margin-left: 8px; padding: 1px 8px; border-radius: 9999px; border: 1px solid var(--border-hover); font-size: 9px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-primary); }
+  .cg-type { width: 5px; height: 5px; border-radius: 9999px; background: var(--text-primary); opacity: 0.4; }
+
+  /* ── Interaction: one hover effect per component ── */
+  .cg-tile { transition: transform .4s var(--ease-ui, ease-out), border-color .4s, background-color .4s; }
+  .cg-tile:hover { transform: translateY(-6px); border-color: var(--border-hover); }
+  .cg-ico { transition: transform .4s var(--ease-ui, ease-out); }
+  .cg-tile:hover .cg-ico { transform: rotate(-8deg) scale(1.08); }
+  .cg-market { transition: transform .4s var(--ease-ui, ease-out), border-color .4s; }
+  .cg-market:hover { transform: translateY(-6px); border-color: var(--border-hover); }
+  .cg-row { transition: background-color .3s; }
+  .cg-row:hover { background: var(--surface-soft); }
+  .cg-banner { transition: border-color .3s; }
+  .cg-banner:hover { border-color: var(--text-primary); }
+  .cg-topic { transition: background-color .3s, color .3s; }
+  .cg-topic:hover, .cg-topic:focus-visible { background: var(--surface-hover, var(--surface-soft)); color: var(--text-primary); outline: none; }
+  .cg-faq summary::-webkit-details-marker { display: none; }
+  .cg-faq { transition: border-color .3s, background-color .3s; }
+  .cg-faq[open] { border-color: var(--border-hover); background: var(--surface-hover, var(--surface-soft)); }
+  .cg-faq-icon { transition: transform .35s var(--ease-ui, ease-out), background-color .35s, color .35s; }
+  .cg-faq[open] .cg-faq-icon { transform: rotate(45deg); background: var(--text-primary); color: var(--bg-primary); }
+  .cg-faq summary:focus-visible { outline: 2px solid var(--text-primary); outline-offset: 2px; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .cg-msg { opacity: 0; }
+    .cg-msg--1 { animation: cg-m1 12s ease-out infinite; }
+    .cg-msg--2 { animation: cg-m2 12s ease-out infinite; }
+    .cg-msg--3 { animation: cg-m3 12s ease-out infinite; }
+    .cg-msg--4 { animation: cg-m4 12s ease-out infinite; }
+    .cg-type { animation: cg-typing 1.2s ease-in-out infinite; }
+    .cg-dot, .cg-live { animation: cg-live 1.8s ease-in-out infinite; }
+    .cg-xp { animation: cg-xp 10s ease-in-out infinite; transform-origin: left; }
+    .cg-xp-v { animation: cg-xpv 10s ease-in-out infinite; transform-origin: top; }
+    .cg-node--1 { animation: cg-n1 10s ease-in-out infinite; }
+    .cg-node--2 { animation: cg-n2 10s ease-in-out infinite; }
+    .cg-node--3 { animation: cg-n3 10s ease-in-out infinite; }
+    .cg-node--4 { animation: cg-n4 10s ease-in-out infinite; }
+    .cg-faq[open] .cg-faq-a { animation: cg-rise .5s cubic-bezier(.22, 1, .36, 1) both; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .cg-hero *, .cg-hero *::before, .cg-hero *::after { animation: none !important; }
+  }
+  /* Scroll entrances (once). Hidden only when scripting is on; 0.01 keeps nothing stuck invisible. */
+  @media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+    .cg .reveal { opacity: 0.01; transform: translateY(24px); transition: opacity .9s cubic-bezier(.22, 1, .36, 1), transform .9s cubic-bezier(.22, 1, .36, 1); }
+    .cg .reveal.revealed { opacity: 1; transform: none; }
+    .cg .cg-tile.reveal.revealed:hover { transform: translateY(-6px); }
+  }
+
+  @keyframes cg-spin { to { transform: rotate(360deg); } }
+  @keyframes cg-nebula { 0% { transform: translate(0, 0) scale(1); } 100% { transform: translate(50px, 20px) scale(1.08); } }
+  @keyframes cg-twinkle { 0%, 100% { opacity: 0.2; } 50% { opacity: 1; } }
+  @keyframes cg-glint { 0%, 70% { transform: translateX(-120%); } 100% { transform: translateX(380%); } }
+  @keyframes cg-live { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+  @keyframes cg-typing { 0%, 100% { opacity: 0.25; } 50% { opacity: 1; } }
+  @keyframes cg-m1 { 0%, 6% { opacity: 0; transform: translateY(10px); } 12%, 90% { opacity: 1; transform: none; } 96%, 100% { opacity: 0; } }
+  @keyframes cg-m2 { 0%, 24% { opacity: 0; transform: translateY(10px); } 30%, 90% { opacity: 1; transform: none; } 96%, 100% { opacity: 0; } }
+  @keyframes cg-m3 { 0%, 42% { opacity: 0; transform: translateY(10px); } 48%, 90% { opacity: 1; transform: none; } 96%, 100% { opacity: 0; } }
+  @keyframes cg-m4 { 0%, 60% { opacity: 0; transform: translateY(10px); } 66%, 90% { opacity: 1; transform: none; } 96%, 100% { opacity: 0; } }
+  @keyframes cg-xp { 0% { transform: scaleX(0); } 60%, 100% { transform: scaleX(1); } }
+  @keyframes cg-xpv { 0% { transform: scaleY(0); } 60%, 100% { transform: scaleY(1); } }
+  @keyframes cg-n1 { 0%, 2% { background: var(--bg-primary); color: var(--text-primary); } 8%, 100% { background: var(--text-primary); color: var(--bg-primary); } }
+  @keyframes cg-n2 { 0%, 18% { background: var(--bg-primary); color: var(--text-primary); } 24%, 100% { background: var(--text-primary); color: var(--bg-primary); } }
+  @keyframes cg-n3 { 0%, 34% { background: var(--bg-primary); color: var(--text-primary); } 40%, 100% { background: var(--text-primary); color: var(--bg-primary); } }
+  @keyframes cg-n4 { 0%, 50% { background: var(--bg-primary); color: var(--text-primary); } 56%, 100% { background: var(--text-primary); color: var(--bg-primary); } }
+  @keyframes cg-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
 </style>
 
 <script>
-  document.addEventListener('DOMContentLoaded', () => {
-    const items = document.querySelectorAll('.reveal');
-    if (!('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      items.forEach((el) => el.classList.add('revealed'));
-      return;
-    }
+  // Scroll entrances: each .reveal block animates once when it enters the viewport.
+  const items = document.querySelectorAll('.cg .reveal');
+  if (!('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    items.forEach((el) => el.classList.add('revealed'));
+  } else {
     const observer = new IntersectionObserver((entries) => {
       entries.forEach((entry) => {
         if (entry.isIntersecting) {
@@ -700,5 +781,16 @@ const h2Class = 'font-display text-3xl md:text-5xl font-black text-[var(--text-p
       });
     }, { threshold: 0.12 });
     items.forEach((el) => observer.observe(el));
+  }
+
+  // FAQ topic list: open the matching answer and scroll to it.
+  document.querySelectorAll<HTMLAnchorElement>('[data-faq-topic]').forEach((a) => {
+    a.addEventListener('click', (e) => {
+      const target = document.getElementById(`faq-${a.dataset.faqTopic}`) as HTMLDetailsElement | null;
+      if (!target) return;
+      e.preventDefault();
+      target.open = true;
+      target.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+    });
   });
 </script>
