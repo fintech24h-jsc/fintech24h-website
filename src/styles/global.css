@@ -1112,3 +1112,13 @@ html[data-theme='light'] .key-silver {
 html[data-theme='light'] [data-theme-surface='midnight'] .key-silver {
   background-image: linear-gradient(90deg, #ffffff 0%, #ffffff 30%, #b9c3d8 45%, #ffffff 55%, #dbe7ff 70%, #ffffff 85%, #ffffff 100%);
 }
+
+/* Lead-form picker (GlassSelect): bottom sheet on phones, dropdown on desktop. */
+@media (prefers-reduced-motion: no-preference) {
+  .gs-backdrop { animation: gs-fade 0.25s ease-out both; }
+  .gs-panel { animation: gs-pop 0.22s cubic-bezier(0.22, 1, 0.36, 1) both; }
+  @media (max-width: 639px) { .gs-panel { animation: gs-up 0.3s cubic-bezier(0.22, 1, 0.36, 1) both; } }
+}
+@keyframes gs-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes gs-pop { from { opacity: 0; transform: translateY(-6px) scale(0.98); } to { opacity: 1; transform: none; } }
+@keyframes gs-up { from { transform: translateY(100%); } to { transform: none; } }

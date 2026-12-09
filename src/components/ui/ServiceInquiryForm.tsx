@@ -1,11 +1,36 @@
 import { useState } from 'react';
 import { submitLead } from '../../lib/leadSubmit';
+import GlassSelect from './GlassSelect';
 
 interface ServiceInquiryFormProps {
   defaultService?: string;
 }
 
+const servicesList = [
+  'KOL & Influencer Marketing',
+  'PR & Media Coverage',
+  'Community Management',
+  'B2B Business Development',
+  'Event Marketing',
+  'AI Marketing Solutions',
+  'Custom Solutions',
+];
+
+// Pages pass short names; map them onto the option labels so the right one is
+// preselected (an unknown value is ignored rather than shown as a blank).
+const serviceAliases: Record<string, string> = {
+  'KOL Marketing': 'KOL & Influencer Marketing',
+  'PR Campaigns': 'PR & Media Coverage',
+  'Community Growth': 'Community Management',
+  'Business Development': 'B2B Business Development',
+  'Event Marketing': 'Event Marketing',
+  'AI Marketing': 'AI Marketing Solutions',
+  'Custom Solutions': 'Custom Solutions',
+};
+const resolveService = (v: string) => (servicesList.includes(v) ? v : serviceAliases[v] || '');
+
 export default function ServiceInquiryForm({ defaultService = '' }: ServiceInquiryFormProps) {
+  const initialService = resolveService(defaultService);
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -13,7 +38,7 @@ export default function ServiceInquiryForm({ defaultService = '' }: ServiceInqui
     linkedin: '',
     projectName: '',
     website: '',
-    serviceInterest: defaultService,
+    serviceInterest: initialService,
     budget: '',
     message: '',
     companyWebsite: '',
@@ -23,15 +48,6 @@ export default function ServiceInquiryForm({ defaultService = '' }: ServiceInqui
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
   const [error, setError] = useState('');
-
-  const servicesList = [
-    'KOL & Influencer Marketing',
-    'PR & Media Coverage',
-    'Community Management',
-    'B2B Business Development',
-    'Event Marketing',
-    'AI Marketing Solutions',
-  ];
 
   const budgetRanges = [
     'Flexible / Under $5,000',
@@ -150,31 +166,25 @@ export default function ServiceInquiryForm({ defaultService = '' }: ServiceInqui
         <div className="grid sm:grid-cols-2 gap-4">
           <div>
             <label htmlFor="service-interest" className="block text-[10px] font-semibold text-[var(--text-secondary)] opacity-70 mb-1.5 font-body uppercase tracking-wider">Service of Interest</label>
-            <select
+            <GlassSelect
               id="service-interest"
+              label="Service of Interest"
               value={formData.serviceInterest}
-              onChange={e => update('serviceInterest', e.target.value)}
-              className="w-full bg-[var(--bg-secondary)] border border-[var(--border-default)] rounded-lg px-3 py-2.5 text-sm text-[var(--text-primary)] focus:outline-none focus:border-[var(--border-accent)] transition-all duration-300 font-body appearance-none shadow-inner backdrop-blur-md"
-            >
-              <option value="" className="bg-[var(--bg-secondary)] text-[var(--text-primary)]">Select a service...</option>
-              {servicesList.map(s => (
-                <option key={s} value={s} className="bg-[var(--bg-secondary)] text-[var(--text-primary)]">{s}</option>
-              ))}
-            </select>
+              options={servicesList}
+              placeholder="Select a service..."
+              onChange={v => update('serviceInterest', v)}
+            />
           </div>
           <div>
             <label htmlFor="budget-range" className="block text-[10px] font-semibold text-[var(--text-secondary)] opacity-70 mb-1.5 font-body uppercase tracking-wider">Estimated Monthly Budget</label>
-            <select
+            <GlassSelect
               id="budget-range"
+              label="Estimated Monthly Budget"
               value={formData.budget}
-              onChange={e => update('budget', e.target.value)}
-              className="w-full bg-[var(--bg-secondary)] border border-[var(--border-default)] rounded-lg px-3 py-2.5 text-sm text-[var(--text-primary)] focus:outline-none focus:border-[var(--border-accent)] transition-all duration-300 font-body appearance-none shadow-inner backdrop-blur-md"
-            >
-              <option value="" className="bg-[var(--bg-secondary)] text-[var(--text-primary)]">Select budget range...</option>
-              {budgetRanges.map(b => (
-                <option key={b} value={b} className="bg-[var(--bg-secondary)] text-[var(--text-primary)]">{b}</option>
-              ))}
-            </select>
+              options={budgetRanges}
+              placeholder="Select budget range..."
+              onChange={v => update('budget', v)}
+            />
           </div>
         </div>
 
@@ -306,7 +316,7 @@ export default function ServiceInquiryForm({ defaultService = '' }: ServiceInqui
                     linkedin: '',
                     projectName: '',
                     website: '',
-                    serviceInterest: defaultService,
+                    serviceInterest: initialService,
                     budget: '',
                     message: '',
                     companyWebsite: '',
