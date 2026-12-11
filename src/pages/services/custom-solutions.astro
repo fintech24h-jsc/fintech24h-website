@@ -4,10 +4,13 @@
 // dedicated growth team page. Focus keyword: "crypto go-to-market strategy".
 // Each module category links to its dedicated service page so this page does
 // not compete with them. No KPI numbers. All content is in the static HTML;
-// JS only toggles panels, the module cart and the canvas.
+// JS only toggles panels, the module cart and the pickers.
+// Redesign 2026-12-11 (owner-approved canvas): silver liquid glass over a slow
+// galaxy, a glass-orb launch scene in the hero (pure CSS), illustrated phase
+// cards, glass pickers (bottom sheet on phones) and the same module builder,
+// cart and RFP form as before.
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import BreadcrumbSchema from '../../components/seo/BreadcrumbSchema.astro';
-import Badge from '../../components/ui/Badge.astro';
 import { buildServiceSchema, buildFaqSchema } from '../../lib/serviceSchema';
 
 const canonical = 'https://fintech24h.com/services/custom-solutions/';
@@ -20,13 +23,26 @@ const breadcrumbs = [
 const linkClass =
   'text-[var(--accent-cyan)] underline decoration-[color-mix(in_srgb,var(--accent-cyan)_40%,transparent)] underline-offset-4 hover:decoration-[var(--accent-cyan)] transition-colors duration-200 rounded-sm';
 
+const icon: Record<string, string> = {
+  target: 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18 M12 8a4 4 0 1 0 0 8a4 4 0 1 0 0-8 M12 12h.01',
+  users: 'M9 11a4 4 0 1 0 0-8a4 4 0 1 0 0 8 M2 21c1-4 4-6 7-6s6 2 7 6 M16 3.5a4 4 0 0 1 0 7 M18 15c2 .7 3.5 2.6 4 6',
+  coin: 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18 M12 7v10 M9.5 9.5h3.5a1.5 1.5 0 0 1 0 3h-2a1.5 1.5 0 0 0 0 3H15',
+  globe: 'M12 2a10 10 0 1 0 0 20a10 10 0 1 0 0-20 M2 12h20 M12 2c3 3 3 17 0 20 M12 2c-3 3-3 17 0 20',
+  chat: 'M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z',
+  layers: 'M12 3l9 5-9 5-9-5z M3 13l9 5 9-5',
+  doc: 'M4 5h16v14H4z M8 9h8 M8 13h5',
+  cal: 'M4 7h16v13H4z M8 3v4 M16 3v4 M4 11h16',
+  trend: 'M3 17l6-6 4 4 8-8 M15 7h6v6',
+  spark: 'M12 3l2 5 5 2-5 2-2 5-2-5-5-2 5-2z'
+};
+
 const differentiators = [
-  { title: 'Built around your launch', desc: 'Every plan starts from your stage, chain, audience and budget, not from a package someone else bought.', tone: 'cyan', icon: 'check' },
-  { title: 'One dedicated team', desc: 'A single lead coordinates strategy, KOLs, PR, community, events and BD, so nothing falls between agencies.', tone: 'purple', icon: 'team' },
-  { title: 'Flexible engagement', desc: 'Monthly retainers, fixed-scope sprints or milestone-based programs, agreed before any work starts.', tone: 'green', icon: 'coin' },
-  { title: 'Asia & Middle East reach', desc: 'Local teams and partners across Vietnam, Singapore, the UAE, Indonesia, Thailand and India.', tone: 'green', icon: 'globe' },
-  { title: 'Plain reporting', desc: 'Weekly updates and a shared view of what ran, what worked and what changes next.', tone: 'cyan', icon: 'chat' },
-  { title: 'From startup to institution', desc: 'The same method for a first token launch and for an established exchange or fintech entering a new market.', tone: 'purple', icon: 'layers' }
+  { title: 'Built around your launch', desc: 'Every plan starts from your stage, chain, audience and budget, not from a package someone else bought.', icon: 'target' },
+  { title: 'One dedicated team', desc: 'A single lead coordinates strategy, KOLs, PR, community, events and BD, so nothing falls between agencies.', icon: 'users' },
+  { title: 'Flexible engagement', desc: 'Monthly retainers, fixed-scope sprints or milestone-based programs, agreed before any work starts.', icon: 'coin' },
+  { title: 'Asia & Middle East reach', desc: 'Local teams and partners across Vietnam, Singapore, the UAE, Indonesia, Thailand and India.', icon: 'globe' },
+  { title: 'Plain reporting', desc: 'Weekly updates and a shared view of what ran, what worked and what changes next.', icon: 'chat' },
+  { title: 'From startup to institution', desc: 'The same method for a first token launch and for an established exchange or fintech entering a new market.', icon: 'layers' }
 ];
 
 const phases = [
@@ -140,6 +156,12 @@ const segments = [
   { id: 'enterprise', title: 'Enterprises & Institutions', single: 'enterprise', pain: 'Exploring blockchain or AI without the risk of hype-driven projects.', strategy: 'Advisory, pilot scoping, partner selection and communications for internal and external audiences.' }
 ];
 
+const timelines = [
+  { id: 'immediate', label: 'a month' },
+  { id: 'quarter', label: 'a quarter' },
+  { id: 'flexible', label: 'six months or more' }
+];
+
 const steps = [
   { step: '01', name: 'Discovery', desc: 'We learn your product, goals, audience, competitors and constraints, and agree what success should look like.', outcomes: ['Current state review', 'Competitor map', 'Positioning notes'] },
   { step: '02', name: 'Strategy', desc: 'We design the go-to-market roadmap: phases, channels, budget split and the team that will run it.', outcomes: ['Roadmap', 'Channel plan', 'Budget allocation'] },
@@ -197,14 +219,45 @@ const serviceSchema = buildServiceSchema({
 const faqSchema = buildFaqSchema(faqs);
 const combinedSchema = [serviceSchema, faqSchema];
 
-const toneClass: Record<string, { bg: string; text: string; glow: string }> = {
-  cyan: { bg: 'bg-[color-mix(in_srgb,var(--accent-cyan)_10%,transparent)]', text: 'text-[var(--accent-cyan)]', glow: '0, 200, 240' },
-  purple: { bg: 'bg-[color-mix(in_srgb,var(--accent-purple)_10%,transparent)]', text: 'text-[var(--accent-purple)]', glow: '124, 92, 252' },
-  green: { bg: 'bg-[color-mix(in_srgb,var(--color-success)_10%,transparent)]', text: 'text-[var(--color-success)]', glow: '16, 185, 129' }
-};
+// Hero scene: channels orbiting a glass orb (decorative).
+const ELLIPSE = 'M 25 260 A 235 75 0 1 1 495 260 A 235 75 0 1 1 25 260';
+const CIRCLE = 'M 70 260 A 190 190 0 1 1 450 260 A 190 190 0 1 1 70 260';
+const orbiters = [
+  { label: 'KOL', icon: 'users', path: ELLIPSE, dur: 30, delay: 0, rev: false },
+  { label: 'PR', icon: 'doc', path: ELLIPSE, dur: 30, delay: -10, rev: false },
+  { label: 'Community', icon: 'chat', path: ELLIPSE, dur: 30, delay: -20, rev: false },
+  { label: 'Events', icon: 'cal', path: CIRCLE, dur: 44, delay: 0, rev: true },
+  { label: 'BD', icon: 'trend', path: CIRCLE, dur: 44, delay: -15, rev: true },
+  { label: 'AI', icon: 'spark', path: CIRCLE, dur: 44, delay: -30, rev: true }
+];
+const dust = [[60, 90, 0], [420, 300, 1.2], [110, 420, 2.1], [470, 120, 0.6], [250, 40, 1.8], [330, 470, 2.6]];
 
-const labelClass = 'font-mono text-xs text-[var(--text-secondary)] uppercase tracking-wider block';
-const inputClass = 'w-full bg-[var(--surface-soft)] border border-[var(--border-default)] focus:border-[var(--accent-cyan)] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--accent-cyan)] px-4 py-3 rounded-lg text-base text-[var(--text-primary)] transition-colors placeholder:text-[var(--text-muted)]';
+const FIELD = 2400;
+const stars = Array.from({ length: 140 }, () => {
+  const x = Math.round(Math.random() * FIELD);
+  const y = Math.round(Math.random() * FIELD);
+  const a = (Math.random() * 0.45 + 0.15).toFixed(2);
+  return `${x}px ${y}px rgba(255,255,255,${a})`;
+}).join(',');
+const twinkles = Array.from({ length: 6 }, () => ({
+  left: (Math.random() * 94 + 3).toFixed(1),
+  top: (Math.random() * 70 + 6).toFixed(1),
+  dur: (Math.random() * 4 + 3).toFixed(1),
+  delay: (Math.random() * 4).toFixed(1)
+}));
+
+const label = 'flex items-center gap-3 font-mono text-[11px] lg:text-xs uppercase tracking-[0.14em] text-[var(--text-secondary)] after:content-[""] after:h-px after:w-10 lg:after:w-16 after:bg-[var(--border-hover)]';
+const num = 'gradient-text-cyan font-bold text-[13px] lg:text-sm';
+const h2 = 'font-display font-bold text-[var(--text-primary)] text-[clamp(1.9rem,4vw,3.25rem)] leading-[1.06] tracking-[-0.035em]';
+const tile = 'cs-tile rounded-2xl border border-[var(--border-default)] bg-[var(--surface-soft)]';
+const ico = 'cs-ico shrink-0 w-10 h-10 lg:w-[46px] lg:h-[46px] rounded-xl lg:rounded-[14px] border border-[var(--border-hover)] flex items-center justify-center text-[var(--text-primary)]';
+const wrap = 'max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-0 pt-20 lg:pt-32';
+const svgProps = { fill: 'none', stroke: 'currentColor', 'stroke-width': '1.6', 'stroke-linecap': 'round', 'stroke-linejoin': 'round', viewBox: '0 0 24 24' };
+const labelClass = 'font-mono text-[11px] text-[var(--text-secondary)] uppercase tracking-[0.14em] block';
+const inputClass = 'cs-field w-full bg-[var(--surface-soft)] border border-[var(--border-default)] px-4 py-3.5 rounded-[14px] text-base text-[var(--text-primary)] transition-colors placeholder:text-[var(--text-muted)] focus:border-[var(--border-hover)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--text-primary)]';
+const sbSegments = JSON.stringify(segments.map((s) => ({ v: s.id, l: s.single })));
+const sbCategories = JSON.stringify(categories.map((c) => ({ v: c.id, l: c.title })));
+const sbTimelines = JSON.stringify(timelines.map((t) => ({ v: t.id, l: t.label })));
 ---
 
 <BaseLayout
@@ -214,212 +267,245 @@ const inputClass = 'w-full bg-[var(--surface-soft)] border border-[var(--border-
   schema={combinedSchema}
 >
   <BreadcrumbSchema items={breadcrumbs} />
-  <div class="relative overflow-hidden pt-32 pb-24 min-h-screen text-[var(--text-primary)] bg-[var(--bg-primary)]">
 
-    <div class="absolute top-0 left-1/4 w-[500px] h-[500px] bg-[color-mix(in_srgb,var(--accent-cyan)_5%,transparent)] blur-[150px] pointer-events-none" aria-hidden="true"></div>
-    <div class="absolute bottom-20 right-1/4 w-[500px] h-[500px] bg-[color-mix(in_srgb,var(--accent-purple)_5%,transparent)] blur-[150px] pointer-events-none" aria-hidden="true"></div>
+  <div class="cs relative overflow-hidden text-[var(--text-primary)]">
 
-    <!-- HERO: H1 = focus keyword, sentence builder, particle canvas -->
-    <section class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-      <div class="lg:col-span-7 space-y-8">
-        <Badge variant="cyan">GO-TO-MARKET &amp; CUSTOM PROGRAMS</Badge>
-        <h1 class="font-display text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight uppercase leading-[1.1]">
-          Crypto &amp; Web3 <span class="text-[var(--accent-cyan)] whitespace-nowrap">Go-To-Market</span> Strategy
-        </h1>
-        <p class="font-display text-lg sm:text-xl text-[var(--text-primary)]">
-          One plan, one dedicated team, every channel your launch needs.
-        </p>
-        <p class="font-body text-base sm:text-lg text-[var(--text-secondary)] leading-relaxed max-w-xl">
-          We design and run go-to-market programs for crypto, Web3, fintech and AI companies, combining KOLs, PR, community, events and business development under one roadmap instead of five separate agencies.
-        </p>
+    <!-- HERO: H1 = focus keyword, sentence builder, launch scene -->
+    <section class="cs-hero relative" aria-label="Go-to-market programs">
+      <div class="cs-sky" aria-hidden="true">
+        <div class="cs-field-stars"><span style={`box-shadow:${stars}`}></span></div>
+        <div class="cs-nebula"></div>
+        {twinkles.map((t) => (
+          <span class="cs-twinkle" style={`left:${t.left}%;top:${t.top}%;animation-duration:${t.dur}s;animation-delay:${t.delay}s`}></span>
+        ))}
+        <div class="cs-vignette"></div>
+      </div>
 
-        <div class="relative bg-[var(--surface-soft)] border border-[var(--border-default)] p-6 sm:p-8 rounded-3xl backdrop-blur-xl shadow-2xl overflow-hidden">
-          <div class="absolute -top-10 -right-10 w-40 h-40 bg-[var(--accent-cyan)] opacity-5 blur-3xl pointer-events-none" aria-hidden="true"></div>
-          <p class="font-display text-base sm:text-xl leading-relaxed text-[var(--text-primary)]">
-            I am looking for a
-            <span class="relative inline-block mx-1">
-              <label for="sb-service" class="sr-only">Solution type</label>
-              <select id="sb-service" class="appearance-none bg-[var(--bg-secondary)] border-b-2 border-[var(--accent-cyan)] text-[var(--accent-cyan)] font-bold px-3 py-1 pr-6 rounded cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-cyan)]">
-                {categories.map((c, i) => <option value={c.id} selected={i === 0}>{c.title}</option>)}
-              </select>
-            </span>
-            program, tailored for my
-            <span class="relative inline-block mx-1">
-              <label for="sb-client" class="sr-only">Organization type</label>
-              <select id="sb-client" class="appearance-none bg-[var(--bg-secondary)] border-b-2 border-[var(--accent-purple)] text-[var(--accent-purple)] font-bold px-3 py-1 pr-6 rounded cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-cyan)]">
-                {segments.map((s, i) => <option value={s.id} selected={i === 0}>{s.single}</option>)}
-              </select>
-            </span>
-            , to launch within
-            <span class="relative inline-block mx-1">
-              <label for="sb-timeline" class="sr-only">Timeline</label>
-              <select id="sb-timeline" class="appearance-none bg-[var(--bg-secondary)] border-b-2 border-[var(--color-success)] text-[var(--color-success)] font-bold px-3 py-1 pr-6 rounded cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-cyan)]">
-                <option value="immediate" selected>a month</option>
-                <option value="quarter">a quarter</option>
-                <option value="flexible">six months or more</option>
-              </select>
-            </span>.
+      <div class="relative z-10 max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-10 pt-28 lg:pt-36 pb-16 lg:pb-24 grid grid-cols-1 lg:grid-cols-[1fr_520px] gap-12 lg:gap-20 lg:items-center">
+        <div class="flex flex-col gap-5 lg:gap-6">
+          <p class="cs-glass cs-eyebrow self-start"><span class="cs-live" aria-hidden="true"></span>Go-to-market &amp; custom programs</p>
+          <h1 class="font-display font-bold text-[clamp(2.25rem,4.2vw,3.75rem)] leading-[1.05] tracking-[-0.045em] text-[var(--cs-dim)]">
+            Crypto &amp; Web3 <span class="key-silver">Go-To-Market</span> Strategy
+          </h1>
+          <p class="font-display text-[clamp(1.2rem,2vw,1.5rem)] leading-[1.3] tracking-[-0.02em] text-[var(--text-primary)]">
+            One plan, one dedicated team, every channel your launch needs.
           </p>
-          <div class="mt-8 flex flex-wrap gap-4 items-center justify-between border-t border-[var(--border-subtle)] pt-6">
-            <p id="sb-recommendation" class="text-xs font-mono text-[var(--text-secondary)] tracking-wider" aria-live="polite">
-              SUGGESTED MODULES: <span class="text-[var(--text-primary)] font-semibold uppercase">{categories[0].title}</span>
+          <p class="font-body text-base lg:text-[17px] leading-[1.65] text-[var(--cs-sub)] max-w-[36rem]">
+            We design and run go-to-market programs for crypto, Web3, fintech and AI companies, combining KOLs, PR, community, events and business development under one roadmap instead of five separate agencies.
+          </p>
+
+          <div class="cs-glass rounded-[24px] lg:rounded-[28px] px-5 pt-[22px] pb-5 lg:px-[34px] lg:pt-8 lg:pb-7 mt-1">
+            <p class="font-display text-[17px] lg:text-[21px] leading-[2.3] lg:leading-[2.25] text-[var(--text-primary)]">
+              I am looking for a
+              <button type="button" class="cs-chip" id="sb-service" data-sb="service" data-opts={sbCategories} aria-haspopup="listbox" aria-expanded="false"><span data-sb-label>{categories[0].title}</span><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+              program, tailored for my
+              <button type="button" class="cs-chip" id="sb-client" data-sb="client" data-opts={sbSegments} aria-haspopup="listbox" aria-expanded="false"><span data-sb-label>{segments[0].single}</span><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+              , to launch within
+              <button type="button" class="cs-chip" id="sb-timeline" data-sb="timeline" data-opts={sbTimelines} aria-haspopup="listbox" aria-expanded="false"><span data-sb-label>{timelines[0].label}</span><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>.
             </p>
-            <button id="sb-action" type="button" class="btn-liquid-glass-primary px-5 py-3 text-xs font-bold tracking-widest">
-              BUILD MY PLAN
-            </button>
+            <div class="mt-5 lg:mt-6 pt-[18px] lg:pt-[22px] border-t border-[var(--border-default)] flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3.5 lg:gap-5">
+              <p id="sb-recommendation" class="font-mono text-[10.5px] lg:text-[11.5px] tracking-[0.12em] text-[var(--text-secondary)]" aria-live="polite">
+                SUGGESTED MODULES: <span class="text-[var(--text-primary)] font-medium uppercase">{categories[0].title}</span>
+              </p>
+              <button id="sb-action" type="button" class="cs-btn">BUILD MY PLAN</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Launch scene (decorative) -->
+        <div class="cs-scene-box mx-auto" aria-hidden="true">
+          <div class="cs-scene">
+            <div class="cs-beam"></div>
+            <div class="cs-orbit" style="width:470px;height:150px;margin:-75px 0 0 -235px"></div>
+            <div class="cs-orbit cs-orbit--dash" style="width:380px;height:380px;margin:-190px 0 0 -190px"></div>
+            <div class="cs-orbit cs-orbit--faint" style="width:300px;height:300px;margin:-150px 0 0 -150px"></div>
+
+            <div class="cs-orb">
+              <div class="cs-orb-swirl"></div>
+              <div class="cs-orb-shine"></div>
+              <div class="cs-orb-text"><span>ONE PLAN</span><b>GTM</b></div>
+            </div>
+
+            {orbiters.map((o) => (
+              <span class="cs-chipo" style={`offset-path:path('${o.path}');animation:cs-orb ${o.dur}s linear infinite ${o.rev ? 'reverse' : ''};animation-delay:${o.delay}s`}>
+                <i><svg class="w-[13px] h-[13px]" {...svgProps} stroke-width="2"><path d={icon[o.icon]} /></svg></i><span class="cs-lbl">{o.label}</span>
+              </span>
+            ))}
+
+            <div class="cs-glass cs-float cs-float--a">
+              <span class="font-mono text-[10px] tracking-[0.16em] text-[var(--text-secondary)]">ROADMAP</span>
+              <div class="flex flex-col gap-[9px]">
+                {['Pre-launch', 'Launch', 'Scale'].map((n, i) => (
+                  <div class="flex items-center gap-2.5 text-xs text-[var(--text-primary)]"><span class="w-[70px]">{n}</span><span class="flex-1 h-[5px] rounded-full bg-[var(--border-default)] overflow-hidden"><span class={`cs-fill cs-fill--${i + 1} block h-full bg-[var(--text-primary)] rounded-full`}></span></span></div>
+                ))}
+              </div>
+            </div>
+            <div class="cs-glass cs-float cs-float--b">
+              <span class="font-mono text-[10px] tracking-[0.16em] text-[var(--text-secondary)]">ONE TEAM · SIX CHANNELS</span>
+              <div class="flex gap-2">
+                {[0, 1, 2, 3, 4, 5].map((i) => <span class="cs-dotc" style={`animation-delay:${(i * 0.4).toFixed(1)}s`}></span>)}
+              </div>
+            </div>
+            {dust.map((d) => <span class="cs-dust" style={`left:${d[0]}px;top:${d[1]}px;animation-delay:${d[2]}s`}></span>)}
           </div>
         </div>
       </div>
+    </section>
 
-      <div class="lg:col-span-5 flex justify-center items-center relative min-h-[350px] sm:min-h-[400px]" aria-hidden="true">
-        <div class="absolute inset-0 bg-gradient-to-tr from-[color-mix(in_srgb,var(--accent-cyan)_5%,transparent)] to-[color-mix(in_srgb,var(--accent-purple)_5%,transparent)] rounded-full filter blur-2xl opacity-50"></div>
-        <canvas id="particle-canvas" class="w-full max-w-[420px] aspect-square relative z-10"></canvas>
+    <!-- 01 THE BASICS -->
+    <section class={wrap}>
+      <div class="reveal grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 lg:items-start">
+        <div class="lg:col-span-5 flex flex-col gap-5 lg:gap-[26px]">
+          <p class={label}><b class={num}>01</b> The basics</p>
+          <h2 class={h2}>What a crypto go-to-market plan includes</h2>
+        </div>
+        <div class="lg:col-span-7 flex flex-col gap-6 lg:gap-[26px]">
+          <p class="font-display font-medium text-[clamp(1.25rem,2.2vw,1.75rem)] leading-[1.36] tracking-[-0.02em] text-[var(--text-primary)]">
+            A crypto go-to-market strategy decides who you launch to, what you say, which channels carry the message, in what order, and with what budget. Fintech24h turns that plan into a program run by one dedicated team, from the first community post to the months after launch.
+          </p>
+          <p class="font-body text-[15.5px] lg:text-[17px] leading-[1.65] text-[var(--text-secondary)]">
+            Most Web3 launches fail on coordination, not ideas. KOLs post before the community is ready, PR lands after the listing, and nobody owns the follow-up. A single roadmap with one lead keeps every channel pointed at the same goal at the same time.
+          </p>
+          <p class="font-body text-[15.5px] lg:text-[17px] leading-[1.65] text-[var(--text-secondary)]">
+            We build go-to-market programs for token launches, DeFi and infrastructure protocols, exchanges, fintech companies, AI products and funds supporting their portfolios.
+          </p>
+        </div>
       </div>
     </section>
 
-    <!-- DEFINITION -->
-    <section class="mt-32 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10">
-      <div class="lg:col-span-5 space-y-4">
-        <Badge variant="purple">THE BASICS</Badge>
-        <h2 class="font-display text-3xl sm:text-4xl font-bold uppercase tracking-wide">What a Crypto Go-To-Market Plan Includes</h2>
+    <!-- 02 LAUNCH PHASES -->
+    <section class={wrap}>
+      <div class="reveal flex flex-col gap-5 lg:items-center lg:text-center mb-10 lg:mb-[70px]">
+        <p class={label}><b class={num}>02</b> The roadmap</p>
+        <h2 class={h2}>Web3 launch phases we plan for</h2>
       </div>
-      <div class="lg:col-span-7 space-y-5 font-body text-lg text-[var(--text-secondary)] leading-relaxed">
-        <p class="text-[var(--text-primary)] text-xl">
-          A crypto go-to-market strategy decides who you launch to, what you say, which channels carry the message, in what order, and with what budget. Fintech24h turns that plan into a program run by one dedicated team, from the first community post to the months after launch.
-        </p>
-        <p>
-          Most Web3 launches fail on coordination, not ideas. KOLs post before the community is ready, PR lands after the listing, and nobody owns the follow-up. A single roadmap with one lead keeps every channel pointed at the same goal at the same time.
-        </p>
-        <p>
-          We build go-to-market programs for token launches, DeFi and infrastructure protocols, exchanges, fintech companies, AI products and funds supporting their portfolios.
-        </p>
-      </div>
-    </section>
-
-    <!-- LAUNCH PHASES -->
-    <section class="mt-32 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
-      <div class="text-center space-y-4">
-        <Badge variant="cyan">THE ROADMAP</Badge>
-        <h2 class="font-display text-3xl sm:text-4xl font-bold uppercase tracking-wide">Web3 Launch Phases We Plan For</h2>
-      </div>
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-        {phases.map((p, i) => (
-          <div class="bento-card group relative p-8 rounded-3xl bg-[var(--surface-faint)] border border-[var(--border-subtle)] overflow-hidden transition-colors duration-300 hover:border-[var(--border-default)]">
-            <div class="spotlight-glow absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" style="background: radial-gradient(300px circle at var(--mouse-x, 0) var(--mouse-y, 0), rgba(0, 200, 240, 0.06), transparent 80%);" aria-hidden="true"></div>
-            <div class="relative z-10 space-y-4">
-              <span class="font-mono text-xs text-[var(--accent-cyan)] tracking-widest" aria-hidden="true">PHASE 0{i + 1}</span>
-              <h3 class="font-display text-2xl font-bold text-[var(--text-primary)] uppercase tracking-wide">{p.name}</h3>
-              <p class="font-body text-base text-[var(--text-primary)]">{p.goal}</p>
-              <ul class="space-y-2 pt-2 border-t border-[var(--border-subtle)]">
-                {p.items.map((it) => (
-                  <li class="flex gap-2 font-body text-base text-[var(--text-secondary)] leading-relaxed">
-                    <span class="mt-2.5 w-1.5 h-1.5 rounded-full bg-[var(--accent-cyan)] shrink-0" aria-hidden="true"></span>
-                    <span>{it}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
-        ))}
-      </div>
-    </section>
-
-    <!-- WHY US (spotlight bento) -->
-    <section class="mt-32 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
-      <div class="text-center space-y-4">
-        <Badge variant="purple">WHAT MAKES US DIFFERENT</Badge>
-        <h2 class="font-display text-3xl sm:text-4xl font-bold uppercase tracking-wide">Why a Dedicated Web3 Growth Team</h2>
-      </div>
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {differentiators.map((d) => (
-          <div class="bento-card group relative p-8 rounded-3xl bg-[var(--surface-faint)] border border-[var(--border-subtle)] overflow-hidden transition-all duration-300 hover:-translate-y-1">
-            <div class="spotlight-glow absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" style={`background: radial-gradient(300px circle at var(--mouse-x, 0) var(--mouse-y, 0), rgba(${toneClass[d.tone].glow}, 0.06), transparent 80%);`} aria-hidden="true"></div>
-            <div class="spotlight-border absolute inset-0 rounded-3xl pointer-events-none" style={`background: radial-gradient(150px circle at var(--mouse-x, 0) var(--mouse-y, 0), rgba(${toneClass[d.tone].glow}, 0.25), transparent 80%); padding: 1px; mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0); -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0); -webkit-mask-composite: xor; mask-composite: exclude;`} aria-hidden="true"></div>
-            <div class="relative z-10 space-y-4">
-              <div class={`w-10 h-10 rounded-full ${toneClass[d.tone].bg} flex items-center justify-center ${toneClass[d.tone].text}`} aria-hidden="true">
-                {d.icon === 'check' && <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"/><path d="m9 12 2 2 4-4"/></svg>}
-                {d.icon === 'team' && <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>}
-                {d.icon === 'coin' && <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>}
-                {d.icon === 'globe' && <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/><path d="M2 12h20"/></svg>}
-                {d.icon === 'chat' && <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>}
-                {d.icon === 'layers' && <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 2 10 5-10 5L2 7l10-5Z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/></svg>}
+      <div class="relative">
+        <div class="hidden lg:block absolute left-7 right-7 top-[27px] h-0.5 bg-[var(--border-default)]" aria-hidden="true"></div>
+        <div class="lg:hidden absolute left-[7px] top-2.5 bottom-2.5 w-0.5 bg-[var(--border-default)]" aria-hidden="true"></div>
+        <ol class="relative grid grid-cols-1 lg:grid-cols-3 gap-3.5 lg:gap-6">
+          {phases.map((p, i) => (
+            <li class="relative pl-[30px] lg:pl-0 flex flex-col lg:gap-6">
+              <span class="lg:hidden absolute left-0 top-6 w-4 h-4 rounded-full bg-[var(--bg-primary)] border-2 border-[var(--text-primary)]" aria-hidden="true"></span>
+              <span class="hidden lg:flex w-14 h-14 rounded-full bg-[var(--bg-primary)] border border-[var(--border-hover)] items-center justify-center font-mono text-xs tracking-[0.08em] text-[var(--text-primary)]" aria-hidden="true">0{i + 1}</span>
+              <div class="cs-glass reveal rounded-[22px] lg:rounded-[26px] p-6 lg:p-8 flex flex-col gap-3 lg:gap-3.5 lg:min-h-[620px]">
+                <div class="cs-art h-[110px] lg:h-[130px] mb-1 lg:mb-2 rounded-2xl border border-[var(--border-default)] bg-[var(--surface-soft)] overflow-hidden" aria-hidden="true">
+                  {i === 0 && (
+                    <svg width="100%" height="100%" viewBox="0 0 300 130" preserveAspectRatio="xMidYMid slice"><g fill="none" stroke="currentColor" stroke-width="1.2"><circle class="cs-wave" cx="150" cy="65" r="22"></circle><circle class="cs-wave" style="animation-delay:1.3s" cx="150" cy="65" r="22"></circle><circle class="cs-wave" style="animation-delay:2.6s" cx="150" cy="65" r="22"></circle><circle cx="150" cy="65" r="13" stroke-opacity=".5"></circle></g><circle cx="150" cy="65" r="5" fill="currentColor"></circle></svg>
+                  )}
+                  {i === 1 && (
+                    <svg width="100%" height="100%" viewBox="0 0 300 130" preserveAspectRatio="xMidYMid slice"><path d="M16 112 C 90 112, 120 28, 284 18" fill="none" stroke="currentColor" stroke-opacity=".25" stroke-dasharray="3 6"></path><path class="cs-trail" d="M16 112 C 90 112, 120 28, 284 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-dasharray="320"></path><circle r="5" fill="currentColor"><animateMotion dur="3.5s" repeatCount="indefinite" path="M16 112 C 90 112, 120 28, 284 18"></animateMotion></circle><g fill="currentColor"><circle cx="60" cy="30" r="1.5" opacity=".6"></circle><circle cx="120" cy="14" r="1.2" opacity=".5"></circle><circle cx="230" cy="70" r="1.5" opacity=".6"></circle><circle cx="30" cy="70" r="1.2" opacity=".5"></circle></g></svg>
+                  )}
+                  {i === 2 && (
+                    <svg width="100%" height="100%" viewBox="0 0 300 130" preserveAspectRatio="xMidYMid slice"><g fill="currentColor">
+                      {[[26, 88, 30, 0.35], [64, 78, 40, 0.42], [102, 64, 54, 0.5], [140, 52, 66, 0.6], [178, 38, 80, 0.72], [216, 24, 94, 0.85], [254, 12, 106, 1]].map((b, k) => (
+                        <rect class="cs-bar" style={`animation-delay:${(k * 0.15).toFixed(2)}s`} x={b[0]} y={b[1]} width="22" height={b[2]} rx="3" opacity={b[3]}></rect>
+                      ))}
+                    </g></svg>
+                  )}
+                </div>
+                <span class="font-mono text-[10.5px] lg:text-[11px] uppercase tracking-[0.16em] text-[var(--text-secondary)]">Phase 0{i + 1}</span>
+                <h3 class="font-display font-bold text-[1.625rem] lg:text-[2rem] leading-[1.1] tracking-[-0.02em] text-[var(--text-primary)]">{p.name}</h3>
+                <p class="font-body text-base lg:text-[17px] leading-normal text-[var(--text-primary)]">{p.goal}</p>
+                <ul class="mt-1.5">
+                  {p.items.map((it) => (
+                    <li class="flex gap-3 items-start py-3 lg:py-[13px] border-t border-[var(--border-default)] font-body text-[15px] lg:text-[15.5px] leading-[1.45] text-[var(--text-secondary)]">
+                      <svg class="w-[15px] h-[15px] shrink-0 mt-[3px] text-[var(--text-primary)]" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+                      <span>{it}</span>
+                    </li>
+                  ))}
+                </ul>
               </div>
-              <h3 class="font-display text-lg font-bold text-[var(--text-primary)] uppercase tracking-wide">{d.title}</h3>
-              <p class="font-body text-base text-[var(--text-secondary)] leading-relaxed">{d.desc}</p>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+
+    <!-- 03 WHY A DEDICATED TEAM -->
+    <section class={wrap}>
+      <div class="reveal flex flex-col gap-5 lg:items-center lg:text-center mb-10 lg:mb-14">
+        <p class={label}><b class={num}>03</b> What makes us different</p>
+        <h2 class={h2}>Why a dedicated Web3 growth team</h2>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 lg:gap-5">
+        {differentiators.map((d) => (
+          <div class={`${tile} reveal p-5 lg:p-8 flex gap-4 lg:flex-col lg:gap-4 lg:min-h-[290px]`}>
+            <span class={ico} aria-hidden="true"><svg class="w-5 h-5 lg:w-[21px] lg:h-[21px]" {...svgProps}><path d={icon[d.icon]} /></svg></span>
+            <div class="flex flex-col gap-2 lg:gap-4 min-w-0">
+              <h3 class="font-display font-bold text-lg lg:text-[23px] leading-[1.2] text-[var(--text-primary)]">{d.title}</h3>
+              <p class="font-body text-[14.5px] lg:text-[15.5px] leading-relaxed text-[var(--text-secondary)]">{d.desc}</p>
             </div>
           </div>
         ))}
       </div>
     </section>
 
-    <!-- WHO WE WORK WITH (all panels in HTML; JS shows one) -->
-    <section class="mt-32 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
-      <div class="text-center space-y-4">
-        <Badge variant="cyan">WHO IT IS FOR</Badge>
-        <h2 class="font-display text-3xl sm:text-4xl font-bold uppercase tracking-wide">Go-To-Market Programs by Client Type</h2>
+    <!-- 04 WHO WE WORK WITH (all panels in HTML; JS shows one) -->
+    <section class={wrap}>
+      <div class="reveal flex flex-col gap-5 lg:items-center lg:text-center mb-10 lg:mb-[52px]">
+        <p class={label}><b class={num}>04</b> Who it is for</p>
+        <h2 class={`${h2} max-w-3xl`}>Go-to-market programs by client type</h2>
       </div>
-      <div class="flex flex-wrap justify-center gap-3" role="group" aria-label="Client types">
+      <div class="flex gap-2 lg:gap-3 lg:flex-wrap lg:justify-center overflow-x-auto lg:overflow-visible -mx-4 px-4 sm:-mx-6 sm:px-6 lg:mx-0 lg:px-0 pb-1" role="group" aria-label="Client types">
         {segments.map((seg, idx) => (
-          <button type="button" class="seg-tab px-5 py-2.5 rounded-full border text-sm font-mono uppercase tracking-wider transition-colors duration-200 cursor-pointer" data-segment-id={seg.id} aria-pressed={idx === 0 ? 'true' : 'false'} aria-controls={`seg-${seg.id}`}>
+          <button type="button" class="seg-tab cs-pill" data-segment-id={seg.id} aria-pressed={idx === 0 ? 'true' : 'false'} aria-controls={`seg-${seg.id}`}>
             {seg.title}
           </button>
         ))}
       </div>
-      <div class="relative bg-[var(--surface-faint)] border border-[var(--border-subtle)] p-6 sm:p-8 rounded-3xl backdrop-blur-xl overflow-hidden">
+      <div class="cs-glass reveal mt-6 lg:mt-[52px] lg:max-w-[1000px] lg:mx-auto rounded-3xl lg:rounded-[28px] p-6 lg:p-11 lg:min-h-[300px]">
         {segments.map((seg, idx) => (
-          <div id={`seg-${seg.id}`} class="seg-panel grid grid-cols-1 md:grid-cols-2 gap-8" hidden={idx !== 0}>
-            <div class="space-y-2">
-              <span class="font-mono text-xs uppercase tracking-widest text-[var(--accent-cyan)]">The challenge</span>
-              <h3 class="font-display text-lg font-bold text-[var(--text-primary)] uppercase tracking-wide">{seg.title}</h3>
-              <p class="font-body text-base text-[var(--text-secondary)] leading-relaxed">{seg.pain}</p>
+          <div id={`seg-${seg.id}`} class="seg-panel grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-14" hidden={idx !== 0}>
+            <div class="flex flex-col gap-2.5 lg:gap-3.5">
+              <span class="font-mono text-[10.5px] lg:text-[11px] uppercase tracking-[0.16em] text-[var(--text-secondary)]">The challenge</span>
+              <h3 class="font-display font-bold text-2xl lg:text-[30px] leading-[1.1] text-[var(--text-primary)]">{seg.title}</h3>
+              <p class="font-body text-base lg:text-lg leading-[1.6] text-[var(--text-primary)]">{seg.pain}</p>
             </div>
-            <div class="space-y-2 border-t md:border-t-0 md:border-l border-[var(--border-subtle)] pt-6 md:pt-0 md:pl-8">
-              <span class="font-mono text-xs uppercase tracking-widest text-[var(--accent-purple)]">Our approach</span>
-              <p class="font-body text-base text-[var(--text-secondary)] leading-relaxed">{seg.strategy}</p>
+            <div class="flex flex-col gap-2.5 lg:gap-3.5 border-t lg:border-t-0 lg:border-l border-[var(--border-hover)] pt-6 lg:pt-0 lg:pl-14">
+              <span class="font-mono text-[10.5px] lg:text-[11px] uppercase tracking-[0.16em] text-[var(--text-secondary)]">Our approach</span>
+              <p class="font-body text-base lg:text-lg leading-[1.6] text-[var(--text-secondary)]">{seg.strategy}</p>
             </div>
           </div>
         ))}
       </div>
     </section>
 
-    <!-- MODULE BUILDER (all categories in HTML; cards are toggle buttons) -->
-    <section class="mt-32 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12" id="solutions-blueprint">
-      <div class="text-center space-y-4">
-        <Badge variant="cyan">BUILD YOUR PROGRAM</Badge>
-        <h2 class="font-display text-3xl sm:text-4xl font-bold uppercase tracking-wide">Custom Web3 Growth Modules</h2>
-        <p class="font-body text-[var(--text-secondary)] max-w-xl mx-auto text-base">
+    <!-- 05 MODULE BUILDER (all categories in HTML; cards are toggle buttons) -->
+    <section class={wrap} id="solutions-blueprint">
+      <div class="reveal flex flex-col gap-5 lg:items-center lg:text-center mb-10 lg:mb-[52px]">
+        <p class={label}><b class={num}>05</b> Build your program</p>
+        <h2 class={h2}>Custom Web3 growth modules</h2>
+        <p class="font-body text-base lg:text-lg leading-relaxed text-[var(--text-secondary)] max-w-[34rem]">
           Pick the modules you need and they are added to your proposal request below. Each area links to its full service page.
         </p>
       </div>
 
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-        <div class="lg:col-span-4 flex flex-col gap-2 bg-[var(--surface-faint)] border border-[var(--border-subtle)] p-3 rounded-2xl backdrop-blur-xl" role="group" aria-label="Module categories">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-7 items-start">
+        <div class="cs-glass lg:col-span-4 flex lg:flex-col gap-1 lg:gap-1 overflow-x-auto lg:overflow-visible p-2 lg:p-2.5 rounded-[22px] lg:rounded-3xl" role="group" aria-label="Module categories">
           {categories.map((cat, idx) => (
-            <button type="button" class="cat-node-btn p-4 rounded-xl text-left font-display uppercase tracking-wider transition-colors duration-200 cursor-pointer border" data-cat-id={cat.id} aria-pressed={idx === 0 ? 'true' : 'false'} aria-controls={`cat-${cat.id}`}>
-              <span class="flex items-center justify-between">
-                <span class="text-sm font-bold">{cat.title}</span>
-                <span class="font-mono text-xs opacity-60" aria-hidden="true">0{idx + 1}</span>
-              </span>
+            <button type="button" class="cat-node-btn cs-cat" data-cat-id={cat.id} aria-pressed={idx === 0 ? 'true' : 'false'} aria-controls={`cat-${cat.id}`}>
+              <span class="whitespace-nowrap lg:whitespace-normal">{cat.title}</span>
+              <span class="hidden lg:block font-mono text-[11px] opacity-60" aria-hidden="true">0{idx + 1}</span>
             </button>
           ))}
         </div>
 
-        <div class="lg:col-span-8 bg-[var(--surface-faint)] border border-[var(--border-subtle)] p-6 sm:p-8 rounded-3xl backdrop-blur-xl">
+        <div class="cs-glass lg:col-span-8 rounded-3xl lg:rounded-[28px] p-5 sm:p-7 lg:p-9 lg:min-h-[640px]">
           {categories.map((cat, idx) => (
-            <div id={`cat-${cat.id}`} class="cat-panel space-y-6" hidden={idx !== 0}>
-              <div class="space-y-1">
-                <h3 class="font-display text-xl font-bold text-[var(--text-primary)] uppercase tracking-wide">{cat.title}</h3>
-                <p class="font-body text-base text-[var(--text-secondary)]">{cat.description}</p>
-                {cat.href && <p class="pt-1"><a href={cat.href} class={`font-body text-base ${linkClass}`}>See our {cat.hrefLabel} page</a></p>}
+            <div id={`cat-${cat.id}`} class="cat-panel flex flex-col gap-5 lg:gap-[26px]" hidden={idx !== 0}>
+              <div class="flex flex-col gap-2">
+                <h3 class="font-display font-bold text-2xl lg:text-[30px] leading-[1.1] text-[var(--text-primary)]">{cat.title}</h3>
+                <p class="font-body text-[15px] lg:text-[16.5px] leading-[1.55] text-[var(--text-secondary)]">{cat.description}</p>
+                {cat.href && <p class="pt-0.5"><a href={cat.href} class="inline-flex items-center gap-2 font-body text-sm lg:text-[15px] font-medium text-[var(--text-primary)] underline decoration-[var(--border-hover)] underline-offset-4 hover:decoration-[var(--text-primary)] transition-colors rounded-sm">See our {cat.hrefLabel} page<svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></p>}
               </div>
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 lg:gap-3.5">
                 {cat.services.map((srv) => (
-                  <button type="button" class="node-card text-left p-4 rounded-xl border transition-colors duration-200 flex flex-col justify-between min-h-[110px] cursor-pointer" data-service-name={srv.name} aria-pressed="false">
-                    <span>
-                      <span class="block font-display text-sm font-bold text-[var(--text-primary)] uppercase mb-1">{srv.name}</span>
-                      <span class="block font-body text-sm text-[var(--text-secondary)] leading-snug">{srv.note}</span>
+                  <button type="button" class="node-card cs-mod" data-service-name={srv.name} aria-pressed="false">
+                    <span class="flex flex-col gap-1.5">
+                      <span class="font-display text-base font-bold">{srv.name}</span>
+                      <span class="font-body text-[13.5px] lg:text-sm leading-snug text-[var(--text-secondary)]">{srv.note}</span>
                     </span>
-                    <span class="node-badge mt-3 self-end font-mono text-xs uppercase tracking-wider py-1 px-2.5 rounded border">+ Add module</span>
+                    <span class="node-badge cs-badge">+ Add module</span>
                   </button>
                 ))}
               </div>
@@ -429,81 +515,84 @@ const inputClass = 'w-full bg-[var(--surface-soft)] border border-[var(--border-
       </div>
     </section>
 
-    <!-- PROCESS (scroll-linked pipeline) -->
-    <section class="mt-32 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16">
-      <div class="text-center space-y-4">
-        <Badge variant="purple">HOW WE WORK</Badge>
-        <h2 class="font-display text-3xl sm:text-4xl font-bold uppercase tracking-wide">From Discovery to Launch and Beyond</h2>
+    <!-- 06 PROCESS -->
+    <section class={wrap}>
+      <div class="reveal flex flex-col gap-5 lg:items-center lg:text-center mb-10 lg:mb-[60px]">
+        <p class={label}><b class={num}>06</b> How we work</p>
+        <h2 class={h2}>From discovery to launch and beyond</h2>
       </div>
-      <ol class="relative pl-6 sm:pl-10 border-l border-[var(--border-default)] space-y-12 py-4" id="pipeline-timeline">
-        <span id="timeline-glow-bar" class="absolute -left-px top-0 w-[2px] h-full bg-gradient-to-b from-[var(--accent-cyan)] to-[var(--accent-purple)] origin-top transition-transform duration-500" style="transform: scaleY(0);" aria-hidden="true"></span>
-        {steps.map((step, idx) => (
-          <li class="timeline-step group relative" data-step-index={idx}>
-            <span class="absolute -left-[31px] sm:-left-[47px] top-1.5 w-4 h-4 rounded-full border-4 border-[var(--bg-primary)] bg-[var(--border-hover)] transition-colors duration-300 group-data-[active=true]:bg-[var(--accent-cyan)]" aria-hidden="true"></span>
-            <div class="space-y-4 bg-[var(--surface-faint)] border border-[var(--border-subtle)] p-6 rounded-2xl backdrop-blur-xl group-hover:border-[var(--border-default)] transition-colors duration-200">
-              <div class="flex items-center justify-between gap-4">
-                <h3 class="font-display text-lg font-bold text-[var(--text-primary)] uppercase tracking-wide">{step.step}. {step.name}</h3>
-                <span class="font-mono text-xs text-[var(--text-secondary)] uppercase tracking-widest" aria-hidden="true">STAGE 0{idx + 1}</span>
+      <div class="relative max-w-[880px] mx-auto pl-8 lg:pl-11">
+        <div class="absolute left-[7px] lg:left-2 top-2.5 bottom-2.5 w-0.5 bg-[var(--border-default)]" aria-hidden="true"><div class="cs-bar-line w-0.5 h-full bg-[var(--text-primary)]"></div></div>
+        <ol class="flex flex-col gap-3.5 lg:gap-4">
+          {steps.map((step) => (
+            <li class="relative">
+              <span class="absolute -left-8 lg:-left-11 top-6 lg:top-[30px] w-4 h-4 lg:w-[18px] lg:h-[18px] rounded-full bg-[var(--bg-primary)] border-2 border-[var(--text-primary)]" aria-hidden="true"></span>
+              <div class={`${tile} reveal p-5 lg:px-7 lg:py-6 flex flex-col gap-2.5 lg:gap-3`}>
+                <div class="flex items-center justify-between gap-3">
+                  <h3 class="font-display font-bold text-[19px] lg:text-[22px] text-[var(--text-primary)]"><span class="gradient-text-cyan mr-2 lg:mr-2.5">{step.step}</span>{step.name}</h3>
+                  <span class="font-mono text-[10px] lg:text-[11px] tracking-[0.14em] text-[var(--text-secondary)]" aria-hidden="true">STAGE {step.step}</span>
+                </div>
+                <p class="font-body text-[14.5px] lg:text-base leading-[1.55] text-[var(--text-secondary)]">{step.desc}</p>
+                <ul class="flex flex-wrap gap-2 pt-3 border-t border-[var(--border-default)]" aria-label="Outcomes">
+                  {step.outcomes.map((out) => (
+                    <li class="inline-flex items-center h-7 lg:h-[30px] px-3 rounded-full border border-[var(--border-hover)] font-mono text-[9.5px] lg:text-[10.5px] uppercase tracking-[0.1em] text-[var(--text-primary)]">{out}</li>
+                  ))}
+                </ul>
               </div>
-              <p class="font-body text-base text-[var(--text-secondary)] leading-relaxed">{step.desc}</p>
-              <ul class="flex flex-wrap gap-2 pt-2 border-t border-[var(--border-subtle)]" aria-label="Outcomes">
-                {step.outcomes.map((out) => (
-                  <li class="px-2 py-0.5 rounded bg-[var(--surface-soft)] border border-[var(--border-subtle)] font-mono text-xs uppercase tracking-wider text-[var(--text-secondary)]">{out}</li>
-                ))}
-              </ul>
-            </div>
-          </li>
-        ))}
-      </ol>
-    </section>
-
-    <!-- FAQ -->
-    <section class="mt-32 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
-      <div class="text-center space-y-4">
-        <Badge variant="cyan">FAQ</Badge>
-        <h2 class="font-display text-3xl sm:text-4xl font-bold uppercase tracking-wide">Crypto Go-To-Market Questions</h2>
-      </div>
-      <div class="space-y-3">
-        {faqs.map((faq) => (
-          <details class="group bg-[var(--surface-faint)] border border-[var(--border-subtle)] rounded-2xl hover:border-[var(--border-default)] transition-colors duration-200">
-            <summary class="flex justify-between items-center gap-6 p-6 cursor-pointer list-none rounded-2xl">
-              <h3 class="faq-q font-display text-base sm:text-lg font-bold text-[var(--text-primary)] group-hover:text-[var(--accent-cyan)] transition-colors duration-200">{faq.q}</h3>
-              <span class="text-[var(--accent-cyan)] font-mono text-xl group-open:rotate-45 transition-transform duration-300 shrink-0" aria-hidden="true">+</span>
-            </summary>
-            <div class="px-6 pb-6 font-body text-base text-[var(--text-secondary)] leading-relaxed">
-              <p set:html={faq.a} />
-            </div>
-          </details>
-        ))}
+            </li>
+          ))}
+        </ol>
       </div>
     </section>
 
-    <!-- RFP FORM (same submitLead pipeline as before) -->
-    <section class="mt-32 max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10" id="inquiry-form-section">
-      <div class="text-center space-y-4">
-        <Badge variant="cyan">GET A PROPOSAL</Badge>
-        <h2 class="font-display text-3xl sm:text-4xl font-bold uppercase tracking-wide">Request a Go-To-Market Proposal</h2>
-        <p class="font-body text-[var(--text-secondary)] max-w-xl mx-auto text-base">
+    <!-- 07 FAQ -->
+    <section class={wrap}>
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 lg:items-start">
+        <div class="reveal lg:col-span-4 flex flex-col gap-5 lg:sticky lg:top-28">
+          <p class={label}><b class={num}>07</b> FAQ</p>
+          <h2 class="font-display font-bold text-[var(--text-primary)] text-[clamp(1.9rem,3.2vw,2.75rem)] leading-[1.06] tracking-[-0.035em]">Crypto go-to-market questions</h2>
+          <p class="font-body text-base leading-relaxed text-[var(--text-secondary)]">How a program works, what it covers and how it is priced.</p>
+        </div>
+        <div class="lg:col-span-8 flex flex-col gap-2.5">
+          {faqs.map((faq, i) => (
+            <details class="cs-faq group rounded-2xl border border-[var(--border-default)] bg-[var(--surface-soft)]" open={i === 0}>
+              <summary class="flex items-center gap-4 lg:gap-5 px-[18px] py-4 lg:px-6 lg:py-5 min-h-[64px] cursor-pointer list-none rounded-2xl">
+                <h3 class="flex-1 font-display font-bold text-base lg:text-[19px] leading-[1.3] text-[var(--text-primary)]">{faq.q}</h3>
+                <span class="cs-faq-icon w-[34px] h-[34px] lg:w-[38px] lg:h-[38px] shrink-0 rounded-full border border-[var(--border-hover)] flex items-center justify-center text-[var(--text-primary)]" aria-hidden="true"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span>
+              </summary>
+              <p class="cs-faq-a px-[18px] pb-5 pt-3 lg:px-6 lg:pb-6 lg:pr-16 border-t border-[var(--border-default)] font-body text-[15px] lg:text-base leading-[1.7] text-[var(--text-secondary)]" set:html={faq.a} />
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- 08 RFP FORM (same submitLead pipeline as before) -->
+    <section class={`${wrap} pb-24 lg:pb-32 max-w-[860px]`} id="inquiry-form-section">
+      <div class="reveal flex flex-col gap-5 items-center text-center mb-10 lg:mb-11">
+        <p class={label}><b class={num}>08</b> Get a proposal</p>
+        <h2 class={h2}>Request a go-to-market proposal</h2>
+        <p class="font-body text-base lg:text-lg leading-relaxed text-[var(--text-secondary)] max-w-[34rem]">
           Share your goals and the modules you picked. Our team will reply within one business day to schedule a discovery call.
         </p>
       </div>
 
-      <div class="bg-[var(--surface-soft)] border border-[var(--border-default)] p-6 sm:p-8 rounded-3xl backdrop-blur-xl relative overflow-hidden">
+      <div class="cs-glass reveal rounded-3xl lg:rounded-[28px] p-5 sm:p-8 lg:p-10 relative overflow-hidden">
         <div id="form-error-alert" class="hidden mb-6 p-4 rounded-xl border border-[color-mix(in_srgb,var(--color-danger)_30%,transparent)] bg-[color-mix(in_srgb,var(--color-danger)_10%,transparent)] text-[var(--color-danger)] text-sm font-mono" role="alert"></div>
 
         <div id="form-success-alert" class="hidden p-8 rounded-2xl border border-[color-mix(in_srgb,var(--color-success)_30%,transparent)] bg-[color-mix(in_srgb,var(--color-success)_10%,transparent)] text-center space-y-4" role="status">
           <div class="w-12 h-12 rounded-full bg-[color-mix(in_srgb,var(--color-success)_12%,transparent)] text-[var(--color-success)] flex items-center justify-center mx-auto" aria-hidden="true">
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
           </div>
-          <p class="font-display text-xl font-bold uppercase tracking-wide text-[var(--text-primary)]">Request Sent</p>
+          <p class="font-display text-xl font-bold text-[var(--text-primary)]">Request sent</p>
           <p class="font-body text-base text-[var(--text-secondary)] leading-relaxed max-w-md mx-auto">
             Thank you. Your request has reached our team. We will contact you on Telegram or by email within one business day to schedule a discovery call.
           </p>
         </div>
 
-        <form class="space-y-6" id="custom-rfp-form" novalidate>
-          <div class="form-grid-wrapper space-y-6">
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+        <form class="space-y-5 lg:space-y-[22px]" id="custom-rfp-form" novalidate>
+          <div class="form-grid-wrapper space-y-5 lg:space-y-[22px]">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
               <div class="space-y-2">
                 <label for="form-name" class={labelClass}>Full Name *</label>
                 <input type="text" id="form-name" name="name" required autocomplete="name" placeholder="Alex Nguyen" class={inputClass} />
@@ -513,7 +602,7 @@ const inputClass = 'w-full bg-[var(--surface-soft)] border border-[var(--border-
                 <input type="email" id="form-email" name="email" required autocomplete="email" placeholder="alex@project.com" class={inputClass} />
               </div>
             </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
               <div class="space-y-2">
                 <label for="form-contact-handle" class={labelClass}>Telegram Username *</label>
                 <input type="text" id="form-contact-handle" name="contact_handle" required placeholder="@username" class={inputClass} />
@@ -525,15 +614,15 @@ const inputClass = 'w-full bg-[var(--surface-soft)] border border-[var(--border-
             </div>
             <div class="space-y-2">
               <label for="form-selected-modules" class={labelClass}>Selected Modules</label>
-              <textarea id="form-selected-modules" name="selected_modules" readonly placeholder="No modules selected yet. Add them in the module builder above." class={`${inputClass} text-sm h-20 resize-none font-mono`}></textarea>
+              <textarea id="form-selected-modules" name="selected_modules" readonly placeholder="No modules selected yet. Add them in the module builder above." class={`${inputClass} text-[13px] h-[84px] resize-none font-mono`}></textarea>
             </div>
             <div class="space-y-2">
               <label for="form-message" class={labelClass}>Goals, Timeline or Constraints</label>
-              <textarea id="form-message" name="message" class={`${inputClass} h-32`} placeholder="Tell us about your launch, markets and budget range..."></textarea>
+              <textarea id="form-message" name="message" class={`${inputClass} h-[120px] resize-none`} placeholder="Tell us about your launch, markets and budget range..."></textarea>
             </div>
-            <div class="pt-4 text-center">
-              <button type="submit" id="form-submit-btn" class="btn-liquid-glass-primary w-full py-4 text-sm font-bold tracking-widest uppercase">
-                Send Proposal Request
+            <div class="pt-1">
+              <button type="submit" id="form-submit-btn" class="cs-btn w-full">
+                SEND PROPOSAL REQUEST
               </button>
             </div>
           </div>
@@ -543,43 +632,256 @@ const inputClass = 'w-full bg-[var(--surface-soft)] border border-[var(--border-
   </div>
 
   <!-- Floating module cart -->
-  <div id="floating-rfp-drawer" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-40 bg-[var(--bg-secondary)]/90 border border-[var(--border-default)] rounded-full px-6 py-3.5 backdrop-blur-2xl shadow-[0_12px_40px_rgba(0,0,0,0.6)] flex items-center gap-6 transition-all duration-300 translate-y-24 opacity-0 scale-95 pointer-events-none" aria-hidden="true">
+  <div id="floating-rfp-drawer" class="cs-cart fixed bottom-6 left-1/2 -translate-x-1/2 z-40 rounded-full pl-5 pr-2 py-2 flex items-center gap-4 lg:gap-5 transition-all duration-300 translate-y-24 opacity-0 scale-95 pointer-events-none" aria-hidden="true">
     <div class="flex items-center gap-2.5">
-      <span class="flex h-6 w-6 items-center justify-center rounded-full bg-[var(--accent-cyan)] text-xs font-bold text-[var(--text-inverted)]" id="rfp-count-badge">0</span>
-      <span class="font-mono text-xs uppercase tracking-wider text-[var(--text-secondary)]">Modules added</span>
+      <span class="flex h-6 w-6 items-center justify-center rounded-full bg-[var(--text-primary)] text-xs font-bold text-[var(--bg-primary)]" id="rfp-count-badge">0</span>
+      <span class="font-mono text-[10px] lg:text-[11px] uppercase tracking-[0.12em] text-[var(--text-secondary)]">Modules added</span>
     </div>
-    <span class="h-4 w-px bg-[var(--border-default)]" aria-hidden="true"></span>
-    <button id="rfp-checkout-btn" type="button" class="btn-liquid-glass-primary py-2 px-5 text-xs tracking-wider uppercase font-semibold" tabindex="-1">
-      Review Request
+    <button id="rfp-checkout-btn" type="button" class="cs-cart-btn" tabindex="-1">
+      REVIEW REQUEST
     </button>
   </div>
 
 </BaseLayout>
 
 <style>
-  summary::-webkit-details-marker { display: none; }
-  .faq-q { margin: 0; }
-
-  .seg-tab { border-color: var(--border-subtle); color: var(--text-secondary); }
-  .seg-tab:hover { color: var(--text-primary); border-color: var(--border-default); }
-  .seg-tab[aria-pressed='true'] { border-color: var(--accent-cyan); color: var(--accent-cyan); background: color-mix(in srgb, var(--accent-cyan) 10%, transparent); }
-
-  .cat-node-btn { border-color: transparent; color: var(--text-secondary); }
-  .cat-node-btn:hover { color: var(--text-primary); background: var(--surface-soft); }
-  .cat-node-btn[aria-pressed='true'] { color: var(--text-primary); background: color-mix(in srgb, var(--accent-cyan) 6%, transparent); border-color: color-mix(in srgb, var(--accent-cyan) 30%, transparent); }
-
-  .node-card { background: var(--surface-faint); border-color: var(--border-subtle); }
-  .node-card:hover { border-color: var(--border-default); }
-  .node-card .node-badge { background: var(--surface-soft); border-color: var(--border-default); color: var(--text-secondary); }
-  .node-card[aria-pressed='true'] { background: color-mix(in srgb, var(--color-success) 8%, transparent); border-color: color-mix(in srgb, var(--color-success) 45%, transparent); }
-  .node-card[aria-pressed='true'] .node-badge { background: color-mix(in srgb, var(--color-success) 18%, transparent); border-color: var(--color-success); color: var(--color-success); }
-
-  .seg-panel, .cat-panel { animation: panel-in 0.25s ease-out; }
-  @keyframes panel-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
-  @media (prefers-reduced-motion: reduce) {
-    .seg-panel, .cat-panel { animation: none; }
-    #timeline-glow-bar { transition: none; }
+  /* ── Tokens: dark default, light remapped ── */
+  .cs-hero {
+    --cs-dim: rgba(255, 255, 255, 0.62);
+    --cs-sub: #9aa6bf;
+    --cs-btn-bg: linear-gradient(180deg, #ffffff, #e6ebf5);
+    --cs-btn-ink: #050810;
+    --cs-btn-shadow: inset 0 1px 0 #fff, 0 10px 30px rgba(255, 255, 255, 0.12);
+    --cs-star: 255, 255, 255;
+    background: #050810;
+    isolation: isolate;
   }
+  :global(html[data-theme='light']) .cs-hero {
+    --cs-dim: rgba(11, 26, 46, 0.55);
+    --cs-sub: #3a4a60;
+    --cs-btn-bg: linear-gradient(180deg, #16263d, #0b1a2e);
+    --cs-btn-ink: #ffffff;
+    --cs-btn-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 10px 26px rgba(11, 26, 46, 0.22);
+    --cs-star: 11, 26, 46;
+    background: var(--bg-primary);
+  }
+  .cs {
+    --cs-glass-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.03));
+    --cs-glass-border: rgba(255, 255, 255, 0.14);
+    --cs-glass-edge: rgba(255, 255, 255, 0.22);
+    --cs-glass-shadow: 0 18px 44px rgba(0, 0, 0, 0.4);
+    --cs-line: rgba(255, 255, 255, 0.18);
+    --cs-pop: #0b1020;
+    background: var(--bg-primary);
+  }
+  :global(html[data-theme='light']) .cs {
+    --cs-glass-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.6));
+    --cs-glass-border: rgba(15, 23, 42, 0.09);
+    --cs-glass-edge: rgba(255, 255, 255, 0.95);
+    --cs-glass-shadow: 0 12px 30px rgba(11, 18, 32, 0.08);
+    --cs-line: rgba(11, 26, 46, 0.2);
+    --cs-pop: #ffffff;
+  }
+  .cs-glass {
+    position: relative;
+    background: var(--cs-glass-bg);
+    border: 1px solid var(--cs-glass-border);
+    box-shadow: inset 0 1px 0 var(--cs-glass-edge), var(--cs-glass-shadow);
+    backdrop-filter: blur(20px) saturate(160%);
+    -webkit-backdrop-filter: blur(20px) saturate(160%);
+  }
+
+  /* ── Galaxy ── */
+  .cs-sky { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: -1; }
+  .cs-field-stars { position: absolute; left: 50%; top: 40%; width: 2400px; height: 2400px; margin: -1200px 0 0 -1200px; animation: cs-spin 420s linear infinite; will-change: transform; }
+  .cs-field-stars span { position: absolute; left: 0; top: 0; width: 1px; height: 1px; }
+  :global(html[data-theme='light']) .cs-field-stars, :global(html[data-theme='light']) .cs-twinkle, :global(html[data-theme='light']) .cs-vignette { display: none; }
+  .cs-nebula { position: absolute; left: 12%; top: 12%; width: 76%; height: 56%; border-radius: 50%; background: radial-gradient(ellipse at center, rgba(220, 230, 255, 0.09) 0%, rgba(150, 160, 210, 0.04) 40%, transparent 70%); filter: blur(30px); animation: cs-nebula 40s ease-in-out infinite alternate; }
+  :global(html[data-theme='light']) .cs-nebula { background: radial-gradient(ellipse at center, rgba(11, 95, 192, 0.06) 0%, transparent 65%); }
+  .cs-twinkle { position: absolute; width: 2px; height: 2px; border-radius: 9px; background: rgb(var(--cs-star)); box-shadow: 0 0 6px rgb(var(--cs-star)); opacity: 0.2; animation: cs-twinkle 5s ease-in-out infinite; }
+  .cs-vignette { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 40%, transparent 40%, rgba(5, 8, 16, 0.8) 100%); }
+
+  /* ── Hero bits ── */
+  .cs-eyebrow { display: inline-flex; align-items: center; gap: 8px; height: 30px; padding: 0 13px; border-radius: 9999px; font-family: var(--font-mono); font-size: 9.5px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--text-primary); }
+  @media (min-width: 1024px) { .cs-eyebrow { height: 36px; padding: 0 18px; font-size: 11px; letter-spacing: 0.18em; gap: 10px; } }
+  .cs-live { width: 6px; height: 6px; border-radius: 9999px; background: var(--text-primary); }
+  .cs-btn {
+    position: relative; overflow: hidden; display: inline-flex; align-items: center; justify-content: center;
+    height: 54px; padding: 0 28px; border: 0; border-radius: 9999px; cursor: pointer; flex: 0 0 auto;
+    background: var(--cs-btn-bg, linear-gradient(180deg, #ffffff, #e6ebf5)); color: var(--cs-btn-ink, #050810); box-shadow: var(--cs-btn-shadow, inset 0 1px 0 #fff, 0 10px 30px rgba(255, 255, 255, 0.12));
+    font-family: var(--font-display); font-weight: 700; font-size: 14px; letter-spacing: 0.1em;
+    transition: transform 0.3s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  @media (min-width: 1024px) { .cs-btn { height: 52px; } }
+  .cs-btn:hover { transform: translateY(-2px); }
+  .cs-btn:focus-visible { outline: 2px solid var(--text-primary); outline-offset: 3px; }
+  .cs-btn::after { content: ''; position: absolute; top: 0; bottom: 0; left: 0; width: 30%; background: linear-gradient(110deg, transparent, rgba(255, 255, 255, 0.85), transparent); transform: translateX(-120%); animation: cs-glint 6s ease-in-out infinite; }
+  :global(html[data-theme='light']) .cs-btn::after { background: linear-gradient(110deg, transparent, rgba(255, 255, 255, 0.25), transparent); }
+  /* Outside the hero the button follows the page theme. */
+  .cs :not(.cs-hero) .cs-btn, .cs > :not(.cs-hero) .cs-btn { --cs-btn-bg: linear-gradient(180deg, #ffffff, #e6ebf5); --cs-btn-ink: #050810; }
+  :global(html[data-theme='light']) .cs-btn { --cs-btn-bg: linear-gradient(180deg, #16263d, #0b1a2e); --cs-btn-ink: #ffffff; }
+  .cs-hero .cs-btn { width: 100%; }
+  @media (min-width: 640px) { .cs-hero .cs-btn { width: auto; } }
+
+  .cs-chip {
+    display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 12px 0 14px; margin: 2px 3px; border-radius: 9999px;
+    border: 1px solid var(--border-hover); background: var(--surface-soft); color: var(--text-primary);
+    font-family: var(--font-display); font-weight: 700; font-size: 16px; line-height: 1; cursor: pointer; vertical-align: middle;
+    transition: background-color 0.3s, border-color 0.3s;
+  }
+  @media (min-width: 1024px) { .cs-chip { height: 42px; padding: 0 14px 0 16px; margin: 0 4px; font-size: 19px; gap: 8px; } }
+  .cs-chip:hover { background: var(--surface-hover, var(--surface-soft)); border-color: var(--text-secondary); }
+  .cs-chip:focus-visible { outline: 2px solid var(--text-primary); outline-offset: 2px; }
+
+  /* Launch scene */
+  .cs-scene-box { position: relative; width: 302px; height: 302px; }
+  @media (min-width: 1024px) { .cs-scene-box { width: 520px; height: 520px; } }
+  .cs-scene { position: absolute; left: 0; top: 0; width: 520px; height: 520px; transform: scale(0.58); transform-origin: 0 0; }
+  @media (min-width: 1024px) { .cs-scene { transform: none; } }
+  .cs-beam { position: absolute; inset: 0; border-radius: 9999px; background: conic-gradient(from 0deg, rgba(255, 255, 255, 0) 0deg, rgba(255, 255, 255, 0.1) 40deg, rgba(255, 255, 255, 0) 90deg, rgba(190, 210, 255, 0.08) 200deg, rgba(255, 255, 255, 0) 260deg); -webkit-mask-image: radial-gradient(circle, transparent 22%, #000 40%, transparent 70%); mask-image: radial-gradient(circle, transparent 22%, #000 40%, transparent 70%); animation: cs-spin 26s linear infinite; }
+  :global(html[data-theme='light']) .cs-beam { background: conic-gradient(from 0deg, rgba(11, 95, 192, 0) 0deg, rgba(11, 95, 192, 0.1) 40deg, rgba(11, 95, 192, 0) 90deg, rgba(11, 26, 46, 0.07) 200deg, rgba(11, 95, 192, 0) 260deg); }
+  .cs-orbit { position: absolute; left: 50%; top: 50%; border-radius: 9999px; border: 1px solid var(--cs-line); }
+  .cs-orbit--dash { border-style: dashed; opacity: 0.8; }
+  .cs-orbit--faint { opacity: 0.55; }
+  .cs-orb {
+    position: absolute; left: 50%; top: 50%; width: 200px; height: 200px; margin: -100px 0 0 -100px; border-radius: 9999px;
+    background: radial-gradient(circle at 32% 26%, rgba(255, 255, 255, 0.7) 0%, rgba(255, 255, 255, 0.14) 22%, rgba(120, 140, 200, 0.12) 48%, rgba(5, 8, 16, 0.92) 78%);
+    box-shadow: inset 0 0 40px rgba(255, 255, 255, 0.18), inset 8px 10px 30px rgba(255, 255, 255, 0.22), 0 0 80px rgba(190, 210, 255, 0.18), 0 30px 60px rgba(0, 0, 0, 0.5);
+  }
+  :global(html[data-theme='light']) .cs-orb { box-shadow: inset 0 0 40px rgba(255, 255, 255, 0.18), inset 8px 10px 30px rgba(255, 255, 255, 0.22), 0 24px 60px rgba(11, 26, 46, 0.3); }
+  .cs-orb-swirl { position: absolute; inset: 0; border-radius: 9999px; background: conic-gradient(from 0deg, transparent 0deg, rgba(255, 255, 255, 0.35) 60deg, transparent 120deg, rgba(180, 200, 255, 0.3) 220deg, transparent 300deg); mix-blend-mode: screen; -webkit-mask-image: radial-gradient(circle, transparent 30%, #000 75%); mask-image: radial-gradient(circle, transparent 30%, #000 75%); animation: cs-spin 9s linear infinite; }
+  .cs-orb-shine { position: absolute; left: 22%; top: 14%; width: 34%; height: 18%; border-radius: 9999px; background: linear-gradient(180deg, rgba(255, 255, 255, 0.65), rgba(255, 255, 255, 0)); transform: rotate(-24deg); filter: blur(1px); }
+  .cs-orb-text { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; color: #fff; }
+  .cs-orb-text span { font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.18em; color: rgba(255, 255, 255, 0.7); }
+  .cs-orb-text b { font-family: var(--font-display); font-size: 30px; font-weight: 700; text-shadow: 0 0 20px rgba(255, 255, 255, 0.5); }
+  .cs-chipo { position: absolute; left: 0; top: 0; display: flex; align-items: center; gap: 7px; height: 32px; padding: 0 12px 0 6px; border-radius: 9999px; background: color-mix(in srgb, var(--bg-primary) 82%, transparent); border: 1px solid var(--border-hover); font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-primary); white-space: nowrap; offset-rotate: 0deg; }
+  .cs-chipo i { width: 22px; height: 22px; border-radius: 9999px; display: flex; align-items: center; justify-content: center; background: var(--surface-strong, var(--surface-soft)); color: var(--text-primary); }
+  @media (max-width: 1023px) { .cs-chipo { padding: 0 6px; } .cs-lbl { display: none; } }
+  .cs-float { position: absolute; width: 196px; border-radius: 20px; padding: 16px; display: none; flex-direction: column; gap: 12px; }
+  @media (min-width: 1024px) { .cs-float { display: flex; } }
+  .cs-float--a { right: -6px; top: 8px; }
+  .cs-float--b { left: -10px; bottom: 14px; }
+  .cs-fill { width: 0; }
+  .cs-dotc { width: 12px; height: 12px; border-radius: 9999px; background: var(--border-default); }
+  .cs-dust { position: absolute; width: 3px; height: 3px; border-radius: 9999px; background: var(--text-primary); opacity: 0.4; }
+  @media (max-width: 1023px) { .cs-dust { display: none; } }
+
+  /* Phase art */
+  .cs-art { color: var(--text-primary); }
+  .cs-wave { transform-box: fill-box; transform-origin: center; }
+  .cs-bar { transform-box: fill-box; transform-origin: bottom; }
+
+  /* ── Pills, tabs, modules ── */
+  .cs-pill { flex: 0 0 auto; height: 44px; padding: 0 20px; border-radius: 9999px; border: 1px solid var(--border-default); background: transparent; color: var(--text-secondary); font-family: var(--font-mono); font-size: 11.5px; letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap; cursor: pointer; transition: background-color 0.3s, color 0.3s, border-color 0.3s; }
+  @media (min-width: 1024px) { .cs-pill { height: 46px; padding: 0 22px; font-size: 12px; letter-spacing: 0.1em; } }
+  .cs-pill:hover { color: var(--text-primary); border-color: var(--border-hover); }
+  .cs-pill[aria-pressed='true'] { background: var(--surface-hover, var(--surface-soft)); color: var(--text-primary); border-color: var(--text-secondary); }
+  .cs-pill:focus-visible, .cs-cat:focus-visible, .cs-mod:focus-visible { outline: 2px solid var(--text-primary); outline-offset: 2px; }
+  .cs-cat { flex: 0 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 12px; width: auto; padding: 12px 16px; border-radius: 14px; border: 1px solid transparent; background: transparent; color: var(--text-secondary); font-family: var(--font-display); font-weight: 700; font-size: 14px; text-align: left; cursor: pointer; transition: background-color 0.3s, color 0.3s, border-color 0.3s; }
+  @media (min-width: 1024px) { .cs-cat { width: 100%; padding: 16px 18px; font-size: 15px; } }
+  .cs-cat:hover { background: var(--surface-soft); color: var(--text-primary); }
+  .cs-cat[aria-pressed='true'] { background: var(--surface-hover, var(--surface-soft)); color: var(--text-primary); border-color: var(--border-hover); }
+  .cs-mod { display: flex; flex-direction: column; justify-content: space-between; gap: 14px; min-height: 108px; padding: 16px 18px; border-radius: 16px; border: 1px solid var(--border-default); background: var(--surface-soft); color: var(--text-primary); text-align: left; cursor: pointer; transition: border-color 0.3s, background-color 0.3s, transform 0.3s cubic-bezier(0.2, 0.7, 0.2, 1); }
+  @media (min-width: 1024px) { .cs-mod { min-height: 118px; padding: 18px; } }
+  .cs-mod:hover { border-color: var(--border-hover); transform: translateY(-3px); }
+  .cs-badge { align-self: flex-end; padding: 4px 10px; border-radius: 6px; font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 0.1em; text-transform: uppercase; border: 1px solid var(--border-hover); color: var(--text-secondary); }
+  .cs-mod[aria-pressed='true'] { border-color: color-mix(in srgb, var(--color-success) 55%, transparent); background: color-mix(in srgb, var(--color-success) 9%, transparent); }
+  .cs-mod[aria-pressed='true'] .cs-badge { border-color: var(--color-success); color: var(--color-success); }
+  .seg-panel, .cat-panel { animation: cs-panel 0.25s ease-out; }
+
+  /* ── Cart ── */
+  .cs-cart { background: color-mix(in srgb, var(--bg-primary) 92%, transparent); border: 1px solid var(--border-hover); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); box-shadow: 0 16px 48px rgba(0, 0, 0, 0.5); }
+  .cs-cart-btn { display: inline-flex; align-items: center; height: 38px; padding: 0 18px; border: 0; border-radius: 9999px; background: var(--text-primary); color: var(--bg-primary); font-family: var(--font-display); font-weight: 700; font-size: 12px; letter-spacing: 0.08em; cursor: pointer; }
+  .cs-cart-btn:focus-visible { outline: 2px solid var(--text-primary); outline-offset: 3px; }
+
+  /* ── Interaction ── */
+  .cs-tile { transition: transform .4s var(--ease-ui, ease-out), border-color .4s, background-color .4s; }
+  .cs-tile:hover { transform: translateY(-6px); border-color: var(--border-hover); }
+  .cs-ico { transition: transform .4s var(--ease-ui, ease-out); }
+  .cs-tile:hover .cs-ico { transform: rotate(-8deg) scale(1.08); }
+  .cs-faq summary::-webkit-details-marker { display: none; }
+  .cs-faq { transition: border-color .3s, background-color .3s; }
+  .cs-faq[open] { border-color: var(--border-hover); background: var(--surface-hover, var(--surface-soft)); }
+  .cs-faq-icon { transition: transform .35s var(--ease-ui, ease-out), background-color .35s, color .35s; }
+  .cs-faq[open] .cs-faq-icon { transform: rotate(45deg); background: var(--text-primary); color: var(--bg-primary); }
+  .cs-faq summary:focus-visible { outline: 2px solid var(--text-primary); outline-offset: 2px; }
+  .cs-field { font-family: var(--font-body); }
+
+  /* ── Picker (built by the script): bottom sheet on phones, dropdown on desktop ── */
+  :global(.cs-picker) { position: fixed; inset: 0; z-index: 998; }
+  :global(.cs-picker-backdrop) { position: absolute; inset: 0; background: rgba(0, 0, 0, 0.55); }
+  :global(.cs-picker-panel) { position: absolute; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; max-height: 78vh; overflow: hidden; border-radius: 28px 28px 0 0; border: 1px solid var(--border-hover); background: var(--bg-primary); box-shadow: 0 -20px 60px rgba(0, 0, 0, 0.45); }
+  :global(.cs-picker-grab) { width: 40px; height: 4px; border-radius: 9999px; background: var(--border-hover); margin: 10px auto 0; }
+  :global(.cs-picker-head) { display: flex; align-items: center; justify-content: space-between; padding: 12px 20px 8px; font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--text-secondary); }
+  :global(.cs-picker-close) { width: 40px; height: 40px; margin-right: -8px; border: 0; border-radius: 9999px; background: transparent; color: var(--text-primary); cursor: pointer; font-size: 18px; }
+  :global(.cs-picker-list) { list-style: none; margin: 0; padding: 8px 8px max(0.75rem, env(safe-area-inset-bottom)); overflow-y: auto; overscroll-behavior: contain; }
+  :global(.cs-picker-opt) { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 54px; padding: 0 16px; border: 0; border-radius: 12px; background: transparent; color: var(--text-secondary); font-family: var(--font-body); font-size: 16px; text-align: left; cursor: pointer; }
+  :global(.cs-picker-opt:hover), :global(.cs-picker-opt.is-active) { background: var(--surface-soft); color: var(--text-primary); }
+  :global(.cs-picker-opt[aria-selected='true']) { background: var(--surface-hover, var(--surface-soft)); color: var(--text-primary); font-weight: 500; }
+  :global(.cs-picker-opt:focus-visible) { outline: 2px solid var(--text-primary); outline-offset: -2px; }
+  @media (min-width: 640px) {
+    :global(.cs-picker-backdrop) { background: transparent; }
+    :global(.cs-picker-panel) { right: auto; bottom: auto; max-height: 340px; border-radius: 18px; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45); }
+    :global(.cs-picker-grab), :global(.cs-picker-head) { display: none; }
+    :global(.cs-picker-list) { padding: 6px; }
+    :global(.cs-picker-opt) { min-height: 44px; font-size: 15px; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.cs-picker-backdrop) { animation: cs-fade 0.25s ease-out both; }
+    :global(.cs-picker-panel) { animation: cs-up 0.3s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    @media (min-width: 640px) { :global(.cs-picker-panel) { animation: cs-pop 0.22s cubic-bezier(0.22, 1, 0.36, 1) both; } }
+  }
+
+  /* ── Motion ── */
+  @media (prefers-reduced-motion: no-preference) {
+    .cs-live { animation: cs-ringdot 2.4s ease-out infinite; }
+    .cs-orb { animation: cs-breathe 6s ease-in-out infinite; }
+    .cs-float--a { animation: cs-float 7s ease-in-out infinite; }
+    .cs-float--b { animation: cs-float 8s ease-in-out infinite reverse; }
+    .cs-fill--1 { animation: cs-fill1 9s ease-in-out infinite; }
+    .cs-fill--2 { animation: cs-fill2 9s ease-in-out infinite; }
+    .cs-fill--3 { animation: cs-fill3 9s ease-in-out infinite; }
+    .cs-dotc { animation: cs-dotlit 3s ease-in-out infinite; }
+    .cs-dust { animation: cs-drift 6s ease-in-out infinite; }
+    .cs-wave { animation: cs-wave 4s linear infinite; }
+    .cs-trail { animation: cs-dash 3.5s ease-in-out infinite; }
+    .cs-bar { animation: cs-grow 4s ease-in-out infinite; }
+    .cs-bar-line { transform-origin: top; animation: cs-line 12s ease-in-out infinite; }
+    .cs-faq[open] .cs-faq-a { animation: cs-rise .5s cubic-bezier(.22, 1, .36, 1) both; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .cs-hero *, .cs-hero *::before, .cs-hero *::after { animation: none !important; }
+    .cs-fill--1, .cs-fill--2, .cs-fill--3 { width: 100%; }
+    .seg-panel, .cat-panel { animation: none; }
+  }
+  @media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+    .cs .reveal { opacity: 0.01; transform: translateY(24px); transition: opacity .9s cubic-bezier(.22, 1, .36, 1), transform .9s cubic-bezier(.22, 1, .36, 1); }
+    .cs .reveal.revealed { opacity: 1; transform: none; }
+    .cs .cs-tile.reveal.revealed:hover { transform: translateY(-6px); }
+  }
+
+  @keyframes cs-spin { to { transform: rotate(360deg); } }
+  @keyframes cs-nebula { 0% { transform: translate(0, 0) scale(1); } 100% { transform: translate(50px, 20px) scale(1.08); } }
+  @keyframes cs-twinkle { 0%, 100% { opacity: 0.2; } 50% { opacity: 1; } }
+  @keyframes cs-glint { 0%, 70% { transform: translateX(-120%); } 100% { transform: translateX(380%); } }
+  @keyframes cs-ringdot { 0% { box-shadow: 0 0 0 0 rgba(var(--cs-star, 255, 255, 255), 0.5); } 100% { box-shadow: 0 0 0 9px rgba(var(--cs-star, 255, 255, 255), 0); } }
+  @keyframes cs-orb { from { offset-distance: 0%; } to { offset-distance: 100%; } }
+  @keyframes cs-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+  @keyframes cs-breathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.035); } }
+  @keyframes cs-fill1 { 0% { width: 0; } 25%, 92% { width: 100%; } 100% { width: 0; } }
+  @keyframes cs-fill2 { 0%, 25% { width: 0; } 50%, 92% { width: 100%; } 100% { width: 0; } }
+  @keyframes cs-fill3 { 0%, 50% { width: 0; } 75%, 92% { width: 100%; } 100% { width: 0; } }
+  @keyframes cs-dotlit { 0%, 100% { background: var(--border-default); box-shadow: none; } 30%, 60% { background: var(--text-primary); box-shadow: 0 0 12px var(--text-primary); } }
+  @keyframes cs-drift { 0%, 100% { transform: translateY(0); opacity: 0.2; } 50% { transform: translateY(-16px); opacity: 0.9; } }
+  @keyframes cs-wave { from { transform: scale(0.3); opacity: 0.9; } to { transform: scale(3.2); opacity: 0; } }
+  @keyframes cs-dash { 0% { stroke-dashoffset: 320; } 60%, 100% { stroke-dashoffset: 0; } }
+  @keyframes cs-grow { 0%, 10% { transform: scaleY(0.15); } 60%, 100% { transform: scaleY(1); } }
+  @keyframes cs-line { 0% { transform: scaleY(0); } 70%, 100% { transform: scaleY(1); } }
+  @keyframes cs-panel { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+  @keyframes cs-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+  @keyframes cs-fade { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes cs-up { from { transform: translateY(100%); } to { transform: none; } }
+  @keyframes cs-pop { from { opacity: 0; transform: translateY(-6px) scale(0.98); } to { opacity: 1; transform: none; } }
 </style>
 
 <script>
@@ -587,6 +889,19 @@ const inputClass = 'w-full bg-[var(--surface-soft)] border border-[var(--border-
 
   document.addEventListener('DOMContentLoaded', () => {
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    // 0. Scroll entrances (once).
+    const revealItems = document.querySelectorAll('.cs .reveal');
+    if (!('IntersectionObserver' in window) || reduceMotion) {
+      revealItems.forEach((el) => el.classList.add('revealed'));
+    } else {
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) { entry.target.classList.add('revealed'); io.unobserve(entry.target); }
+        });
+      }, { threshold: 0.12 });
+      revealItems.forEach((el) => io.observe(el));
+    }
 
     // 1. Toggle groups (client types and module categories): one panel visible.
     const wireToggle = (buttonSelector: string, idAttr: string, panelPrefix: string) => {
@@ -604,123 +919,145 @@ const inputClass = 'w-full bg-[var(--surface-soft)] border border-[var(--border-
     wireToggle('.seg-tab', 'data-segment-id', 'seg-');
     const showCategory = wireToggle('.cat-node-btn', 'data-cat-id', 'cat-');
 
-    // 2. Sentence builder: suggestion text + jump to the matching module category.
-    const selectService = document.getElementById('sb-service') as HTMLSelectElement | null;
-    const recommendation = document.getElementById('sb-recommendation');
-    const actionBtn = document.getElementById('sb-action');
-    selectService?.addEventListener('change', () => {
-      if (!recommendation) return;
-      const label = selectService.options[selectService.selectedIndex].text;
-      recommendation.innerHTML = '';
-      recommendation.append('SUGGESTED MODULES: ');
-      const strong = document.createElement('span');
-      strong.className = 'text-[var(--text-primary)] font-semibold uppercase';
-      strong.textContent = label;
-      recommendation.append(strong);
-    });
-    actionBtn?.addEventListener('click', () => {
-      if (!selectService) return;
-      showCategory(selectService.value);
+    // 2. Sentence builder: glass pickers (bottom sheet on phones, dropdown on desktop).
+    type Opt = { v: string; l: string };
+    const chips = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-sb]'));
+    const chosen: Record<string, string> = {};
+    const optsOf = (btn: HTMLElement): Opt[] => JSON.parse(btn.getAttribute('data-opts') || '[]');
+    chips.forEach((btn) => { chosen[btn.dataset.sb || ''] = optsOf(btn)[0]?.v || ''; });
+
+    let closePicker: (() => void) | null = null;
+    const openPicker = (btn: HTMLButtonElement) => {
+      closePicker?.();
+      const opts = optsOf(btn);
+      const key = btn.dataset.sb || '';
+      const mobile = window.matchMedia('(max-width: 639px)').matches;
+      const root = document.createElement('div');
+      root.className = 'cs-picker';
+      const backdrop = document.createElement('div');
+      backdrop.className = 'cs-picker-backdrop';
+      const panel = document.createElement('div');
+      panel.className = 'cs-picker-panel';
+      const grab = document.createElement('div');
+      grab.className = 'cs-picker-grab';
+      const head = document.createElement('div');
+      head.className = 'cs-picker-head';
+      const title = document.createElement('span');
+      title.textContent = { service: 'Solution type', client: 'Organization type', timeline: 'Timeline' }[key] || 'Select';
+      const closeBtn = document.createElement('button');
+      closeBtn.type = 'button';
+      closeBtn.className = 'cs-picker-close';
+      closeBtn.setAttribute('aria-label', 'Close');
+      closeBtn.textContent = '×';
+      head.append(title, closeBtn);
+      const list = document.createElement('ul');
+      list.className = 'cs-picker-list';
+      list.setAttribute('role', 'listbox');
+      list.setAttribute('aria-label', title.textContent || 'Select');
+      list.tabIndex = -1;
+      let active = Math.max(0, opts.findIndex((o) => o.v === chosen[key]));
+      const rows: HTMLButtonElement[] = [];
+      const paint = () => rows.forEach((r, i) => r.classList.toggle('is-active', i === active));
+      opts.forEach((o, i) => {
+        const li = document.createElement('li');
+        const row = document.createElement('button');
+        row.type = 'button';
+        row.className = 'cs-picker-opt';
+        row.setAttribute('role', 'option');
+        row.setAttribute('aria-selected', o.v === chosen[key] ? 'true' : 'false');
+        row.tabIndex = -1;
+        const text = document.createElement('span');
+        text.textContent = o.l;
+        row.append(text);
+        if (o.v === chosen[key]) {
+          const tick = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+          tick.setAttribute('viewBox', '0 0 24 24');
+          tick.setAttribute('width', '18');
+          tick.setAttribute('height', '18');
+          tick.setAttribute('fill', 'none');
+          tick.setAttribute('stroke', 'currentColor');
+          tick.setAttribute('stroke-width', '2.6');
+          tick.setAttribute('stroke-linecap', 'round');
+          tick.setAttribute('stroke-linejoin', 'round');
+          const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+          path.setAttribute('d', 'M20 6 9 17l-5-5');
+          tick.append(path);
+          row.append(tick);
+        }
+        row.addEventListener('mouseenter', () => { active = i; paint(); });
+        row.addEventListener('click', () => pick(i));
+        li.append(row);
+        list.append(li);
+        rows.push(row);
+      });
+      panel.append(grab, head, list);
+      root.append(backdrop, panel);
+      document.body.append(root);
+
+      const prevOverflow = document.body.style.overflow;
+      if (mobile) document.body.style.overflow = 'hidden';
+      const place = () => {
+        if (mobile) return;
+        const r = btn.getBoundingClientRect();
+        panel.style.left = `${Math.max(8, Math.min(r.left, window.innerWidth - 300))}px`;
+        panel.style.minWidth = `${Math.max(260, r.width)}px`;
+        const below = window.innerHeight - r.bottom - 12;
+        if (below < 260 && r.top > below) { panel.style.bottom = `${window.innerHeight - r.top + 8}px`; panel.style.top = 'auto'; }
+        else { panel.style.top = `${r.bottom + 8}px`; panel.style.bottom = 'auto'; }
+      };
+      place();
+      window.addEventListener('resize', place);
+      window.addEventListener('scroll', place, true);
+      btn.setAttribute('aria-expanded', 'true');
+
+      const close = (refocus = true) => {
+        root.remove();
+        document.body.style.overflow = prevOverflow;
+        window.removeEventListener('resize', place);
+        window.removeEventListener('scroll', place, true);
+        document.removeEventListener('keydown', onKey, true);
+        btn.setAttribute('aria-expanded', 'false');
+        closePicker = null;
+        if (refocus) btn.focus();
+      };
+      const pick = (i: number) => {
+        chosen[key] = opts[i].v;
+        const label = btn.querySelector('[data-sb-label]');
+        if (label) label.textContent = opts[i].l;
+        if (key === 'service') {
+          const rec = document.getElementById('sb-recommendation');
+          if (rec) {
+            rec.textContent = 'SUGGESTED MODULES: ';
+            const strong = document.createElement('span');
+            strong.className = 'text-[var(--text-primary)] font-medium uppercase';
+            strong.textContent = opts[i].l;
+            rec.append(strong);
+          }
+        }
+        close();
+      };
+      const onKey = (e: KeyboardEvent) => {
+        if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); }
+        else if (e.key === 'ArrowDown') { e.preventDefault(); active = (active + 1) % opts.length; paint(); rows[active].scrollIntoView({ block: 'nearest' }); }
+        else if (e.key === 'ArrowUp') { e.preventDefault(); active = (active - 1 + opts.length) % opts.length; paint(); rows[active].scrollIntoView({ block: 'nearest' }); }
+        else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(active); }
+        else if (e.key === 'Tab') { close(false); }
+      };
+      document.addEventListener('keydown', onKey, true);
+      backdrop.addEventListener('click', () => close());
+      closeBtn.addEventListener('click', () => close());
+      closePicker = () => close(false);
+      paint();
+      list.focus({ preventScroll: true });
+    };
+    chips.forEach((btn) => btn.addEventListener('click', () => openPicker(btn)));
+
+    document.getElementById('sb-action')?.addEventListener('click', () => {
+      showCategory(chosen.service || 'marketing');
       document.getElementById('solutions-blueprint')?.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth' });
     });
 
-    // 3. Particle canvas: slow rotation, paused off-screen, static for reduced motion.
-    const canvas = document.getElementById('particle-canvas') as HTMLCanvasElement | null;
-    const ctx = canvas?.getContext('2d');
-    if (canvas && ctx) {
-      let width = (canvas.width = canvas.offsetWidth);
-      let height = (canvas.height = canvas.offsetHeight);
-      window.addEventListener('resize', () => {
-        width = canvas.width = canvas.offsetWidth;
-        height = canvas.height = canvas.offsetHeight;
-      });
-
-      const radius = Math.min(width, height) * 0.35;
-      const particles = Array.from({ length: 60 }, () => {
-        const theta = Math.acos(Math.random() * 2 - 1);
-        const phi = Math.random() * Math.PI * 2;
-        return {
-          x: radius * Math.sin(theta) * Math.cos(phi),
-          y: radius * Math.sin(theta) * Math.sin(phi),
-          z: radius * Math.cos(theta)
-        };
-      });
-      const fov = 400;
-      const speedX = 0.0015;
-      const speedY = 0.002;
-      let running = false;
-
-      const draw = (rotate: boolean) => {
-        ctx.clearRect(0, 0, width, height);
-        const cosX = Math.cos(speedX), sinX = Math.sin(speedX);
-        const cosY = Math.cos(speedY), sinY = Math.sin(speedY);
-        const projected = particles.map((p) => {
-          if (rotate) {
-            const x1 = p.x * cosY - p.z * sinY;
-            const z1 = p.z * cosY + p.x * sinY;
-            const y2 = p.y * cosX - z1 * sinX;
-            const z2 = z1 * cosX + p.y * sinX;
-            p.x = x1; p.y = y2; p.z = z2;
-          }
-          const scale = fov / (fov + p.z);
-          return { sx: p.x * scale + width / 2, sy: p.y * scale + height / 2, sz: p.z, scale };
-        });
-        ctx.strokeStyle = 'rgba(0, 200, 240, 0.08)';
-        ctx.lineWidth = 0.5;
-        for (let i = 0; i < projected.length; i++) {
-          for (let j = i + 1; j < projected.length; j++) {
-            const dx = projected[i].sx - projected[j].sx;
-            const dy = projected[i].sy - projected[j].sy;
-            if (dx * dx + dy * dy < 75 * 75) {
-              ctx.beginPath();
-              ctx.moveTo(projected[i].sx, projected[i].sy);
-              ctx.lineTo(projected[j].sx, projected[j].sy);
-              ctx.stroke();
-            }
-          }
-        }
-        projected.forEach((p) => {
-          const size = Math.max(1, p.scale * 2.2);
-          const alpha = Math.min(1, Math.max(0.1, (fov - p.sz) / (fov * 2)));
-          ctx.fillStyle = `rgba(0, 200, 240, ${alpha * 0.8})`;
-          ctx.beginPath();
-          ctx.arc(p.sx, p.sy, size, 0, Math.PI * 2);
-          ctx.fill();
-          if (p.sz < 0) {
-            ctx.fillStyle = `rgba(124, 92, 252, ${alpha * 0.4})`;
-            ctx.beginPath();
-            ctx.arc(p.sx, p.sy, size * 2, 0, Math.PI * 2);
-            ctx.fill();
-          }
-        });
-      };
-      const loop = () => {
-        if (!running) return;
-        draw(true);
-        requestAnimationFrame(loop);
-      };
-
-      if (reduceMotion) {
-        draw(false);
-      } else {
-        new IntersectionObserver(([entry]) => {
-          const wasRunning = running;
-          running = entry.isIntersecting && !document.hidden;
-          if (running && !wasRunning) requestAnimationFrame(loop);
-        }).observe(canvas);
-      }
-    }
-
-    // 4. Spotlight hover on bento cards.
-    document.querySelectorAll<HTMLElement>('.bento-card').forEach((card) => {
-      card.addEventListener('mousemove', (e) => {
-        const rect = card.getBoundingClientRect();
-        card.style.setProperty('--mouse-x', `${e.clientX - rect.left}px`);
-        card.style.setProperty('--mouse-y', `${e.clientY - rect.top}px`);
-      });
-    });
-
-    // 5. Module cart.
+    // 3. Module cart.
     const selected = new Set<string>();
     const drawer = document.getElementById('floating-rfp-drawer');
     const countBadge = document.getElementById('rfp-count-badge');
@@ -755,27 +1092,7 @@ const inputClass = 'w-full bg-[var(--surface-soft)] border border-[var(--border-
       document.getElementById('inquiry-form-section')?.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth' });
     });
 
-    // 6. Scroll-linked pipeline progress (transform only).
-    const timeline = document.getElementById('pipeline-timeline');
-    const glowBar = document.getElementById('timeline-glow-bar');
-    if (timeline && glowBar) {
-      const stepObserver = new IntersectionObserver((entries) => {
-        entries.forEach((entry) => {
-          if (!entry.isIntersecting) return;
-          entry.target.setAttribute('data-active', 'true');
-          const stepTop = entry.target.getBoundingClientRect().top - timeline.getBoundingClientRect().top + 12;
-          const ratio = Math.min(1, stepTop / timeline.getBoundingClientRect().height);
-          const current = parseFloat(glowBar.dataset.ratio || '0');
-          if (ratio > current) {
-            glowBar.dataset.ratio = String(ratio);
-            glowBar.style.transform = `scaleY(${ratio})`;
-          }
-        });
-      }, { rootMargin: '0px 0px -25% 0px', threshold: 0.15 });
-      document.querySelectorAll('.timeline-step').forEach((st) => stepObserver.observe(st));
-    }
-
-    // 7. Form submission (Sheet + Telegram + Email via Apps Script).
+    // 4. Form submission (Sheet + Telegram + Email via Apps Script).
     const form = document.getElementById('custom-rfp-form') as HTMLFormElement | null;
     const errorAlert = document.getElementById('form-error-alert');
     const successAlert = document.getElementById('form-success-alert');
