@@ -254,6 +254,14 @@ export const kolPartners: KolPartner[] = [
     topics: ['Crypto news', 'KOL network'],
     markets: ['Global'],
   },
+  {
+    name: 'BlockLens Daily',
+    handle: 'BlockLensDaily',
+    avatarUrl: '/dealmakers/kol/blocklensdaily.jpg',
+    platforms: [{ type: 'x', url: 'https://x.com/BlockLensDaily' }],
+    topics: ['Crypto & Web3 news', 'Project explainers'],
+    markets: ['Global'],
+  },
 ];
 
 // Condensed list for the landing KOL section; full detail lives in

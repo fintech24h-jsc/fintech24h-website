@@ -204,6 +204,14 @@ export const kolPartners: KolPartner[] = [
     topics: ['أخبار الكريبتو', 'شبكة KOL'],
     markets: ['عالمي'],
   },
+  {
+    name: 'BlockLens Daily',
+    handle: 'BlockLensDaily',
+    avatarUrl: '/dealmakers/kol/blocklensdaily.jpg',
+    platforms: [{ type: 'x', url: 'https://x.com/BlockLensDaily' }],
+    topics: ['أخبار الكريبتو وWeb3', 'شرح المشاريع'],
+    markets: ['عالمي'],
+  },
 ];
 
 export const kolPartnerBenefits: string[] = [

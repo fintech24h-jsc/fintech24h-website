@@ -204,6 +204,14 @@ export const kolPartners: KolPartner[] = [
     topics: ['加密新闻', 'KOL 网络'],
     markets: ['全球'],
   },
+  {
+    name: 'BlockLens Daily',
+    handle: 'BlockLensDaily',
+    avatarUrl: '/dealmakers/kol/blocklensdaily.jpg',
+    platforms: [{ type: 'x', url: 'https://x.com/BlockLensDaily' }],
+    topics: ['加密与 Web3 新闻', '项目解读'],
+    markets: ['全球'],
+  },
 ];
 
 export const kolPartnerBenefits: string[] = [
